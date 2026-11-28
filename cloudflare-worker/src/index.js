@@ -24,6 +24,10 @@ import {
     validateTrialEvent,
 } from "./trial-telemetry.mjs";
 import {
+    buildTrialFunnelMetrics,
+    validateTrialFunnelEvent,
+} from "./trial-funnel.mjs";
+import {
     isValidSalesRange,
     reportDatesForTimestampRange,
     salesRangeTimestampRange,
@@ -230,6 +234,10 @@ export default {
 
         if (pathname === "/api/trials") {
             return handleRecordTrial(request, env);
+        }
+
+        if (pathname === "/api/trial-funnel") {
+            return handleRecordTrialFunnel(request, env);
         }
 
         if (pathname === "/api/tutorial-videos") {
@@ -1637,6 +1645,69 @@ async function handleRecordTrial(request, env) {
     }
 }
 
+async function handleRecordTrialFunnel(request, env) {
+    if (request.method !== "POST") {
+        return jsonResponse({ error: "Method not allowed" }, 405);
+    }
+    if (!env.MESSAGES_DB) {
+        return jsonResponse({ error: "Trial funnel reporting unavailable" }, 500);
+    }
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    if (isTrialRateLimited(ip)) {
+        return jsonResponse({ error: "Too many trial reports" }, 429);
+    }
+
+    let body;
+    try {
+        body = await request.json();
+    } catch {
+        return jsonResponse({ error: "Invalid JSON" }, 400);
+    }
+
+    const validation = validateTrialFunnelEvent(body);
+    if (validation.error) {
+        return jsonResponse({ error: validation.error }, 400);
+    }
+
+    const { trialID, event, occurredAt, appVersion, platform } = validation.value;
+    const trialHash = await sha256Hex(trialID);
+    const now = Date.now();
+
+    try {
+        await ensureSalesTables(env);
+        await env.MESSAGES_DB
+            .prepare(`
+                INSERT INTO trial_funnel_events (
+                    trial_hash, event_name, first_seen_at, last_seen_at,
+                    report_count, app_version, platform, created_at, updated_at
+                )
+                VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?)
+                ON CONFLICT(trial_hash, event_name) DO UPDATE SET
+                    first_seen_at = MIN(trial_funnel_events.first_seen_at, excluded.first_seen_at),
+                    last_seen_at = MAX(trial_funnel_events.last_seen_at, excluded.last_seen_at),
+                    report_count = trial_funnel_events.report_count + 1,
+                    app_version = excluded.app_version,
+                    platform = excluded.platform,
+                    updated_at = excluded.updated_at
+            `)
+            .bind(
+                trialHash,
+                event,
+                occurredAt,
+                occurredAt,
+                appVersion,
+                platform,
+                now,
+                now
+            )
+            .run();
+        return jsonResponse({ ok: true }, 200);
+    } catch (error) {
+        console.error("Failed to record trial funnel event:", error);
+        return jsonResponse({ error: "Trial funnel reporting unavailable" }, 502);
+    }
+}
+
 async function handleRecordSale(request, env) {
     if (request.method !== "POST") {
         return jsonResponse({ error: "Method not allowed" }, 405);
@@ -2188,6 +2259,18 @@ async function handleAdminSales(request, env) {
             start,
             end
         );
+        const { results: trialFunnelRows } = await env.MESSAGES_DB
+            .prepare(`
+                SELECT funnel.event_name, COUNT(*) AS participants
+                FROM trial_funnel_events AS funnel
+                INNER JOIN trial_events AS trials
+                    ON trials.trial_hash = funnel.trial_hash
+                WHERE trials.started_at >= ? AND trials.started_at < ?
+                GROUP BY funnel.event_name
+            `)
+            .bind(start, end)
+            .all();
+        const trialFunnel = buildTrialFunnelMetrics(trialFunnelRows);
 
         const appleStatus = await env.MESSAGES_DB
             .prepare(`
@@ -2240,6 +2323,7 @@ async function handleAdminSales(request, env) {
                     lastImportedAt: appleStatus?.last_imported_at ?? null,
                 },
                 trialMetrics,
+                trialFunnel,
                 deviceReportedSales: sales,
                 sales,
                 verificationFailures,
@@ -2367,6 +2451,27 @@ async function ensureSalesTables(env) {
                 updated_at INTEGER NOT NULL
             )
         `)
+        .run();
+
+    await env.MESSAGES_DB
+        .prepare(`
+            CREATE TABLE IF NOT EXISTS trial_funnel_events (
+                trial_hash TEXT NOT NULL,
+                event_name TEXT NOT NULL,
+                first_seen_at INTEGER NOT NULL,
+                last_seen_at INTEGER NOT NULL,
+                report_count INTEGER NOT NULL DEFAULT 1,
+                app_version TEXT NOT NULL,
+                platform TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                updated_at INTEGER NOT NULL,
+                PRIMARY KEY (trial_hash, event_name)
+            )
+        `)
+        .run();
+
+    await env.MESSAGES_DB
+        .prepare("CREATE INDEX IF NOT EXISTS idx_trial_funnel_first_seen ON trial_funnel_events(first_seen_at)")
         .run();
 
     await env.MESSAGES_DB

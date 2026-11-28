@@ -9,6 +9,7 @@ final class OperatorSalesService {
     var appDownloads: [OperatorAppDownloadRecord] = []
     var appleSalesStatus: OperatorAppleSalesStatus?
     var trialMetrics: OperatorTrialMetrics?
+    var trialFunnel: [OperatorTrialFunnelMetric] = []
     var verificationFailures: [OperatorVerificationFailure] = []
     var isLoading = false
     var errorMessage: String?
@@ -253,6 +254,7 @@ final class OperatorSalesService {
             appDownloads = decoded.appDownloads ?? []
             appleSalesStatus = decoded.appleSalesStatus
             trialMetrics = decoded.trialMetrics
+            trialFunnel = decoded.trialFunnel ?? []
             verificationFailures = decoded.verificationFailures ?? []
         } catch {
             errorMessage = error.localizedDescription

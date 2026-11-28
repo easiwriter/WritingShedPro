@@ -68,8 +68,35 @@ struct OperatorSalesResponse: Codable {
     let appDownloads: [OperatorAppDownloadRecord]?
     let appleSalesStatus: OperatorAppleSalesStatus?
     let trialMetrics: OperatorTrialMetrics?
+    let trialFunnel: [OperatorTrialFunnelMetric]?
     let deviceReportedSales: [OperatorSalesRecord]?
     let verificationFailures: [OperatorVerificationFailure]?
+}
+
+struct OperatorTrialFunnelMetric: Identifiable, Codable, Equatable {
+    let event: String
+    let participants: Int
+
+    var id: String { event }
+
+    var displayName: String {
+        switch event {
+        case "onboardingViewed": return "Onboarding Viewed"
+        case "onboardingGuideOpened": return "Quick Start Opened"
+        case "onboardingCompleted": return "Onboarding Completed"
+        case "onboardingSkipped": return "Onboarding Skipped"
+        case "starterProjectCreated": return "Starter Project Created"
+        case "returnedDay2": return "Returned on/after Day 2"
+        case "returnedDay7": return "Returned on/after Day 7"
+        case "paywallViewed": return "Full Access Viewed"
+        case "purchaseStarted": return "Purchase Started"
+        case "purchaseCancelled": return "Purchase Cancelled"
+        case "purchasePending": return "Purchase Pending"
+        case "purchaseFailed": return "Purchase Failed"
+        case "fullAccessPurchased": return "Full Access Purchased"
+        default: return event
+        }
+    }
 }
 
 struct OperatorAppDownloadRecord: Identifiable, Codable, Equatable {

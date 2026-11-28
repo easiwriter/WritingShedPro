@@ -7,7 +7,8 @@ import PhotosUI
 enum StyleReapplicationAttributeMerger {
     static func merge(
         styleAttributes: [NSAttributedString.Key: Any],
-        currentAttributes: [NSAttributedString.Key: Any]
+        currentAttributes: [NSAttributedString.Key: Any],
+        preserveInlineDecorations: Bool = true
     ) -> [NSAttributedString.Key: Any] {
         var merged = styleAttributes
 
@@ -39,11 +40,13 @@ enum StyleReapplicationAttributeMerger {
             merged[.spellingIgnored] = true
         }
 
-        if merged[.underlineStyle] == nil, let underlineStyle = currentAttributes[.underlineStyle] {
-            merged[.underlineStyle] = underlineStyle
-        }
-        if merged[.strikethroughStyle] == nil, let strikethroughStyle = currentAttributes[.strikethroughStyle] {
-            merged[.strikethroughStyle] = strikethroughStyle
+        if preserveInlineDecorations {
+            if merged[.underlineStyle] == nil, let underlineStyle = currentAttributes[.underlineStyle] {
+                merged[.underlineStyle] = underlineStyle
+            }
+            if merged[.strikethroughStyle] == nil, let strikethroughStyle = currentAttributes[.strikethroughStyle] {
+                merged[.strikethroughStyle] = strikethroughStyle
+            }
         }
 
         return merged
@@ -180,9 +183,15 @@ struct FileEditView: View {
     @State private var showStylePicker = false
     @State private var needsStyleReapplyAfterPickerDismiss = false
     @State private var hasPendingStyleReapply = false
+    @State private var pendingStyleReapplyRegistersUndo = false
+    @State private var pendingStyleReapplyPreservesInlineDecorations = true
     @State private var allowsLegacyStyleReapply = false
     @State private var isReapplyingStyles = false
     @State private var hasPendingRemoteRefresh = false
+    @State private var manuscriptCaptionNumberOffsets: [String: Int] = [:]
+    @State private var manuscriptHeadingStyleCounters: [String: Int] = [:]
+    @State private var manuscriptHeadingLastNumberForStyle: [String: Int] = [:]
+    @State private var manuscriptNumberingRefreshScheduled = false
     @State private var showImageEditor = false
     @State private var showLockedVersionWarning = false
     @State private var attemptedEdit = false
@@ -320,12 +329,6 @@ struct FileEditView: View {
         _previousContent = State(initialValue: "")
         _selectedRange = State(initialValue: NSRange(location: 0, length: 0))
         
-        // Always start a fresh undo session when opening a file, unless this is a synced-empty
-        // shell. Mutating undo fields for a shell record creates local sync noise while the
-        // actual body is still missing from this device.
-        if !Self.isMissingSyncedBody(file.currentVersion) {
-            file.clearUndoHistory()
-        }
         let newManager = TextFileUndoManager(file: file)
         _undoManager = State(initialValue: newManager)
     }
@@ -442,21 +445,7 @@ struct FileEditView: View {
         canInsertGlossaryAndIndexMarkers && backMatterSettings.isEnabled(.index)
     }
 
-    private var manuscriptCaptionNumberOffsets: [String: Int] {
-        guard let project = file.project else { return [:] }
-        return ManuscriptAssemblyService(context: modelContext)
-            .captionNumberOffsets(for: file, in: project)
-    }
-
-    private var manuscriptHeadingNumberState: (styleCounters: [String: Int], lastNumberForStyle: [String: Int]) {
-        guard let project = file.project else { return ([:], [:]) }
-        return ManuscriptAssemblyService(context: modelContext)
-            .headingNumberCounterState(for: file, in: project)
-    }
-    
     private func textEditorSection() -> some View {
-        let headingNumberState = manuscriptHeadingNumberState
-
         return Group {
             if UIDevice.current.userInterfaceIdiom == .phone {
                 // iPhone: Render at true point size so text matches native editors (e.g. Pages).
@@ -472,8 +461,8 @@ struct FileEditView: View {
                                 textViewCoordinator: textViewCoordinator,
                                 project: file.project,
                                 captionNumberOffsets: manuscriptCaptionNumberOffsets,
-                                headingStyleCounters: headingNumberState.styleCounters,
-                                headingLastNumberForStyle: headingNumberState.lastNumberForStyle,
+                                headingStyleCounters: manuscriptHeadingStyleCounters,
+                                headingLastNumberForStyle: manuscriptHeadingLastNumberForStyle,
                                 showInvisibles: showInvisibles,
                                 showLineNumbers: showLineNumbers,
                                 textContainerInset: UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8),
@@ -554,8 +543,8 @@ struct FileEditView: View {
                                 textViewCoordinator: textViewCoordinator,
                                 project: file.project,
                                 captionNumberOffsets: manuscriptCaptionNumberOffsets,
-                                headingStyleCounters: headingNumberState.styleCounters,
-                                headingLastNumberForStyle: headingNumberState.lastNumberForStyle,
+                                headingStyleCounters: manuscriptHeadingStyleCounters,
+                                headingLastNumberForStyle: manuscriptHeadingLastNumberForStyle,
                                 showInvisibles: showInvisibles,
                                 showLineNumbers: showLineNumbers,
                                 textContainerInset: UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8),
@@ -643,8 +632,8 @@ struct FileEditView: View {
                                 textViewCoordinator: textViewCoordinator,
                                 project: file.project,
                                 captionNumberOffsets: manuscriptCaptionNumberOffsets,
-                                headingStyleCounters: headingNumberState.styleCounters,
-                                headingLastNumberForStyle: headingNumberState.lastNumberForStyle,
+                                headingStyleCounters: manuscriptHeadingStyleCounters,
+                                headingLastNumberForStyle: manuscriptHeadingLastNumberForStyle,
                                 showInvisibles: showInvisibles,
                                 showLineNumbers: showLineNumbers,
                                 textContainerInset: UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8),
@@ -722,8 +711,8 @@ struct FileEditView: View {
                                 textViewCoordinator: textViewCoordinator,
                                 project: file.project,
                                 captionNumberOffsets: manuscriptCaptionNumberOffsets,
-                                headingStyleCounters: headingNumberState.styleCounters,
-                                headingLastNumberForStyle: headingNumberState.lastNumberForStyle,
+                                headingStyleCounters: manuscriptHeadingStyleCounters,
+                                headingLastNumberForStyle: manuscriptHeadingLastNumberForStyle,
                                 showInvisibles: showInvisibles,
                                 showLineNumbers: showLineNumbers,
                                 textContainerInset: UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8),
@@ -811,6 +800,9 @@ struct FileEditView: View {
             onFormatAction: { action in
                 switch action {
                 case .paragraphStyle:
+                    updateCurrentParagraphStyle(
+                        at: textViewCoordinator.textView?.selectedRange ?? selectedRange
+                    )
                     needsStyleReapplyAfterPickerDismiss = false
                     showStylePicker = true
                 case .bold:
@@ -3157,6 +3149,12 @@ struct FileEditView: View {
         loadSavedEditorZoomScaleIfNeeded()
         loadSavedLineNumberPreferenceIfNeeded()
 
+        // Start a fresh undo session after the view has appeared. Mutating SwiftData from
+        // init can repeatedly reconstruct this navigation destination when history exists.
+        if !Self.isMissingSyncedBody(file.currentVersion) {
+            file.clearUndoHistory()
+        }
+
         // Register stylesheet with provider for image caption rendering
         if let styleSheet = file.project?.styleSheet {
             _ = StyleSheetProvider.shared.register(
@@ -3171,6 +3169,7 @@ struct FileEditView: View {
         // content-bearing version arrives separately; selecting that empty version and saving
         // on open makes the blank state look authoritative.
         selectLatestUsableVersionForEditing()
+        scheduleManuscriptNumberingRefresh()
         hasMissingSyncedBody = Self.isMissingSyncedBody(file.currentVersion)
         if hasMissingSyncedBody {
             #if DEBUG
@@ -3224,9 +3223,22 @@ struct FileEditView: View {
 
             // Strip adaptive colors (black/white/gray) to support dark mode properly
             var processedContent = AttributedStringSerializer.stripAdaptiveColors(from: savedContent)
-            var shouldPersistFragmentedStyleRepair = false
+            let hasSemanticStyleMismatch: Bool = {
+                guard let project = file.project else { return false }
+                return StyleReapplicationAttributeMerger.hasStyleMismatch(
+                    in: processedContent
+                ) { styleName in
+                    StyleSheetService.resolveStyle(
+                        named: styleName,
+                        for: project,
+                        context: modelContext
+                    )
+                }
+            }()
+            var shouldPersistStyleRepair = false
 
-            if hasFragmentedTextStyleArtifacts, let project = file.project {
+            if hasFragmentedTextStyleArtifacts || hasSemanticStyleMismatch,
+               let project = file.project {
                 let repairedContent = StyleReapplicationAttributeMerger.reapplyStyles(
                     in: processedContent
                 ) { styleName in
@@ -3238,7 +3250,7 @@ struct FileEditView: View {
                 }
                 if !repairedContent.isEqual(to: processedContent) {
                     processedContent = repairedContent
-                    shouldPersistFragmentedStyleRepair = true
+                    shouldPersistStyleRepair = true
                 }
             }
 
@@ -3273,12 +3285,12 @@ struct FileEditView: View {
             previousContent = attributedContent.string
             previousAttributedContent = processedContent  // Cache for undo without expensive DB fetch
 
-            if shouldPersistFragmentedStyleRepair, isFormattedPayloadComplete {
+            if shouldPersistStyleRepair, isFormattedPayloadComplete {
                 file.currentVersion?.attributedContent = processedContent
                 file.modifiedDate = Date()
-                WriteCoalescer.shared?.requestSave(reason: "open-fragmented-style-repair")
+                WriteCoalescer.shared?.requestSave(reason: "open-semantic-style-repair")
                 #if DEBUG
-                print("🩹 Persisted fragmented text-style repair for CloudKit sync")
+                print("🩹 Persisted semantic text-style repair for CloudKit sync")
                 #endif
             }
 
@@ -3672,6 +3684,8 @@ struct FileEditView: View {
             #endif
             return
         }
+
+        scheduleManuscriptNumberingRefresh()
         
         #if DEBUG
         print("📋 Received ProjectStyleSheetChanged notification for our project")
@@ -3739,6 +3753,8 @@ struct FileEditView: View {
             #endif
             return
         }
+
+        scheduleManuscriptNumberingRefresh()
         
         #if DEBUG
         print("📝 Received StyleSheetModified notification for our stylesheet")
@@ -8298,8 +8314,12 @@ struct FileEditView: View {
     /// - Existing images retain their custom scale/alignment settings
     /// - Similar to how manually bolded text keeps its formatting even if Body style changes
     /// - Parameter registerUndo: Whether to register an undo command for the style changes (default true, false for initial load)
+    /// - Parameter preserveInlineDecorations: Whether existing underline and strikethrough attributes override the style
     @discardableResult
-    private func reapplyAllStyles(registerUndo: Bool = true) -> Bool {
+    private func reapplyAllStyles(
+        registerUndo: Bool = true,
+        preserveInlineDecorations: Bool = true
+    ) -> Bool {
         #if DEBUG
         print("🔄 ========== REAPPLY ALL STYLES START ==========")
         #endif
@@ -8426,7 +8446,8 @@ struct FileEditView: View {
             mutableText.enumerateAttributes(in: range, options: []) { currentAttrs, subrange, _ in
                 let merged = StyleReapplicationAttributeMerger.merge(
                     styleAttributes: newAttributes,
-                    currentAttributes: currentAttrs
+                    currentAttributes: currentAttrs,
+                    preserveInlineDecorations: preserveInlineDecorations
                 )
                 mutableText.setAttributes(merged, range: subrange)
             }
@@ -8488,7 +8509,7 @@ struct FileEditView: View {
                     targetFile: file
                 )
                 
-                undoManager.execute(command)
+                undoManager.registerExecuted(command)
                 #if DEBUG
                 print("✅ Added undo command")
                 #endif
@@ -8569,14 +8590,20 @@ struct FileEditView: View {
         return !hasUnresolvedStyles
     }
 
-    private func requestStyleReapply() {
+    private func requestStyleReapply(
+        registerUndo: Bool = false,
+        preserveInlineDecorations: Bool = true
+    ) {
         hasPendingStyleReapply = true
+        pendingStyleReapplyRegistersUndo = pendingStyleReapplyRegistersUndo || registerUndo
+        pendingStyleReapplyPreservesInlineDecorations =
+            pendingStyleReapplyPreservesInlineDecorations && preserveInlineDecorations
         attemptPendingStyleReapply()
     }
 
     private func requestStyleDefinitionReapply(styleName: String) {
         allowsLegacyStyleReapply = true
-        requestStyleReapply()
+        requestStyleReapply(registerUndo: true, preserveInlineDecorations: false)
         if hasPendingStyleReapply && (
             saveDebounceTimer != nil ||
             pendingDebouncedAttributedContent != nil ||
@@ -8602,11 +8629,16 @@ struct FileEditView: View {
         }
 
         isReapplyingStyles = true
-        let completed = reapplyAllStyles(registerUndo: false)
+        let completed = reapplyAllStyles(
+            registerUndo: pendingStyleReapplyRegistersUndo,
+            preserveInlineDecorations: pendingStyleReapplyPreservesInlineDecorations
+        )
         isReapplyingStyles = false
 
         guard completed else { return }
         hasPendingStyleReapply = false
+        pendingStyleReapplyRegistersUndo = false
+        pendingStyleReapplyPreservesInlineDecorations = true
         allowsLegacyStyleReapply = false
         if let project = file.project {
             markStylesReappliedOnOpen(for: project)
@@ -9853,6 +9885,38 @@ struct FileEditView: View {
 
     private func refreshRemoteContentAndStylesIfSafe() {
         reloadFromRemoteChangeIfSafe()
+        scheduleManuscriptNumberingRefresh()
+    }
+
+    private func scheduleManuscriptNumberingRefresh() {
+        guard !manuscriptNumberingRefreshScheduled else { return }
+        manuscriptNumberingRefreshScheduled = true
+        DispatchQueue.main.async {
+            manuscriptNumberingRefreshScheduled = false
+            refreshManuscriptNumberingState()
+        }
+    }
+
+    private func refreshManuscriptNumberingState() {
+        guard let project = file.project else {
+            manuscriptCaptionNumberOffsets = [:]
+            manuscriptHeadingStyleCounters = [:]
+            manuscriptHeadingLastNumberForStyle = [:]
+            return
+        }
+
+        let assemblyService = ManuscriptAssemblyService(context: modelContext)
+        let numberingContext = assemblyService.numberingContext(for: file, in: project)
+
+        if manuscriptCaptionNumberOffsets != numberingContext.captionOffsets {
+            manuscriptCaptionNumberOffsets = numberingContext.captionOffsets
+        }
+        if manuscriptHeadingStyleCounters != numberingContext.styleCounters {
+            manuscriptHeadingStyleCounters = numberingContext.styleCounters
+        }
+        if manuscriptHeadingLastNumberForStyle != numberingContext.lastNumberForStyle {
+            manuscriptHeadingLastNumberForStyle = numberingContext.lastNumberForStyle
+        }
     }
     
     /// FEATURE 029: Extract all reference attachments and create metadata

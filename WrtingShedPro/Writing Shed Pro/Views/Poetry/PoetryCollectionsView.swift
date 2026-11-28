@@ -318,20 +318,12 @@ struct PoetryCollectionsView: View {
         wordCountByCollectionID = wordCounts
     }
 
-    private func collectionFilesByID(for collectionIDs: Set<UUID>) -> [UUID: [TextFile]] {
-        guard !collectionIDs.isEmpty else { return [:] }
-
-        let files = (try? modelContext.fetch(FetchDescriptor<TextFile>())) ?? []
-        var filesByCollectionID: [UUID: [TextFile]] = [:]
-
-        for file in files {
-            guard let collectionID = file.poetryCollection?.id,
-                  collectionIDs.contains(collectionID),
-                  file.trashItem == nil else { continue }
-            filesByCollectionID[collectionID, default: []].append(file)
-        }
-
-        return filesByCollectionID
+    private func liveFiles(in collection: PoetryCollection, includeTrashed: Bool = false) -> [TextFile] {
+        (try? PoetryCollectionMembershipResolver.files(
+            in: collection,
+            context: modelContext,
+            includeTrashed: includeTrashed
+        )) ?? []
     }
     
     private func deleteSelectedCollections() {
@@ -339,7 +331,7 @@ struct PoetryCollectionsView: View {
         let deletedIDs = Set(selectedCollections.map { $0.id })
 
         for collection in selectedCollections {
-            for file in collection.textFiles ?? [] {
+            for file in liveFiles(in: collection, includeTrashed: true) {
                 file.poetryCollection = nil
                 file.modifiedDate = Date()
             }
@@ -409,10 +401,8 @@ struct PoetryCollectionsView: View {
         modelContext.insert(submission)
         
         // Link files from all selected poetry collections
-        let filesByCollectionID = collectionFilesByID(for: Set(selectedCollections.map(\.id)))
         for collection in selectedCollections {
-            let files = filesByCollectionID[collection.id] ?? []
-            for file in files {
+            for file in liveFiles(in: collection) {
                 let submittedFile = SubmittedFile(
                     submission: submission,
                     textFile: file,

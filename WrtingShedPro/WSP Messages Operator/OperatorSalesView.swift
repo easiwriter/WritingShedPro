@@ -131,6 +131,21 @@ struct OperatorSalesView: View {
                 }
 
                 Section {
+                    if service.trialFunnel.isEmpty && !service.isLoading {
+                        Text("No activation telemetry available for this range")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ForEach(service.trialFunnel) { stage in
+                            metricRow(stage.displayName, value: stage.participants)
+                        }
+                    }
+                } header: {
+                    Text("Trial Activation Funnel")
+                } footer: {
+                    Text("Each row counts anonymous participants whose trial started in the selected range and who reached that stage. Events contain no writing, filenames, Apple ID, or personal information.")
+                }
+
+                Section {
                     if service.sortedSales.isEmpty && !service.isLoading {
                         Text("No device transaction reports for this range")
                             .foregroundStyle(.secondary)

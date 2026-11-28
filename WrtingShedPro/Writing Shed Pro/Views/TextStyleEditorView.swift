@@ -26,6 +26,8 @@ struct TextStyleEditorView: View {
     @State private var filesUsingStyle: [String] = []
     @State private var showingSaveOptionsAlert = false
     @State private var saveErrorMessage: String?
+    @State private var fontSizeText: String
+    @FocusState private var isFontSizeFieldFocused: Bool
     
     // Get the project associated with this style's stylesheet
     private var project: Project? {
@@ -54,6 +56,7 @@ struct TextStyleEditorView: View {
         self.hideDeleteButton = hideDeleteButton
         _editedDisplayName = State(initialValue: style.displayName)
         _editedAlignment = State(initialValue: style.alignment)
+        _fontSizeText = State(initialValue: String(Int(style.fontSize)))
         
         #if DEBUG
         print("📝 TextStyleEditorView - Style: \(style.displayName)")
@@ -105,6 +108,7 @@ struct TextStyleEditorView: View {
 
             ToolbarItem(placement: .confirmationAction) {
                 Button("button.save") {
+                    commitFontSize()
                     if isNewStyle {
                         // For new styles, just save directly
                         if saveChanges() {
@@ -244,44 +248,41 @@ struct TextStyleEditorView: View {
                 .disabled(availableFontFaces.isEmpty)
                 .accessibilityLabel("textStyleEditor.fontFace.accessibility")
 
-                HStack(spacing: 0) {
-                    Text("\(Int(style.fontSize)) pt")
-                        .frame(maxWidth: .infinity)
-                        .accessibilityLabel(String(format: NSLocalizedString("textStyleEditor.fontSizeValue.accessibility", comment: "Font size"), Int(style.fontSize)))
-
-                    Divider()
-
-                    VStack(spacing: 0) {
-                        Button {
-                            style.fontSize = min(96, style.fontSize + 1)
-                            hasUnsavedChanges = true
-                        } label: {
-                            Image(systemName: "chevron.up")
-                                .font(.caption.bold())
-                                .frame(width: 26, height: 17)
-                        }
-                        .accessibilityLabel("textStyleEditor.increaseFontSize.accessibility")
-
-                        Divider()
-
-                        Button {
-                            style.fontSize = max(8, style.fontSize - 1)
-                            hasUnsavedChanges = true
-                        } label: {
-                            Image(systemName: "chevron.down")
-                                .font(.caption.bold())
-                                .frame(width: 26, height: 17)
-                        }
-                        .accessibilityLabel("textStyleEditor.decreaseFontSize.accessibility")
+                HStack(spacing: 4) {
+                    TextField(
+                        NSLocalizedString("textStyleEditor.fontSize", comment: "Font size"),
+                        text: $fontSizeText
+                    )
+                    .keyboardType(.numberPad)
+                    .multilineTextAlignment(.center)
+                    .focused($isFontSizeFieldFocused)
+                    .onChange(of: fontSizeText) { _, newValue in
+                        updateFontSize(from: newValue)
                     }
-                    .buttonStyle(.plain)
-                }
-                .frame(width: 112, height: 36)
-                .background(.background)
-                .clipShape(RoundedRectangle(cornerRadius: 7))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 7)
-                        .stroke(Color.secondary.opacity(0.35))
+                    .onChange(of: isFontSizeFieldFocused) { _, isFocused in
+                        if !isFocused {
+                            commitFontSize()
+                        }
+                    }
+                    .accessibilityLabel(
+                        String(
+                            format: NSLocalizedString(
+                                "textStyleEditor.fontSizeValue.accessibility",
+                                comment: "Font size"
+                            ),
+                            Int(style.fontSize)
+                        )
+                    )
+                    .frame(width: 64, height: 36)
+                    .background(.background)
+                    .clipShape(RoundedRectangle(cornerRadius: 7))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 7)
+                            .stroke(Color.secondary.opacity(0.35))
+                    }
+
+                    Text("pt")
+                        .foregroundStyle(.secondary)
                 }
             }
 
@@ -368,6 +369,31 @@ struct TextStyleEditorView: View {
         )
         style.fontName = resolved.fontName
         hasUnsavedChanges = true
+    }
+
+    private func updateFontSize(from value: String) {
+        let digits = value.filter(\.isNumber)
+        if digits != value {
+            fontSizeText = digits
+            return
+        }
+        guard let size = Int(digits), (8...96).contains(size) else { return }
+        guard style.fontSize != CGFloat(size) else { return }
+        style.fontSize = CGFloat(size)
+        hasUnsavedChanges = true
+    }
+
+    private func commitFontSize() {
+        guard let size = Int(fontSizeText) else {
+            fontSizeText = String(Int(style.fontSize))
+            return
+        }
+        let clampedSize = min(96, max(8, size))
+        if style.fontSize != CGFloat(clampedSize) {
+            style.fontSize = CGFloat(clampedSize)
+            hasUnsavedChanges = true
+        }
+        fontSizeText = String(clampedSize)
     }
 
     private func fontMenuLabel(_ title: String) -> some View {

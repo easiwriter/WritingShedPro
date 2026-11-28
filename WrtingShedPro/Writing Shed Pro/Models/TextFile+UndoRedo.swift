@@ -119,6 +119,9 @@ extension TextFile {
     
     /// Clear undo history
     func clearUndoHistory() {
+        guard undoStackData != nil || redoStackData != nil || lastUndoSaveDate != nil else {
+            return
+        }
         undoStackData = nil
         redoStackData = nil
         lastUndoSaveDate = nil

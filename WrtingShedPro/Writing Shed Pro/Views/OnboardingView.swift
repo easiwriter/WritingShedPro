@@ -4,6 +4,7 @@ import Observation
 
 enum OnboardingStep: Int {
     case welcome
+    case capabilities
     case genre
     case fictionClass
     case projectName
@@ -418,6 +419,7 @@ struct OnboardingView: View {
     @Bindable var coordinator: OnboardingCoordinator
     let onSkip: () -> Void
     let onCreate: (OnboardingDefaults, String, String) throws -> Void
+    @State private var showQuickStartGuide = false
 
     var body: some View {
         NavigationStack {
@@ -425,6 +427,8 @@ struct OnboardingView: View {
                 switch coordinator.step {
                 case .welcome:
                     welcomeView
+                case .capabilities:
+                    capabilitiesView
                 case .genre:
                     genreView
                 case .fictionClass:
@@ -441,6 +445,7 @@ struct OnboardingView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(NSLocalizedString("onboarding.skipForNow", comment: "Skip onboarding for now")) {
                         coordinator.skipForNow()
+                        recordFunnelEvent(.onboardingSkipped)
                         onSkip()
                     }
                     .disabled(coordinator.isCreating)
@@ -453,6 +458,12 @@ struct OnboardingView: View {
             }
         }
         .interactiveDismissDisabled(coordinator.isCreating)
+        .sheet(isPresented: $showQuickStartGuide) {
+            HTMLManualView(section: "13-quick-start-guide")
+        }
+        .onAppear {
+            recordFunnelEvent(.onboardingViewed)
+        }
     }
 
     private var welcomeView: some View {
@@ -477,7 +488,7 @@ struct OnboardingView: View {
                 .foregroundStyle(.primary)
             Spacer()
             Button {
-                coordinator.step = .genre
+                coordinator.step = .capabilities
             } label: {
                 Text(NSLocalizedString("onboarding.continue", comment: "Continue onboarding"))
                     .frame(maxWidth: .infinity)
@@ -485,6 +496,85 @@ struct OnboardingView: View {
             .buttonStyle(.borderedProminent)
         }
         .padding()
+    }
+
+    private var capabilitiesView: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Text(NSLocalizedString("onboarding.capabilities.heading", comment: "Capabilities heading"))
+                    .font(.title.bold())
+
+                Text(NSLocalizedString("onboarding.capabilities.introduction", comment: "Capabilities introduction"))
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+
+                capabilityRow(
+                    systemImage: "folder.badge.gearshape",
+                    titleKey: "onboarding.capabilities.organize.title",
+                    bodyKey: "onboarding.capabilities.organize.body"
+                )
+                capabilityRow(
+                    systemImage: "text.badge.checkmark",
+                    titleKey: "onboarding.capabilities.write.title",
+                    bodyKey: "onboarding.capabilities.write.body"
+                )
+                capabilityRow(
+                    systemImage: "doc.on.doc",
+                    titleKey: "onboarding.capabilities.manuscript.title",
+                    bodyKey: "onboarding.capabilities.manuscript.body"
+                )
+                capabilityRow(
+                    systemImage: "paperplane",
+                    titleKey: "onboarding.capabilities.submit.title",
+                    bodyKey: "onboarding.capabilities.submit.body"
+                )
+
+                Button {
+                    recordFunnelEvent(.onboardingGuideOpened)
+                    showQuickStartGuide = true
+                } label: {
+                    Label(
+                        NSLocalizedString("onboarding.capabilities.openGuide", comment: "Open Quick Start Guide"),
+                        systemImage: "questionmark.circle"
+                    )
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+
+                Text(NSLocalizedString("onboarding.capabilities.trial", comment: "Trial explanation"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+
+                Button {
+                    coordinator.step = .genre
+                } label: {
+                    Text(NSLocalizedString("onboarding.capabilities.chooseGenre", comment: "Choose writing type"))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+            }
+            .padding()
+        }
+    }
+
+    private func capabilityRow(
+        systemImage: String,
+        titleKey: String,
+        bodyKey: String
+    ) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            Image(systemName: systemImage)
+                .font(.title2)
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 32)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(NSLocalizedString(titleKey, comment: "Onboarding capability title"))
+                    .font(.headline)
+                Text(NSLocalizedString(bodyKey, comment: "Onboarding capability description"))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        }
     }
 
     private var genreView: some View {
@@ -605,10 +695,23 @@ struct OnboardingView: View {
         coordinator.isCreating = true
         do {
             try onCreate(defaults, coordinator.projectName, coordinator.fileName)
+            recordFunnelEvent(.onboardingCompleted)
+            recordFunnelEvent(.starterProjectCreated)
         } catch {
             coordinator.errorMessage = error.localizedDescription
             coordinator.showError = true
         }
         coordinator.isCreating = false
+    }
+
+    private func recordFunnelEvent(_ event: TrialFunnelEvent) {
+        let isTrialAndFullAccess =
+            EntitlementManager.shared.purchaseModel == .trialAndFullAccess
+        Task {
+            await SalesReporter.TrialTelemetryReporter.shared.recordFunnelEvent(
+                event,
+                isTrialAndFullAccess: isTrialAndFullAccess
+            )
+        }
     }
 }

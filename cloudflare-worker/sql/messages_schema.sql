@@ -98,6 +98,22 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_trial_events_conversion
 ON trial_events(conversion_transaction_id)
 WHERE conversion_transaction_id IS NOT NULL;
 
+CREATE TABLE IF NOT EXISTS trial_funnel_events (
+  trial_hash TEXT NOT NULL,
+  event_name TEXT NOT NULL,
+  first_seen_at INTEGER NOT NULL,
+  last_seen_at INTEGER NOT NULL,
+  report_count INTEGER NOT NULL DEFAULT 1,
+  app_version TEXT NOT NULL,
+  platform TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (trial_hash, event_name)
+);
+
+CREATE INDEX IF NOT EXISTS idx_trial_funnel_first_seen
+ON trial_funnel_events(first_seen_at);
+
 CREATE TABLE IF NOT EXISTS trial_conversion_links (
   trial_hash TEXT PRIMARY KEY,
   transaction_id TEXT NOT NULL UNIQUE,

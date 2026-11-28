@@ -376,6 +376,31 @@ final class EntitlementManager {
         isExpiredTrialSimulationEnabled = enabled
         refreshTimeState()
     }
+
+    func restartTrialForTesting() async {
+        if let trialStartDate {
+            let trialIdentifier = String(Int(trialStartDate.timeIntervalSince1970))
+            UserDefaults.standard.removeObject(
+                forKey: "iap.trial.notice.\(trialIdentifier).started"
+            )
+            for warning in ["threeDays", "oneDay", "expired"] {
+                UserDefaults.standard.removeObject(
+                    forKey: "iap.trial.warning.\(trialIdentifier).\(warning)"
+                )
+            }
+        }
+
+        UserDefaults.standard.removeObject(forKey: PersistenceKey.trialStartDate)
+        UserDefaults.standard.removeObject(forKey: PersistenceKey.latestTrustedDate)
+        trialStartDate = nil
+        latestTrustedDate = nil
+        currentEvaluationDate = Date()
+        didStartAutomaticTrialThisSession = false
+        locallyVerifiedProductIDs.remove(WSPProduct.tenDayTrial.rawValue)
+        cachedEntitlements.remove(WSPProduct.tenDayTrial.rawValue)
+
+        await refreshEntitlements(refreshPurchaseModel: true)
+    }
 #endif
     
     // MARK: - Setup

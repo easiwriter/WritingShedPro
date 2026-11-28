@@ -1,32 +1,32 @@
 # Introduction
 
-Welcome to Writing Shed Pro, the professional writing app designed for authors, poets, playwrights, and fiction writers. Whether you're crafting your first haiku or your tenth novel, Writing Shed Pro provides the tools you need to write, oWSP Is Writing Shed Pro?
+Welcome to Writing Shed Pro, a complete writing environment for prose writers, poets, fiction writers, and dramatists. It keeps the whole journey from first idea to finished submission in one place.
 
-Writing Shed Pro is a complete writing environment that runs on iPhone, iPad, and Mac. It's built from the ground up for writers who take their craft seriously. Unlike generic word processors, every feature is designed with creative writing in mind.
+Writing Shed Pro runs on iPhone, iPad, and Mac. Unlike a generic word processor, it understands projects, drafts, versions, collections, manuscripts, publications, and submissions. Your work stays organised around the way writers actually work.
 
-## Key Features at a Glance
+## What You Can Do
 
-### Project-Based Organization
-Keep all your writing organized in projects. Each project contains folders and files that sync seamlessly across all your devices via iCloud.
+### Organise
+Keep drafts, research, notes, characters, locations, scenes, poems, and scripts together in named projects. Workflow statuses show what is in progress, ready, set aside, submitted, or published. iCloud keeps projects available across your devices.
 
-### Specialized Project Types
-- **Prose**: General-purpose writing for essays, articles, and more
-- **Poetry**: Smart poetry tools with syllable counting, rhyme detection, and form templates
-- **Fiction**: Novel, short fiction, and verse novel project types with scene and chapter management, plot outlining, and character tracking
-- **Drama**: Script formatting with automatic dialogue layout
+### Write
+Draft and format in a focused rich-text editor. Use reusable stylesheets, comments, footnotes, images, search and replace, and file versions without moving your work between apps.
 
-### Professional Writing Tools
-- Rich text formatting with customizable stylesheets
-- Footnotes with automatic numbering
-- Comments for notes and revision tracking
-- Images with captions and alignment options
-- Powerful search and replace across your entire project
+### Revise
+Create versions before a major rewrite, compare where a piece has reached in your workflow, and keep supporting material beside the writing it belongs to.
 
-### Publishing Ready
-- Export to PDF, RTF, and other formats
-- Professional pagination with headers and footers
-- Submission tracking for magazines, competitions, publishers, agents, and other destinations
-- Print directly from the app
+### Assemble
+Arrange files, chapters, scenes, sections, or poetry collections into a complete manuscript. Apply consistent styles, pagination, headers, and footers.
+
+### Submit and Track
+Export to PDF, Word, RTF, EPUB, or Markdown as appropriate, or print directly. Record publications, competitions, publishers, agents, deadlines, and the work sent to each destination.
+
+## Choose the Route That Fits Your Writing
+
+- **Prose** — organise essays, articles, memoir, non-fiction, and other long-form work into files and sections. Start with [Large Prose Project](../2-tutorials/139-tutorial-large-prose-project.md).
+- **Poetry** — draft with syllable, stress, rhyme, and form tools; group poems into collections; build manuscripts; and track submissions. Start with [Your First Poem](../2-tutorials/131-tutorial-first-poem.md).
+- **Fiction** — plan characters, locations, plot elements, chapters, and scenes for novels, short fiction, or verse novels. Start with [Planning a Novel](../2-tutorials/133-tutorial-planning-novel.md) or [Short Fiction](../2-tutorials/134-tutorial-short-fiction.md).
+- **Drama** — plan and format stage plays or screenplays with script-aware tools. Start with [Your First Script](../2-tutorials/136-tutorial-first-script.md).
 
 ## Who Is Writing Shed Pro For?
 
@@ -36,7 +36,7 @@ Keep all your writing organized in projects. Each project contains folders and f
 
 **Playwrights and Screenwriters** who need professional script formatting with support for both stage plays and screenplays.
 
-**Essayists and Bloggers** who want a distraction-free writing environment with powerful formatting tools.
+**Prose Writers** who want a focused writing environment for essays, articles, memoir, non-fiction, and other long-form work.
 
 **Anyone** who takes their writing seriously and wants a professional tool that grows with them.
 
@@ -53,6 +53,12 @@ This guide is organized into sections that mirror your writing workflow:
 7. **Reference** provides quick lookups and troubleshooting
 
 You can read straight through or jump to the sections most relevant to your needs.
+
+## Trial and Full Access
+
+New users receive a 10-day trial of the complete core writing workflow. Your work remains readable after the trial ends. A one-time Full Access purchase restores creating, editing, importing, exporting, and printing. Manuscript Analyst is an optional separate subscription.
+
+See [Purchases and Access](../12-reference/117-purchases-and-access.md) for details.
 
 ## See Also
 - [Quick Start Guide](13-quick-start-guide.md) - Get writing in five minutes

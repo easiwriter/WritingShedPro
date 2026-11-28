@@ -97,9 +97,14 @@ enum ScrivenerImportError: Error, LocalizedError {
 @MainActor
 final class ScrivenerImportService {
     private let modelContext: ModelContext
+    private let projectImportAccess: ((ProjectType, Int, Int) -> ProjectImportAccess)?
 
-    init(modelContext: ModelContext) {
+    init(
+        modelContext: ModelContext,
+        projectImportAccess: ((ProjectType, Int, Int) -> ProjectImportAccess)? = nil
+    ) {
         self.modelContext = modelContext
+        self.projectImportAccess = projectImportAccess
     }
 
     static func readProject(from packageURL: URL) throws -> ScrivenerProjectDraft {
@@ -452,11 +457,13 @@ final class ScrivenerImportService {
             ofType: projectType,
             in: projects
         )
-        switch EntitlementManager.shared.projectImportAccess(
-            projectType: projectType,
-            existingProjectCount: existingProjectCount,
-            importedFileCount: importedFileCount
-        ) {
+        let access = projectImportAccess?(projectType, existingProjectCount, importedFileCount)
+            ?? EntitlementManager.shared.projectImportAccess(
+                projectType: projectType,
+                existingProjectCount: existingProjectCount,
+                importedFileCount: importedFileCount
+            )
+        switch access {
         case .allowed:
             return
         case .projectLimit:

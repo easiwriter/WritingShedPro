@@ -83,6 +83,11 @@ struct StoreView: View {
                 }
             }
             .task {
+                await SalesReporter.TrialTelemetryReporter.shared.recordFunnelEvent(
+                    .paywallViewed,
+                    isTrialAndFullAccess:
+                        EntitlementManager.shared.purchaseModel == .trialAndFullAccess
+                )
                 await loadProducts()
             }
             .alert("Purchases Restored", isPresented: $showRestoreSuccess) {
@@ -324,6 +329,13 @@ struct StoreView: View {
         }
 
         purchaseInProgress = product.id
+        let recordsTrialFunnel =
+            product.id == WSPProduct.fullAccess.rawValue &&
+            EntitlementManager.shared.purchaseModel == .trialAndFullAccess
+        await SalesReporter.TrialTelemetryReporter.shared.recordFunnelEvent(
+            .purchaseStarted,
+            isTrialAndFullAccess: recordsTrialFunnel
+        )
         
         do {
             let result = try await product.purchase()
@@ -336,22 +348,45 @@ struct StoreView: View {
                     // Transaction.currentEntitlements hasn't updated yet (iOS timing issue).
                     EntitlementManager.shared.recordVerifiedPurchase(transaction)
                     await SalesReporter.recordSale(for: transaction)
+                    await SalesReporter.TrialTelemetryReporter.shared.recordFunnelEvent(
+                        .fullAccessPurchased,
+                        isTrialAndFullAccess: recordsTrialFunnel
+                    )
                     await EntitlementManager.shared.refreshEntitlements()
                     // Dismiss the store after successful purchase
                     await MainActor.run {
                         dismiss()
                     }
                     await requestFullAccessReviewIfNeeded(for: transaction)
+                } else if case .unverified(_, let error) = verification {
+                    purchaseError = error.localizedDescription
+                    await SalesReporter.TrialTelemetryReporter.shared.recordFunnelEvent(
+                        .purchaseFailed,
+                        isTrialAndFullAccess: recordsTrialFunnel
+                    )
                 }
             case .userCancelled:
-                break
+                await SalesReporter.TrialTelemetryReporter.shared.recordFunnelEvent(
+                    .purchaseCancelled,
+                    isTrialAndFullAccess: recordsTrialFunnel
+                )
             case .pending:
-                break
+                await SalesReporter.TrialTelemetryReporter.shared.recordFunnelEvent(
+                    .purchasePending,
+                    isTrialAndFullAccess: recordsTrialFunnel
+                )
             @unknown default:
-                break
+                await SalesReporter.TrialTelemetryReporter.shared.recordFunnelEvent(
+                    .purchaseFailed,
+                    isTrialAndFullAccess: recordsTrialFunnel
+                )
             }
         } catch {
             purchaseError = error.localizedDescription
+            await SalesReporter.TrialTelemetryReporter.shared.recordFunnelEvent(
+                .purchaseFailed,
+                isTrialAndFullAccess: recordsTrialFunnel
+            )
             #if DEBUG
             print("❌ Purchase failed: \(error.localizedDescription)")
             #endif

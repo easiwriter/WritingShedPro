@@ -186,6 +186,35 @@ final class ContainerRelationshipTests: XCTestCase {
         XCTAssertTrue(file.isInPoetryCollection(col2))
         XCTAssertEqual(file.poetryCollection?.id, col2.id)
     }
+
+    func testPoetryCollectionMembershipUsesPersistentIdentityWhenUUIDsMatch() throws {
+        let duplicateID = UUID()
+        let firstCollection = PoetryCollection(name: "First")
+        firstCollection.id = duplicateID
+        let secondCollection = PoetryCollection(name: "Second")
+        secondCollection.id = duplicateID
+        let firstFile = TextFile(name: "First Poem", initialContent: "")
+        let secondFile = TextFile(name: "Second Poem", initialContent: "")
+
+        modelContext.insert(firstCollection)
+        modelContext.insert(secondCollection)
+        modelContext.insert(firstFile)
+        modelContext.insert(secondFile)
+        firstFile.poetryCollection = firstCollection
+        secondFile.poetryCollection = secondCollection
+        try modelContext.save()
+
+        XCTAssertTrue(firstFile.isInPoetryCollection(firstCollection))
+        XCTAssertFalse(firstFile.isInPoetryCollection(secondCollection))
+        XCTAssertEqual(
+            try PoetryCollectionMembershipResolver.files(in: firstCollection, context: modelContext).map(\.name),
+            ["First Poem"]
+        )
+        XCTAssertEqual(
+            try PoetryCollectionMembershipResolver.files(in: secondCollection, context: modelContext).map(\.name),
+            ["Second Poem"]
+        )
+    }
     
     func testRemoveFromPoetryCollection() throws {
         let col1 = PoetryCollection(name: "Sonnets")

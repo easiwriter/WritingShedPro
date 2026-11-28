@@ -40,7 +40,11 @@ enum ContainerDisplayOrder {
 extension Project {
     var poetryContentFiles: [TextFile] {
         let directFiles = folders?.first(where: { $0.name == "Poems" })?.textFiles ?? []
-        let importedFiles = (poetryCollections ?? []).flatMap { $0.textFiles ?? [] }
+        let importedFiles = (poetryCollections ?? []).flatMap { collection in
+            (collection.textFiles ?? []).filter {
+                $0.poetryCollection?.persistentModelID == collection.persistentModelID
+            }
+        }
             .filter { FolderCapabilityService.isInScrivenerBinder($0.parentFolder) }
         var seen = Set<UUID>()
         return (directFiles + importedFiles).filter {
@@ -65,13 +69,15 @@ extension TextFile {
     
     /// Whether this file belongs to the given poetry collection
     func isInPoetryCollection(_ collection: PoetryCollection) -> Bool {
-        poetryCollection?.id == collection.id
+        poetryCollection?.persistentModelID == collection.persistentModelID
     }
     
     /// Assign this file to one poetry collection, replacing any prior assignment.
     func addToPoetryCollection(_ collection: PoetryCollection) {
-        guard poetryCollection?.id != collection.id else { return }
-        let existingFiles = (collection.textFiles ?? []).filter { $0.id != id }
+        guard poetryCollection?.persistentModelID != collection.persistentModelID else { return }
+        let existingFiles = (collection.textFiles ?? []).filter {
+            $0.id != id && $0.poetryCollection?.persistentModelID == collection.persistentModelID
+        }
         let nextExplicitOrder = (existingFiles.compactMap(\.userOrder).max() ?? -1) + 1
         let nextOrder = max(existingFiles.count, nextExplicitOrder)
         poetryCollection?.modifiedDate = Date()
@@ -83,7 +89,7 @@ extension TextFile {
     
     /// Remove this file from a specific poetry collection
     func removeFromPoetryCollection(_ collection: PoetryCollection) {
-        guard poetryCollection?.id == collection.id else { return }
+        guard poetryCollection?.persistentModelID == collection.persistentModelID else { return }
         poetryCollection = nil
         modifiedDate = Date()
         collection.modifiedDate = Date()
@@ -127,6 +133,21 @@ extension TextFile {
         existingSection.modifiedDate = Date()
         section = nil
         modifiedDate = Date()
+    }
+}
+
+@MainActor
+enum PoetryCollectionMembershipResolver {
+    static func files(
+        in collection: PoetryCollection,
+        context: ModelContext,
+        includeTrashed: Bool = false
+    ) throws -> [TextFile] {
+        let collectionIdentifier = collection.persistentModelID
+        return try context.fetch(FetchDescriptor<TextFile>()).filter { file in
+            file.poetryCollection?.persistentModelID == collectionIdentifier
+                && (includeTrashed || file.trashItem == nil)
+        }
     }
 }
 

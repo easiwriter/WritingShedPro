@@ -11,6 +11,7 @@ struct ContentViewToolbar: ToolbarContent {
     var state: ContentViewState
     let projects: [Project]
     let onHandleImportMenu: () -> Void
+    let onAddProject: () -> Void
     
     @Environment(\.requestReview) var requestReview
     private var entitlementManager: EntitlementManager { .shared }
@@ -18,10 +19,16 @@ struct ContentViewToolbar: ToolbarContent {
     /// Poetry preferences accessed via state for proper observation in ToolbarContent
     private var poetryPrefs: PoetryPreferences { state.poetryPreferences }
     
-    init(state: ContentViewState, projects: [Project], onHandleImportMenu: @escaping () -> Void) {
+    init(
+        state: ContentViewState,
+        projects: [Project],
+        onHandleImportMenu: @escaping () -> Void,
+        onAddProject: @escaping () -> Void
+    ) {
         self.state = state
         self.projects = projects
         self.onHandleImportMenu = onHandleImportMenu
+        self.onAddProject = onAddProject
     }
     
     var body: some ToolbarContent {
@@ -57,11 +64,11 @@ struct ContentViewToolbar: ToolbarContent {
                 }
                 .accessibilityLabel("Help")
                 
-                Button(action: { state.showAddProject = true }) {
+                Button(action: onAddProject) {
                     Label(NSLocalizedString("contentView.addProject", comment: "Button to add new project"), systemImage: "plus")
                 }
                 .accessibilityLabel(NSLocalizedString("contentView.addProjectAccessibility", comment: "Accessibility label for add project button"))
-                .disabled(state.editMode == .active || !entitlementManager.canModifyContent)
+                .disabled(state.editMode == .active)
                 
                 // Sort Menu
                 Menu {

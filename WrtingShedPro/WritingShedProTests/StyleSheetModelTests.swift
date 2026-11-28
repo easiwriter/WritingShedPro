@@ -553,6 +553,26 @@ final class StyleSheetModelTests: XCTestCase {
         XCTAssertEqual(listFont.pointSize, bodyFont.pointSize, accuracy: 0.01)
     }
 
+    func testCustomStyleWithBodyPointSizeMatchesBodyDisplaySize() {
+        let bodyStyle = TextStyleModel(
+            name: UIFont.TextStyle.body.rawValue,
+            displayName: "Body",
+            fontSize: 12
+        )
+        let customStyle = TextStyleModel(
+            name: "custom-epigraph",
+            displayName: "Epigraph",
+            fontSize: 12,
+            isItalic: true
+        )
+
+        let bodyFont = bodyStyle.generateFont()
+        let customFont = customStyle.generateFont()
+
+        XCTAssertEqual(customFont.pointSize, bodyFont.pointSize, accuracy: 0.01)
+        XCTAssertTrue(customFont.fontDescriptor.symbolicTraits.contains(.traitItalic))
+    }
+
     func testDefaultListStyleKeepsStoredSizeWhenPlatformScalingDisabled() {
         // Given
         let listStyle = TextStyleModel(

@@ -85,7 +85,7 @@ final class ScrivenerImportServiceTests: XCTestCase {
         var options = ScrivenerImportOptions()
         options.projectType = .poetry
 
-        let project = try ScrivenerImportService(modelContext: context).importProject(draft, options: options)
+        let project = try makeImportService(modelContext: context).importProject(draft, options: options)
         let collection = try XCTUnwrap(project.poetryCollections?.first)
         let file = try XCTUnwrap(collection.textFiles?.first)
         XCTAssertEqual(file.currentContent, "First line\nSecond line")
@@ -112,7 +112,7 @@ final class ScrivenerImportServiceTests: XCTestCase {
             warnings: []
         )
 
-        let project = try ScrivenerImportService(modelContext: context).importProject(
+        let project = try makeImportService(modelContext: context).importProject(
             draft, options: ScrivenerImportOptions()
         )
         let roots = project.folders ?? []
@@ -160,7 +160,7 @@ final class ScrivenerImportServiceTests: XCTestCase {
             warnings: []
         )
 
-        let project = try ScrivenerImportService(modelContext: context).importProject(
+        let project = try makeImportService(modelContext: context).importProject(
             draft, options: ScrivenerImportOptions()
         )
         let binder = try XCTUnwrap(project.folders?.first {
@@ -192,7 +192,7 @@ final class ScrivenerImportServiceTests: XCTestCase {
         var options = ScrivenerImportOptions()
         options.includeResearch = true
 
-        let project = try ScrivenerImportService(modelContext: context).importProject(draft, options: options)
+        let project = try makeImportService(modelContext: context).importProject(draft, options: options)
         let binder = try XCTUnwrap(project.folders?.first {
             $0.name == FolderCapabilityService.scrivenerBinderFolderName
         })
@@ -216,6 +216,13 @@ final class ScrivenerImportServiceTests: XCTestCase {
             id: UUID(), title: title, sourceType: kind == .folder ? "Folder" : "Text",
             kind: kind, children: children, content: content, formattedContent: nil,
             includedInCompile: true
+        )
+    }
+
+    private func makeImportService(modelContext: ModelContext) -> ScrivenerImportService {
+        ScrivenerImportService(
+            modelContext: modelContext,
+            projectImportAccess: { _, _, _ in .allowed }
         )
     }
 

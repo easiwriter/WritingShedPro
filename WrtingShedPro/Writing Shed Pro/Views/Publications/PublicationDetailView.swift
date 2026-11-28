@@ -20,6 +20,8 @@ struct PublicationDetailView: View {
     @State private var showReminderPicker = false
     @State private var reminderDate = Date()
     @State private var showReminderPermissionAlert = false
+    @State private var showReminderSaveError = false
+    @State private var reminderSaveErrorMessage = ""
 
     init(publication: Publication, onDismiss: (() -> Void)? = nil) {
         self.publication = publication
@@ -77,24 +79,7 @@ struct PublicationDetailView: View {
                 // Reminder section (only when deadline exists)
                 if publication.hasDeadline {
                     Section {
-                        if let existingReminder = publication.reminderDate {
-                            LabeledContent(NSLocalizedString("reminder.scheduled.label", comment: "Reminder")) {
-                                Text(existingReminder, style: .date)
-                            }
-                            
-                            Button {
-                                reminderDate = existingReminder
-                                showReminderPicker = true
-                            } label: {
-                                Label(NSLocalizedString("reminder.change", comment: "Change Reminder"), systemImage: "bell.badge")
-                            }
-                            
-                            Button(role: .destructive) {
-                                cancelDeadlineReminder()
-                            } label: {
-                                Label(NSLocalizedString("reminder.remove", comment: "Remove Reminder"), systemImage: "bell.slash")
-                            }
-                        } else if showReminderPicker {
+                        if showReminderPicker {
                             DatePicker(
                                 NSLocalizedString("reminder.date.label", comment: "Reminder Date"),
                                 selection: $reminderDate,
@@ -111,6 +96,23 @@ struct PublicationDetailView: View {
                                     scheduleDeadlineReminder()
                                 }
                                 .fontWeight(.semibold)
+                            }
+                        } else if let existingReminder = publication.reminderDate {
+                            LabeledContent(NSLocalizedString("reminder.scheduled.label", comment: "Reminder")) {
+                                Text(existingReminder, style: .date)
+                            }
+
+                            Button {
+                                reminderDate = existingReminder
+                                showReminderPicker = true
+                            } label: {
+                                Label(NSLocalizedString("reminder.change", comment: "Change Reminder"), systemImage: "bell.badge")
+                            }
+
+                            Button(role: .destructive) {
+                                cancelDeadlineReminder()
+                            } label: {
+                                Label(NSLocalizedString("reminder.remove", comment: "Remove Reminder"), systemImage: "bell.slash")
                             }
                         } else {
                             Button {
@@ -189,6 +191,11 @@ struct PublicationDetailView: View {
             } message: {
                 Text(NSLocalizedString("reminder.permission.message", comment: "Please enable notifications in Settings"))
             }
+            .alert(NSLocalizedString("error.saveFailed", comment: "Failed to save changes"), isPresented: $showReminderSaveError) {
+                Button("button.ok", role: .cancel) { }
+            } message: {
+                Text(reminderSaveErrorMessage)
+            }
             .sheet(isPresented: $showingEditSheet) {
                 if let project = publication.project {
                     PublicationFormView(project: project, publication: publication) {
@@ -228,25 +235,71 @@ struct PublicationDetailView: View {
             }
             
             let notificationId = await NotificationReminderService.shared.scheduleDeadlineReminder(
-                publicationId: publication.persistentModelID.hashValue.description,
+                publicationId: UUID().uuidString,
                 publicationName: publication.name,
                 reminderDate: reminderDate
             )
             
             await MainActor.run {
+                let previousReminderDate = publication.reminderDate
+                let previousNotificationId = publication.reminderNotificationId
+                let previousModifiedDate = publication.modifiedDate
+                let previousProjectModifiedDate = publication.project?.modifiedDate
+
                 publication.reminderDate = reminderDate
                 publication.reminderNotificationId = notificationId
-                showReminderPicker = false
+                publication.modifiedDate = Date()
+                publication.project?.modifiedDate = Date()
+
+                do {
+                    try WriteCoalescer.shared.requestSaveAndFlush(reason: "publication-reminder-save")
+                    if let previousNotificationId, previousNotificationId != notificationId {
+                        NotificationReminderService.shared.cancelReminder(notificationId: previousNotificationId)
+                    }
+                    showReminderPicker = false
+                } catch {
+                    publication.reminderDate = previousReminderDate
+                    publication.reminderNotificationId = previousNotificationId
+                    publication.modifiedDate = previousModifiedDate
+                    if let previousProjectModifiedDate {
+                        publication.project?.modifiedDate = previousProjectModifiedDate
+                    }
+                    if let notificationId {
+                        NotificationReminderService.shared.cancelReminder(notificationId: notificationId)
+                    }
+                    reminderSaveErrorMessage = error.localizedDescription
+                    showReminderSaveError = true
+                }
             }
         }
     }
     
     private func cancelDeadlineReminder() {
-        if let notificationId = publication.reminderNotificationId {
-            NotificationReminderService.shared.cancelReminder(notificationId: notificationId)
-        }
+        let previousReminderDate = publication.reminderDate
+        let previousNotificationId = publication.reminderNotificationId
+        let previousModifiedDate = publication.modifiedDate
+        let previousProjectModifiedDate = publication.project?.modifiedDate
+
         publication.reminderDate = nil
         publication.reminderNotificationId = nil
+        publication.modifiedDate = Date()
+        publication.project?.modifiedDate = Date()
+
+        do {
+            try WriteCoalescer.shared.requestSaveAndFlush(reason: "publication-reminder-remove")
+            if let previousNotificationId {
+                NotificationReminderService.shared.cancelReminder(notificationId: previousNotificationId)
+            }
+        } catch {
+            publication.reminderDate = previousReminderDate
+            publication.reminderNotificationId = previousNotificationId
+            publication.modifiedDate = previousModifiedDate
+            if let previousProjectModifiedDate {
+                publication.project?.modifiedDate = previousProjectModifiedDate
+            }
+            reminderSaveErrorMessage = error.localizedDescription
+            showReminderSaveError = true
+        }
     }
     
     private var deadlineIcon: String {

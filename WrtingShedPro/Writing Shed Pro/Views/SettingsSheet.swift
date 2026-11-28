@@ -217,6 +217,14 @@ struct SettingsSheet: View {
                     )) {
                         Label("Simulate Expired Trial", systemImage: "clock.badge.exclamationmark")
                     }
+
+                    Button {
+                        Task {
+                            await EntitlementManager.shared.restartTrialForTesting()
+                        }
+                    } label: {
+                        Label("Restart Trial for Testing", systemImage: "clock.arrow.circlepath")
+                    }
 #endif
 
                     Toggle(isOn: paywallCaptureModeBinding) {

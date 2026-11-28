@@ -105,48 +105,59 @@ final class ManuscriptAssemblyService {
     }
 
     func captionNumberOffsets(for targetFile: TextFile, in project: Project) -> [String: Int] {
-        var captionCounts: [String: Int] = [:]
-
-        for file in getSections(for: project).flatMap(\.files) {
-            if file.id == targetFile.id {
-                return captionCounts
-            }
-            guard let content = file.currentVersion?.attributedContent else { continue }
-            captionCounts = ImageAttachment.captionNumberCounts(
-                after: content,
-                styleSheet: project.styleSheet,
-                startingNumbers: captionCounts
-            )
-        }
-
-        return [:]
+        numberingContext(for: targetFile, in: project).captionOffsets
     }
 
     func headingNumberCounterState(
         for targetFile: TextFile,
         in project: Project
     ) -> (styleCounters: [String: Int], lastNumberForStyle: [String: Int]) {
-        guard let styleSheet = project.styleSheet else { return ([:], [:]) }
+        let context = numberingContext(for: targetFile, in: project)
+        return (context.styleCounters, context.lastNumberForStyle)
+    }
 
+    func numberingContext(
+        for targetFile: TextFile,
+        in project: Project
+    ) -> (
+        captionOffsets: [String: Int],
+        styleCounters: [String: Int],
+        lastNumberForStyle: [String: Int]
+    ) {
+        var captionCounts: [String: Int] = [:]
         let precedingContent = NSMutableAttributedString()
+
         for file in getSections(for: project).flatMap(\.files) {
             if file.id == targetFile.id {
+                guard let styleSheet = project.styleSheet else {
+                    return (captionCounts, [:], [:])
+                }
                 let storage = NSTextStorage(attributedString: precedingContent)
-                return NumberingLayoutManager.computeCounterState(
+                let headingState = NumberingLayoutManager.computeCounterState(
                     upTo: storage.length,
                     in: storage,
                     styleSheet: styleSheet
                 )
+                return (
+                    captionCounts,
+                    headingState.styleCounters,
+                    headingState.lastNumberForStyle
+                )
             }
 
             guard let content = file.currentVersion?.attributedContent else { continue }
+            captionCounts = ImageAttachment.captionNumberCounts(
+                after: content,
+                styleSheet: project.styleSheet,
+                startingNumbers: captionCounts
+            )
             if precedingContent.length > 0, !precedingContent.string.hasSuffix("\n") {
                 precedingContent.append(NSAttributedString(string: "\n"))
             }
             precedingContent.append(content)
         }
 
-        return ([:], [:])
+        return ([:], [:], [:])
     }
     
     /// Get all body matter TextFile objects for a project, in manuscript order.
@@ -275,7 +286,10 @@ final class ManuscriptAssemblyService {
     }
 
     private func liveCollectionFiles(for collection: PoetryCollection) -> [TextFile] {
-        let files = (collection.textFiles ?? []).filter { $0.trashItem == nil }
+        let files = (try? PoetryCollectionMembershipResolver.files(
+            in: collection,
+            context: context
+        )) ?? []
 
         return files.sorted {
             let order0 = $0.userOrder ?? Int.max

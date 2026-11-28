@@ -40,9 +40,9 @@ final class BackMatterGenerator {
     private var headingAttributes: [NSAttributedString.Key: Any] {
         var attrs: [NSAttributedString.Key: Any]
         if let style = resolveStyle(named: project.matterHeadingStyleName) {
-            attrs = style.generateAttributes()
+            attrs = style.generateAttributes(applyPlatformScaling: false)
         } else if let style = resolveStyle(.title1) {
-            attrs = style.generateAttributes()
+            attrs = style.generateAttributes(applyPlatformScaling: false)
         } else {
             attrs = [
                 .font: UIFont.preferredFont(forTextStyle: .title1),
@@ -73,7 +73,7 @@ final class BackMatterGenerator {
         var attrs: [NSAttributedString.Key: Any]
 
         if let style = resolveStyle(config.headingStyle.textStyle) {
-            attrs = style.generateAttributes()
+            attrs = style.generateAttributes(applyPlatformScaling: false)
         } else {
             attrs = headingAttributes
         }
@@ -127,13 +127,13 @@ final class BackMatterGenerator {
     /// Note: .textStyle is stripped so body text in back matter doesn't appear in the TOC.
     private var bodyAttributes: [NSAttributedString.Key: Any] {
         if let style = resolveStyle(named: project.matterBodyStyleName) {
-            var attrs = style.generateAttributes()
+            var attrs = style.generateAttributes(applyPlatformScaling: false)
             attrs.removeValue(forKey: .textStyle)
             return attrs
         }
         // Fallback to Body style
         if let style = resolveStyle(.body) {
-            var attrs = style.generateAttributes()
+            var attrs = style.generateAttributes(applyPlatformScaling: false)
             attrs.removeValue(forKey: .textStyle)
             return attrs
         }
@@ -147,7 +147,7 @@ final class BackMatterGenerator {
     /// Note: .textStyle is stripped so secondary text in back matter doesn't appear in the TOC.
     private var secondaryAttributes: [NSAttributedString.Key: Any] {
         if let style = resolveStyle(.caption1) {
-            var attrs = style.generateAttributes()
+            var attrs = style.generateAttributes(applyPlatformScaling: false)
             attrs.removeValue(forKey: .textStyle)
             return attrs
         }
@@ -162,7 +162,7 @@ final class BackMatterGenerator {
     private var indexLetterAttributes: [NSAttributedString.Key: Any] {
         var attrs: [NSAttributedString.Key: Any]
         if let style = resolveStyle(.title3) {
-            attrs = style.generateAttributes()
+            attrs = style.generateAttributes(applyPlatformScaling: false)
             attrs.removeValue(forKey: .textStyle)
         } else {
             attrs = [
@@ -184,7 +184,7 @@ final class BackMatterGenerator {
     /// Note: .textStyle is stripped so contributor text doesn't appear in the TOC.
     private var contributorBodyAttributes: [NSAttributedString.Key: Any] {
         if let style = resolveStyle(named: project.contributorBodyStyleName) {
-            var attrs = style.generateAttributes()
+            var attrs = style.generateAttributes(applyPlatformScaling: false)
             attrs.removeValue(forKey: .textStyle)
             return attrs
         }

@@ -387,33 +387,18 @@ final class TextStyleModel {
         let platformScaleFactor: CGFloat = 1.0  // Standard size on iOS/iPadOS
         #endif
 
-        let displaySizeOverrides: [String: (style: UIFont.TextStyle, defaultStoredSize: CGFloat)] = [
-            UIFont.TextStyle.body.rawValue: (.body, 12),
-            UIFont.TextStyle.callout.rawValue: (.callout, 11),
-            UIFont.TextStyle.subheadline.rawValue: (.subheadline, 10)
-        ]
-
-        let listStyleDefaultNames: Set<String> = [
-            "list-numbered",
-            "list-numbered-level-2",
-            "list-numbered-level-3",
-            "list-bullet",
-            "list-bullet-level-2",
-            "list-bullet-level-3"
+        let displaySizeOverrides: [(style: UIFont.TextStyle, storedSize: CGFloat)] = [
+            (.body, 12),
+            (.callout, 11),
+            (.subheadline, 10)
         ]
 
         let baseSize: CGFloat
         if applyPlatformScaling,
-           let override = displaySizeOverrides[name],
-           abs(fontSize - override.defaultStoredSize) < 0.01 {
+           let override = displaySizeOverrides.first(where: { abs(fontSize - $0.storedSize) < 0.01 }) {
             // preferredFont(forTextStyle:) is already platform-aware on Catalyst.
-            // Do not multiply by platformScaleFactor again or Body/Body 1/Body 2 render too large.
+            // Use the same editing size for every style with the same stored point size.
             baseSize = UIFont.preferredFont(forTextStyle: override.style).pointSize
-        } else if applyPlatformScaling,
-                  listStyleDefaultNames.contains(name),
-                  abs(fontSize - 12) < 0.01 {
-            // Same as above: avoid double-scaling default list text size on Catalyst.
-            baseSize = UIFont.preferredFont(forTextStyle: .body).pointSize
         } else {
             baseSize = fontSize * platformScaleFactor
         }
@@ -427,12 +412,13 @@ final class TextStyleModel {
         )
     }
     
-    /// Generate full NSAttributedString attributes from this style
-    func generateAttributes() -> [NSAttributedString.Key: Any] {
+    /// Generate full NSAttributedString attributes from this style.
+    /// Disable platform scaling for generated or printed document content.
+    func generateAttributes(applyPlatformScaling: Bool = true) -> [NSAttributedString.Key: Any] {
         var attrs: [NSAttributedString.Key: Any] = [:]
         
         // Font
-        attrs[.font] = generateFont()
+        attrs[.font] = generateFont(applyPlatformScaling: applyPlatformScaling)
         
         // Text style name (for lookup)
         attrs[.textStyle] = name

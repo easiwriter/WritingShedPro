@@ -254,6 +254,45 @@ final class StyleReapplicationTests: XCTestCase {
         XCTAssertEqual(repairedFont.pointSize, 13)
     }
 
+    func testReapplyStylesRepairsOversizedTerminalPunctuation() throws {
+        let bodyStyle = TextStyleModel(
+            name: UIFont.TextStyle.body.rawValue,
+            displayName: "Body",
+            fontFamily: "Helvetica Neue",
+            fontSize: 14
+        )
+        bodyStyle.selectFontFace("HelveticaNeue-Light")
+        let expectedAttributes = bodyStyle.generateAttributes()
+        let source = NSMutableAttributedString(
+            string: "First line.\nSecond line.",
+            attributes: expectedAttributes
+        )
+        source.addAttributes(
+            [
+                .font: UIFont(name: "HelveticaNeue-Light", size: 17)!,
+                .textStyle: UIFont.TextStyle.body.rawValue
+            ],
+            range: NSRange(location: source.length - 1, length: 1)
+        )
+
+        XCTAssertTrue(
+            StyleReapplicationAttributeMerger.hasStyleMismatch(in: source) { styleName in
+                styleName == bodyStyle.name ? bodyStyle : nil
+            }
+        )
+
+        let repaired = StyleReapplicationAttributeMerger.reapplyStyles(in: source) { styleName in
+            styleName == bodyStyle.name ? bodyStyle : nil
+        }
+        let repairedFont = try XCTUnwrap(
+            repaired.attribute(.font, at: repaired.length - 1, effectiveRange: nil) as? UIFont
+        )
+
+        XCTAssertEqual(repaired.string, source.string)
+        XCTAssertEqual(repairedFont.fontName, "HelveticaNeue-Light")
+        XCTAssertEqual(repairedFont.pointSize, 14)
+    }
+
     func testStyleReapplicationDetectsStaleFontForCurrentSemanticStyle() throws {
         let titleStyle = TextStyleModel(
             name: UIFont.TextStyle.title3.rawValue,
@@ -454,6 +493,27 @@ final class StyleReapplicationTests: XCTestCase {
         XCTAssertTrue(FontFaceResolver.traits(of: font).bold)
         XCTAssertEqual(merged[.explicitBold] as? Bool, true)
         XCTAssertEqual(merged[.inlineFormattingBaseFontName] as? String, "Avenir-Light")
+    }
+
+    func testStyleDefinitionReapplyRemovesDisabledStrikethrough() throws {
+        let bodyStyle = TextStyleModel(
+            name: UIFont.TextStyle.body.rawValue,
+            displayName: "Body",
+            fontFamily: "Helvetica Neue",
+            fontSize: 17
+        )
+
+        let merged = StyleReapplicationAttributeMerger.merge(
+            styleAttributes: bodyStyle.generateAttributes(),
+            currentAttributes: [
+                .font: UIFont.systemFont(ofSize: 17),
+                .textStyle: UIFont.TextStyle.body.rawValue,
+                .strikethroughStyle: NSUnderlineStyle.single.rawValue
+            ],
+            preserveInlineDecorations: false
+        )
+
+        XCTAssertNil(merged[.strikethroughStyle])
     }
 
     func testInsertionAttributesUseCompleteNumberedBodyStyle() throws {

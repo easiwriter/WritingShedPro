@@ -1,6 +1,9 @@
 import Foundation
 import Security
 import StoreKit
+#if canImport(UIKit)
+import UIKit
+#endif
 
 struct SalesReportPayload: Encodable, Equatable {
     let transactionID: String
@@ -31,6 +34,22 @@ struct SalesReportPayload: Encodable, Equatable {
 
 struct SalesReportResponse: Decodable {
     let verified: Bool
+}
+
+enum TrialFunnelEvent: String, CaseIterable, Sendable {
+    case onboardingViewed
+    case onboardingGuideOpened
+    case onboardingCompleted
+    case onboardingSkipped
+    case starterProjectCreated
+    case returnedDay2
+    case returnedDay7
+    case paywallViewed
+    case purchaseStarted
+    case purchaseCancelled
+    case purchasePending
+    case purchaseFailed
+    case fullAccessPurchased
 }
 
 @available(macCatalyst 15, macOS 14.4, iOS 17.4, *)
@@ -121,6 +140,14 @@ enum SalesReporter {
         let observedAt: Int?
     }
 
+    struct TrialFunnelPayload: Encodable, Equatable {
+        let trialID: String
+        let event: String
+        let occurredAt: Int
+        let appVersion: String
+        let platform: String
+    }
+
     private enum TrialTelemetryError: Error {
         case invalidKeychainValue
         case keychainFailure(OSStatus)
@@ -131,6 +158,7 @@ enum SalesReporter {
         static let shared = TrialTelemetryReporter()
 
         private static let endpoint = URL(string: "https://wsp-support.wsp-support.workers.dev/api/trials")!
+        private static let funnelEndpoint = URL(string: "https://wsp-support.wsp-support.workers.dev/api/trial-funnel")!
         private static let keychainService = "com.appworks.writingshedpro.trial-telemetry"
         private static let keychainAccount = "anonymous-trial-id"
 
@@ -157,6 +185,13 @@ enum SalesReporter {
                     startedAt: trialStartDate,
                     observedAt: nil
                 )
+                let elapsed = Date().timeIntervalSince(trialStartDate)
+                if elapsed >= 2 * 24 * 60 * 60 {
+                    try await reportFunnelEventIfNeeded(trialID: trialID, event: .returnedDay2)
+                }
+                if elapsed >= 7 * 24 * 60 * 60 {
+                    try await reportFunnelEventIfNeeded(trialID: trialID, event: .returnedDay7)
+                }
                 if coreAccessState == .trialExpired {
                     try await reportIfNeeded(
                         trialID: trialID,
@@ -169,6 +204,23 @@ enum SalesReporter {
     #if DEBUG
                 print("⚠️ [TrialTelemetry] Lifecycle report failed: \(error.localizedDescription)")
     #endif
+            }
+        }
+
+        func recordFunnelEvent(
+            _ event: TrialFunnelEvent,
+            isTrialAndFullAccess: Bool
+        ) async {
+            guard isTrialAndFullAccess else { return }
+
+            do {
+                guard try await isProductionApp() else { return }
+                let trialID = try getOrCreateTrialID()
+                try await reportFunnelEventIfNeeded(trialID: trialID, event: event)
+            } catch {
+                #if DEBUG
+                print("⚠️ [TrialTelemetry] Funnel report failed: \(error.localizedDescription)")
+                #endif
             }
         }
 
@@ -199,6 +251,45 @@ enum SalesReporter {
                 observedAt: observedAt.map { Int($0.timeIntervalSince1970 * 1000) }
             )
             var request = URLRequest(url: Self.endpoint)
+            request.httpMethod = "POST"
+            request.timeoutInterval = 15
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try JSONEncoder().encode(payload)
+
+            let (_, response) = try await URLSession.shared.data(for: request)
+            guard let httpResponse = response as? HTTPURLResponse,
+                  (200...299).contains(httpResponse.statusCode) else {
+                throw TrialTelemetryError.invalidServerResponse
+            }
+            defaults.set(true, forKey: reportedKey)
+        }
+
+        private func reportFunnelEventIfNeeded(
+            trialID: String,
+            event: TrialFunnelEvent
+        ) async throws {
+            let reportedKey = "trialTelemetry.\(trialID).funnel.\(event.rawValue)"
+            guard !defaults.bool(forKey: reportedKey) else { return }
+
+            let payload = TrialFunnelPayload(
+                trialID: trialID,
+                event: event.rawValue,
+                occurredAt: Int(Date().timeIntervalSince1970 * 1000),
+                appVersion: Bundle.main.object(
+                    forInfoDictionaryKey: "CFBundleShortVersionString"
+                ) as? String ?? "unknown",
+                platform: {
+                    #if targetEnvironment(macCatalyst)
+                    return "macOS"
+                    #elseif os(iOS)
+                    return UIDevice.current.userInterfaceIdiom == .pad ? "iPadOS" : "iOS"
+                    #else
+                    return "macOS"
+                    #endif
+                }()
+            )
+
+            var request = URLRequest(url: Self.funnelEndpoint)
             request.httpMethod = "POST"
             request.timeoutInterval = 15
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")

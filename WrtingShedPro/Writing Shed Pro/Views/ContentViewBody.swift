@@ -92,6 +92,7 @@ struct ContentViewBody: View {
     @State private var importAfterSettingsDismissal = false
     @State private var showTrialStartNotice = false
     @State private var trialWarning: TrialWarning?
+    @State private var projectUpgradePromptReason: UpgradePromptReason?
     @State private var isConfirmingTrialMilestone = false
     @State private var hasConfirmedTrialMilestoneEntitlements = false
     @State private var appUpdateNotice: AppUpdateNotice?
@@ -239,8 +240,21 @@ struct ContentViewBody: View {
             .navigationTitle(NSLocalizedString("contentView.title", comment: "Title of projects list"))
             #endif
             .toolbar {
-                ContentViewToolbar(state: state, projects: projects, onHandleImportMenu: onHandleImportMenu)
+                ContentViewToolbar(
+                    state: state,
+                    projects: projects,
+                    onHandleImportMenu: onHandleImportMenu,
+                    onAddProject: handleAddProjectRequest
+                )
             }
+    }
+
+    private func handleAddProjectRequest() {
+        if entitlementManager.canModifyContent {
+            state.showAddProject = true
+        } else {
+            projectUpgradePromptReason = .projectLimit(projectType: .prose)
+        }
     }
 
     private var projectListWithPrimarySheets: some View {
@@ -334,6 +348,9 @@ struct ContentViewBody: View {
 
     private var projectListWithAlerts: some View {
         projectListWithSecondarySheets
+            .upgradePrompt(reason: $projectUpgradePromptReason) {
+                state.showAddProject = true
+            }
             .fileImporter(
                 isPresented: $state.showingJSONImportPicker,
                 allowedContentTypes: [

@@ -46,6 +46,28 @@ final class SalesReporterTests: XCTestCase {
         XCTAssertEqual(json["trialPurchaseDate"] as? Int, 1_700_000_000_000)
     }
 
+    func testTrialFunnelPayloadContainsOnlyAnonymousActivationData() throws {
+        let payload = SalesReporter.TrialFunnelPayload(
+            trialID: "123e4567-e89b-42d3-a456-426614174000",
+            event: TrialFunnelEvent.onboardingCompleted.rawValue,
+            occurredAt: 1_700_000_000_000,
+            appVersion: "21.0",
+            platform: "iPadOS"
+        )
+
+        let json = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(payload)) as? [String: Any]
+        )
+
+        XCTAssertEqual(
+            Set(json.keys),
+            Set(["trialID", "event", "occurredAt", "appVersion", "platform"])
+        )
+        XCTAssertEqual(json["event"] as? String, "onboardingCompleted")
+        XCTAssertNil(json["filename"])
+        XCTAssertNil(json["content"])
+    }
+
     func testSuccessfulVerificationPersistsAcrossReporterInstances() async {
         let suiteName = "SalesReporterTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!

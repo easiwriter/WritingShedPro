@@ -7,8 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		D77298CC300A57D900E084E3 /* Writing Shed Pro.storekit in Resources */ = {isa = PBXBuildFile; fileRef = D77298CB300A57D900E084E3 /* Writing Shed Pro.storekit */; };
 		D786773B2F9DF4F80087BC02 /* TestPlan.xctestplan in Resources */ = {isa = PBXBuildFile; fileRef = D786773A2F9DF4F80087BC02 /* TestPlan.xctestplan */; };
+		D7A3A68D30B8277C008CA7EF /* Writing Shed Pro.storekit in Resources */ = {isa = PBXBuildFile; fileRef = D7A3A68C30B8277C008CA7EF /* Writing Shed Pro.storekit */; };
 		D7B1F4D72EACFFE400B7F3C8 /* ToolbarSUI in Frameworks */ = {isa = PBXBuildFile; productRef = D7B1F4D62EACFFE400B7F3C8 /* ToolbarSUI */; };
 		D7E3A3012FF86B0000E35003 /* Ensembles in Frameworks */ = {isa = PBXBuildFile; productRef = D7E3A3002FF86B0000E35003 /* Ensembles */; };
 		D7E3A3032FF86B0000E35003 /* EnsemblesSwiftData in Frameworks */ = {isa = PBXBuildFile; productRef = D7E3A3022FF86B0000E35003 /* EnsemblesSwiftData */; };
@@ -67,9 +67,9 @@
 		D76ABF582F260E6C002D8588 /* WSP Reader.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "WSP Reader.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		D76ABF682F260E6F002D8588 /* WSP ReaderTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "WSP ReaderTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		D76ABF722F260E70002D8588 /* WSP ReaderUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "WSP ReaderUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
-		D77298CB300A57D900E084E3 /* Writing Shed Pro.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Writing Shed Pro.storekit"; sourceTree = SOURCE_ROOT; };
 		D786773A2F9DF4F80087BC02 /* TestPlan.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = TestPlan.xctestplan; sourceTree = "<group>"; };
 		D7A1B2C3D4E5F6A700000001 /* Versioning.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Versioning.xcconfig; sourceTree = SOURCE_ROOT; };
+		D7A3A68C30B8277C008CA7EF /* Writing Shed Pro.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; name = "Writing Shed Pro.storekit"; path = "Writing Shed Pro/Writing Shed Pro.storekit"; sourceTree = "<group>"; };
 		D7B100000000000000000001 /* WSP Reader/Versioning.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "WSP Reader/Versioning.xcconfig"; sourceTree = SOURCE_ROOT; };
 		D7B200000000000000000001 /* WSP Messages Operator/Versioning.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "WSP Messages Operator/Versioning.xcconfig"; sourceTree = SOURCE_ROOT; };
 		D7MSGAPP0000000000000001 /* WSP Messages Operator.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "WSP Messages Operator.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -225,7 +225,7 @@
 		D741DF632EA76292003629E8 = {
 			isa = PBXGroup;
 			children = (
-				D77298CB300A57D900E084E3 /* Writing Shed Pro.storekit */,
+				D7A3A68C30B8277C008CA7EF /* Writing Shed Pro.storekit */,
 				D786773A2F9DF4F80087BC02 /* TestPlan.xctestplan */,
 				D741DF6E2EA76292003629E8 /* Writing Shed Pro */,
 				D741DF802EA76295003629E8 /* WritingShedProTests */,
@@ -514,7 +514,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D786773B2F9DF4F80087BC02 /* TestPlan.xctestplan in Resources */,
-				D77298CC300A57D900E084E3 /* Writing Shed Pro.storekit in Resources */,
+				D7A3A68D30B8277C008CA7EF /* Writing Shed Pro.storekit in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

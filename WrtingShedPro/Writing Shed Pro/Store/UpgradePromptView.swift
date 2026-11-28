@@ -48,10 +48,11 @@ struct UpgradePromptView: View {
             
             // Benefit highlight
             VStack(alignment: .leading, spacing: 8) {
-                benefitRow(icon: "infinity", text: "Unlimited projects")
-                benefitRow(icon: "doc.on.doc", text: "Unlimited files")
-                benefitRow(icon: "square.and.arrow.up", text: "Export to PDF, Word, RTF, EPUB")
-                benefitRow(icon: "printer", text: "Full printing support")
+                benefitRow(icon: "folder.badge.gearshape", textKey: "iap.fullAccess.benefit.organize")
+                benefitRow(icon: "rectangle.stack", textKey: "iap.fullAccess.benefit.plan")
+                benefitRow(icon: "doc.on.doc", textKey: "iap.fullAccess.benefit.manuscript")
+                benefitRow(icon: "paperplane", textKey: "iap.fullAccess.benefit.submissions")
+                benefitRow(icon: "square.and.arrow.up", textKey: "iap.fullAccess.benefit.export")
             }
             .padding()
             .background(Color(uiColor: .secondarySystemBackground))
@@ -85,6 +86,9 @@ struct UpgradePromptView: View {
         .padding()
         .presentationDetents([.medium])
         .presentationDragIndicator(.visible)
+        .onAppear {
+            recordFunnelEvent(.paywallViewed)
+        }
         .fullScreenCover(isPresented: $showStore) {
             StoreView(
                 highlightedProduct: targetProduct,
@@ -110,13 +114,22 @@ struct UpgradePromptView: View {
     
     // MARK: - Helper Views
     
-    private func benefitRow(icon: String, text: String) -> some View {
+    private func benefitRow(icon: String, textKey: String) -> some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
                 .foregroundColor(productColor)
                 .frame(width: 24)
-            Text(text)
+            Text(NSLocalizedString(textKey, comment: "Full Access benefit"))
                 .font(.subheadline)
+        }
+    }
+
+    private func recordFunnelEvent(_ event: TrialFunnelEvent) {
+        Task {
+            await SalesReporter.TrialTelemetryReporter.shared.recordFunnelEvent(
+                event,
+                isTrialAndFullAccess: isNewPurchaseModel
+            )
         }
     }
     

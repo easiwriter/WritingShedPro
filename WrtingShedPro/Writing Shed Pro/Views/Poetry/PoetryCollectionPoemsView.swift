@@ -359,8 +359,10 @@ struct PoetryCollectionPoemsView: View {
     // MARK: - Actions
     
     private func reloadCollectionFiles() {
-        liveCollectionFiles = (collection.textFiles ?? [])
-            .filter { $0.trashItem == nil }
+        liveCollectionFiles = ((try? PoetryCollectionMembershipResolver.files(
+            in: collection,
+            context: modelContext
+        )) ?? [])
             .sorted { ($0.userOrder ?? 0) < ($1.userOrder ?? 0) }
     }
 

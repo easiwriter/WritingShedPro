@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-Get writing in Writing Shed Pro in just five minutes. This guide walks you through creating your first project and writing your first document.
+Get writing in Writing Shed Pro in just five minutes. This guide creates your first project and file, then shows where the rest of the workflow leads.
 
 [Watch the video](wspvideo:quick-start-guide)
 
@@ -16,7 +16,7 @@ When you first open Writing Shed Pro, you'll see an empty project list.
    - **Fiction** for stories and novels — then choose **Novel**, **Short Fiction**, or **Verse Novel**
    - **Drama** for scripts and plays
 4. Optionally select a **story structure** for Fiction and Drama projects (Freeform, Three-Act, Monomyth, or Hero's Inner Journey). See [Fiction Mode Overview](../8-fiction-features/71-fiction-mode-overview.md) for details.
-5. Choose a **stylesheet** to control formatting when you export or print. See [Stylesheet Editor](../10-tools/102-stylesheet-editor.md) for details.
+5. Choose a **stylesheet** to control formatting when you export or print. See [Stylesheet Editor](../11-advanced-features/102-stylesheet-editor.md) for details.
 6. Tap **Create**
 
 Your new project appears in the list. Tap it to open.
@@ -97,14 +97,30 @@ Every file has a status that tracks where it is in your writing process:
 4. Choose the new status
 
 Files move between the Draft, Ready, and Set Aside folders automatically when you change their status. This makes it easy to track your progress and focus on current work.
+
+## Step 7: Complete the Workflow
+
+Writing Shed Pro is designed to keep the stages after drafting connected to the writing:
+
+1. **Revise** — create file versions before substantial changes and use comments or notes while editing.
+2. **Assemble** — arrange files, chapters, scenes, sections, or poetry collections into a manuscript.
+3. **Prepare** — apply your stylesheet, pagination, headers, and footers.
+4. **Export or print** — produce the format requested by a reader, editor, competition, or publisher.
+5. **Submit and track** — record the destination, deadline, date sent, and files included in each submission.
+
+Nothing is moved out of the project to complete these stages, so the manuscript and its submission history remain connected.
+
 ## What's Next?
 
-You've learned the basics! Here's where to go next:
+Choose the route that matches your work:
 
-- **[The Interface Tour](../3-getting-started/23-the-interface-tour.md)** – Explore all the views and controls
-- **[Text Formatting](../5-writing/42-text-formatting.md)** – Master styles and formatting
-- **[Poetry Mode Overview](../7-poetry-features/61-poetry-mode-overview.md)** – If you're a poet
-- **[Fiction Mode Overview](../8-fiction-features/71-fiction-mode-overview.md)** – If you're writing fiction
+- **Prose** — [Large Prose Project](../2-tutorials/139-tutorial-large-prose-project.md)
+- **Poetry** — [Your First Poem](../2-tutorials/131-tutorial-first-poem.md) or [Create a Poetry Chapbook](../2-tutorials/132-tutorial-poetry-chapbook.md)
+- **Fiction** — [Planning a Novel](../2-tutorials/133-tutorial-planning-novel.md), [Short Fiction](../2-tutorials/134-tutorial-short-fiction.md), or [Verse Novel](../2-tutorials/135-tutorial-verse-novel.md)
+- **Drama** — [Your First Script](../2-tutorials/136-tutorial-first-script.md)
+- **Publishing** — [Submitting Your Work](../2-tutorials/137-tutorial-submitting-work.md) or [Create a Professional Manuscript](../2-tutorials/138-tutorial-professional-manuscript.md)
+
+For a general tour, see [The Interface Tour](../3-getting-started/23-the-interface-tour.md). To learn the editor in detail, see [Text Formatting](../5-writing/42-text-formatting.md).
 
 ## Try Before You Buy
 

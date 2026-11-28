@@ -15,6 +15,7 @@ struct PoetryCollectionPickerSheet: View {
     
     @Environment(\.dismiss) private var dismiss
     @Query private var allCollections: [PoetryCollection]
+    @Query private var allTextFiles: [TextFile]
     
     // MARK: - Properties
     
@@ -32,7 +33,10 @@ struct PoetryCollectionPickerSheet: View {
     }
 
     private func liveFileCount(for collection: PoetryCollection) -> Int {
-        collection.textFiles?.count ?? 0
+        let collectionIdentifier = collection.persistentModelID
+        return allTextFiles.count {
+            $0.poetryCollection?.persistentModelID == collectionIdentifier && $0.trashItem == nil
+        }
     }
 
     private var hasAnyAssignedCollection: Bool {

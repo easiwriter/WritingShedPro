@@ -694,8 +694,10 @@ struct BodyMatterView: View {
     }
 
     private func liveCollectionFiles(for collection: PoetryCollection) -> [TextFile] {
-        (collection.textFiles ?? [])
-            .filter { $0.trashItem == nil }
+        ((try? PoetryCollectionMembershipResolver.files(
+            in: collection,
+            context: modelContext
+        )) ?? [])
             .sorted { ($0.userOrder ?? 0) < ($1.userOrder ?? 0) }
     }
 
