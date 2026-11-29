@@ -113,7 +113,7 @@ final class NumberingLayoutManagerTests: XCTestCase {
         XCTAssertEqual(numberX, 8, accuracy: 0.001)
     }
 
-    func testOnScreenNumberDrawingYUsesUsedLineTop() {
+    func testPDFNumberDrawingYUsesUsedLineTopWithParagraphSpacing() {
         let text = NSMutableAttributedString(string: "Aeroplanes\n")
         let font = UIFont.systemFont(ofSize: 20, weight: .semibold)
         let paragraph = NSMutableParagraphStyle()
@@ -137,13 +137,13 @@ final class NumberingLayoutManagerTests: XCTestCase {
         )
         let lineRect = manager.lineFragmentRect(forGlyphAt: glyphRange.location, effectiveRange: nil)
         let usedRect = manager.lineFragmentUsedRect(forGlyphAt: glyphRange.location, effectiveRange: nil)
-
-        XCTAssertGreaterThan(lineRect.height, usedRect.height)
-        XCTAssertEqual(
-            NumberingLayoutManager.numberDrawingY(originY: 8, lineFragmentUsedMinY: usedRect.minY),
-            8 + usedRect.minY,
-            accuracy: 0.001
+        let numberY = NumberingLayoutManager.numberDrawingY(
+            originY: 8,
+            lineFragmentUsedMinY: usedRect.minY
         )
+
+        XCTAssertGreaterThan(lineRect.height, font.lineHeight)
+        XCTAssertEqual(numberY, 8 + usedRect.minY, accuracy: 0.001)
     }
 
     func testFirstContentCharacterLocationSkipsLeadingFormFeed() {
@@ -211,6 +211,29 @@ final class NumberingLayoutManagerTests: XCTestCase {
         XCTAssertEqual(state.lastNumberForStyle["UICTFontTextStyleTitle2"], 2)
         XCTAssertEqual(state.lastNumberForStyle["UICTFontTextStyleTitle3_parentNum"], 1)
     }
+
+    func testEPUBMaterializesHierarchicalHeadingNumbers() throws {
+        let styleSheet = makeHierarchicalStyleSheet()
+        let content = NSMutableAttributedString(string: "First Encounters\nEarly Years\nBody")
+        let text = content.string as NSString
+        let title2 = try XCTUnwrap(styleSheet.style(named: "UICTFontTextStyleTitle2"))
+        let title3 = try XCTUnwrap(styleSheet.style(named: "UICTFontTextStyleTitle3"))
+        content.addAttributes(
+            title2.generateAttributes(),
+            range: text.range(of: "First Encounters\n")
+        )
+        content.addAttributes(
+            title3.generateAttributes(),
+            range: text.range(of: "Early Years\n")
+        )
+
+        let result = EPUBExportService.materializeHeadingNumbers(
+            in: content,
+            styleSheet: styleSheet
+        )
+
+        XCTAssertEqual(result.string, "1. First Encounters\n1.1. Early Years\nBody")
+    }
     
     // MARK: - Helper: create a stylesheet with a hierarchy
     
@@ -228,6 +251,7 @@ final class NumberingLayoutManagerTests: XCTestCase {
         title2.numberAdornment = .period
         title2.isBold = true
         title2.fontSize = 22
+        title2.styleCategory = .heading
         title2.styleSheet = sheet
         context.insert(title2)
         
@@ -237,6 +261,7 @@ final class NumberingLayoutManagerTests: XCTestCase {
         title3.parentStyleName = "UICTFontTextStyleTitle2"
         title3.isBold = true
         title3.fontSize = 20
+        title3.styleCategory = .heading
         title3.styleSheet = sheet
         context.insert(title3)
         
@@ -246,6 +271,7 @@ final class NumberingLayoutManagerTests: XCTestCase {
         headline.parentStyleName = "UICTFontTextStyleTitle3"
         headline.isBold = true
         headline.fontSize = 17
+        headline.styleCategory = .heading
         headline.styleSheet = sheet
         context.insert(headline)
         

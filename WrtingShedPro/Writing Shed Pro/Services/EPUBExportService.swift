@@ -39,7 +39,8 @@ class EPUBExportService {
         language: String = "en",
         coverImageData: Data? = nil,
         isPoetry: Bool = false,
-        verticallyCenteredChunkIndices: Set<Int> = []
+        verticallyCenteredChunkIndices: Set<Int> = [],
+        styleSheet: StyleSheet? = nil
     ) throws -> Data {
         
         // The iOS NSAttributedString → HTML converter may strip or mangle the
@@ -48,8 +49,9 @@ class EPUBExportService {
         // then swap the marker for a proper <div> in the resulting HTML.
         let pageBreakMarker = "EPUB_PAGE_BREAK_79f3a1"
         
-        // Build a mutable copy and replace form feeds with our marker
-        let mutable = NSMutableAttributedString(attributedString: attributedString)
+        // Build a mutable copy with dynamic heading numbers made explicit, then
+        // replace form feeds with our marker.
+        let mutable = materializeHeadingNumbers(in: attributedString, styleSheet: styleSheet)
         let plainString = mutable.string as NSString
         // Replace in reverse so ranges stay valid
         var searchRange = NSRange(location: 0, length: plainString.length)
@@ -83,7 +85,10 @@ class EPUBExportService {
             filename: filename,
             includeStyles: false
         )
-        let packagedImages = try packageEmbeddedImages(in: exportedHTML)
+        let packagedImages = try packageEmbeddedImages(
+            in: exportedHTML,
+            attachmentsFrom: mutable
+        )
         let htmlContent = packagedImages.html
         
         // Extract iOS-generated CSS from the HTML
@@ -116,6 +121,88 @@ class EPUBExportService {
         #endif
         
         return epub
+    }
+
+    static func materializeHeadingNumbers(
+        in attributedString: NSAttributedString,
+        styleSheet: StyleSheet?
+    ) -> NSMutableAttributedString {
+        let result = NSMutableAttributedString(attributedString: attributedString)
+        guard let styleSheet, attributedString.length > 0 else {
+            return result
+        }
+
+        let numberingManager = NumberingLayoutManager()
+        let parentStyleMap = numberingManager.buildParentStyleMap(from: styleSheet)
+        let text = attributedString.string as NSString
+        var styleCounters: [String: Int] = [:]
+        var lastNumberForStyle: [String: Int] = [:]
+        var insertions: [(location: Int, prefix: NSAttributedString, paragraphRange: NSRange, paragraphStyle: NSParagraphStyle)] = []
+
+        text.enumerateSubstrings(
+            in: NSRange(location: 0, length: text.length),
+            options: .byParagraphs
+        ) { _, paragraphRange, _, _ in
+            let attrLocation = NumberingLayoutManager.firstContentCharacterLocation(
+                in: paragraphRange,
+                text: text
+            )
+            guard attrLocation < attributedString.length else { return }
+
+            let attributes = attributedString.attributes(at: attrLocation, effectiveRange: nil)
+            guard let styleName = attributes[.textStyle] as? String,
+                  let style = styleSheet.style(named: styleName),
+                  style.styleCategory == .heading,
+                  style.numberFormat != .none else {
+                return
+            }
+
+            if let parentName = parentStyleMap[styleName] {
+                let currentParentNumber = lastNumberForStyle[parentName] ?? 0
+                let trackedParentNumber = lastNumberForStyle["\(styleName)_parentNum"] ?? 0
+                if currentParentNumber != trackedParentNumber {
+                    styleCounters[styleName] = 0
+                    lastNumberForStyle["\(styleName)_parentNum"] = currentParentNumber
+                }
+            }
+
+            let counter = (styleCounters[styleName] ?? 0) + 1
+            styleCounters[styleName] = counter
+            lastNumberForStyle[styleName] = counter
+
+            let number = numberingManager.buildHierarchicalNumber(
+                for: styleName,
+                counter: counter,
+                parentStyleMap: parentStyleMap,
+                lastNumberForStyle: lastNumberForStyle,
+                styleSheet: styleSheet
+            )
+
+            let paragraphStyle = (
+                attributes[.paragraphStyle] as? NSParagraphStyle
+            )?.mutableCopy() as? NSMutableParagraphStyle ?? NSMutableParagraphStyle()
+            paragraphStyle.firstLineHeadIndent = style.firstLineIndent
+
+            var prefixAttributes = attributes
+            prefixAttributes[.paragraphStyle] = paragraphStyle
+            prefixAttributes.removeValue(forKey: .attachment)
+            let prefix = NSAttributedString(
+                string: "\(number) ",
+                attributes: prefixAttributes
+            )
+            insertions.append((attrLocation, prefix, paragraphRange, paragraphStyle))
+        }
+
+        for insertion in insertions.reversed() {
+            result.addAttribute(
+                .paragraphStyle,
+                value: insertion.paragraphStyle,
+                range: insertion.paragraphRange
+            )
+            result.insert(insertion.prefix, at: insertion.location)
+        }
+
+        return result
     }
     
     /// Structure to hold extracted image information
@@ -470,7 +557,15 @@ class EPUBExportService {
         return cleaned
     }
 
-    static func packageEmbeddedImages(in html: String) throws -> (html: String, images: [Data]) {
+    static func packageEmbeddedImages(
+        in html: String,
+        attachmentsFrom attributedString: NSAttributedString? = nil
+    ) throws -> (html: String, images: [Data]) {
+        var html = html
+        if let attributedString {
+            html = try embedAttachmentImages(in: html, from: attributedString)
+        }
+
         let pattern = "src=\"data:image/[^;\"]+;base64,([^\"]+)\""
         guard let regex = try? NSRegularExpression(pattern: pattern) else {
             throw EPUBExportError.conversionFailed("Failed to prepare embedded images")
@@ -478,6 +573,12 @@ class EPUBExportService {
 
         let matches = regex.matches(in: html, range: NSRange(html.startIndex..., in: html))
         guard !matches.isEmpty else {
+            if html.range(
+                of: "src=\"[^\"]*[Aa]ttachment[^\"]*\"",
+                options: .regularExpression
+            ) != nil {
+                throw EPUBExportError.conversionFailed("An embedded image could not be packaged")
+            }
             return (html, [])
         }
 
@@ -507,7 +608,70 @@ class EPUBExportService {
             packagedHTML.replaceCharacters(in: replacement.range, with: replacement.source)
         }
 
+        if (packagedHTML as String).range(
+            of: "src=\"[^\"]*[Aa]ttachment[^\"]*\"",
+            options: .regularExpression
+        ) != nil {
+            throw EPUBExportError.conversionFailed("An embedded image could not be packaged")
+        }
+
         return (packagedHTML as String, images)
+    }
+
+    private static func embedAttachmentImages(
+        in html: String,
+        from attributedString: NSAttributedString
+    ) throws -> String {
+        var imageData: [Data] = []
+        var invalidImageNumber: Int?
+        attributedString.enumerateAttribute(
+            .attachment,
+            in: NSRange(location: 0, length: attributedString.length)
+        ) { value, _, _ in
+            guard let attachment = value as? ImageAttachment else { return }
+
+            let sourceData = attachment.imageData ?? attachment.image?.pngData()
+            if let sourceData,
+               let image = UIImage(data: sourceData),
+               let pngData = image.pngData() {
+                imageData.append(pngData)
+            } else if invalidImageNumber == nil {
+                invalidImageNumber = imageData.count + 1
+            }
+        }
+
+        if let invalidImageNumber {
+            throw EPUBExportError.conversionFailed(
+                "Embedded image \(invalidImageNumber) could not be converted to PNG"
+            )
+        }
+
+        guard !imageData.isEmpty else {
+            return html
+        }
+
+        let sourcePattern = "src=\"[^\"]*[Aa]ttachment[^\"]*\""
+        guard let sourceRegex = try? NSRegularExpression(pattern: sourcePattern) else {
+            throw EPUBExportError.conversionFailed("Failed to locate embedded images")
+        }
+
+        let packagedHTML = NSMutableString(string: html)
+        for (index, pngData) in imageData.enumerated() {
+            let searchRange = NSRange(location: 0, length: packagedHTML.length)
+            guard let match = sourceRegex.firstMatch(
+                in: packagedHTML as String,
+                range: searchRange
+            ) else {
+                throw EPUBExportError.conversionFailed(
+                    "Embedded image \(index + 1) was missing from the converted HTML"
+                )
+            }
+
+            let dataURI = "src=\"data:image/png;base64,\(pngData.base64EncodedString())\""
+            packagedHTML.replaceCharacters(in: match.range, with: dataURI)
+        }
+
+        return packagedHTML as String
     }
     
     // MARK: - EPUB Package Creation

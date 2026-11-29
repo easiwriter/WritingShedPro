@@ -921,7 +921,8 @@ struct FolderListView: View {
                     author: authorName,
                     coverImageData: coverImageData,
                     isPoetry: isPoetry,
-                    verticallyCenteredChunkIndices: content.verticallyCenteredChunkIndices
+                    verticallyCenteredChunkIndices: content.verticallyCenteredChunkIndices,
+                    styleSheet: project.styleSheet
                 )
                 
                 await MainActor.run {

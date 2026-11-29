@@ -51,6 +51,38 @@ final class EPUBExportServiceTests: XCTestCase {
         XCTAssertEqual(result.images.count, 2)
     }
 
+    func testPackageEmbeddedImagesReplacesNativeAttachmentURL() throws {
+        let image = makeImage(color: .green)
+        let attachment = ImageAttachment()
+        attachment.image = image
+        attachment.imageData = try XCTUnwrap(image.jpegData(compressionQuality: 0.8))
+        let attributedString = NSAttributedString(attachment: attachment)
+        let html = """
+        <p><img src="file:///Attachment_1.tiff" alt="Attachment_1.tiff" /></p>
+        """
+
+        let result = try EPUBExportService.packageEmbeddedImages(
+            in: html,
+            attachmentsFrom: attributedString
+        )
+
+        XCTAssertEqual(result.images.count, 1)
+        XCTAssertTrue(result.html.contains("src=\"images/image0.png\""))
+        XCTAssertFalse(result.html.contains("file:///Attachment_1.tiff"))
+        XCTAssertEqual(
+            result.images[0].prefix(8),
+            Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+        )
+    }
+
+    func testPackageEmbeddedImagesRejectsUnresolvedAttachmentURL() {
+        let html = """
+        <p><img src="file:///Attachment.tiff" alt="Attachment.tiff" /></p>
+        """
+
+        XCTAssertThrowsError(try EPUBExportService.packageEmbeddedImages(in: html))
+    }
+
     private func makeImage(color: UIColor) -> UIImage {
         let renderer = UIGraphicsImageRenderer(size: CGSize(width: 10, height: 10))
         return renderer.image { context in

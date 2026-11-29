@@ -1,6 +1,33 @@
 # What's New
 
-Writing Shed Pro 20 simplifies upgrades with a single Full Access purchase while preserving your existing writing-module purchases.
+Writing Shed Pro 21.1 makes it easier to begin a project, bring existing work into Writing Shed Pro, review a manuscript, and create reliable eBooks.
+
+## Version 21.1
+
+### Getting Started and Importing
+- New first-run onboarding guides you through choosing a writing type and creating an initial project and starter file.
+- Import Scrivener 2 and Scrivener 3 `.scriv` projects from the project list or Settings.
+- Review a Scrivener project's binder before importing, choose the destination project type, and include or exclude Research and Trash.
+- Imported binder folders, document order, nested documents, and Compile exclusions are preserved and mapped to the appropriate Writing Shed Pro structure.
+
+### Manuscript Analyst
+- Reviews now include a reader-focused **First Reading**, a **Writing Pattern Assessment**, and a detailed **Second Reading**.
+- Analysis adapts its emphasis to Poetry, Prose, Fiction, Short Fiction, Drama, and Verse Novels.
+- Second Reading observations distinguish points to preserve from areas to test or revise, with clearer priorities and source locations.
+- Sort review sections by reading order, severity, or category; mark points as addressed; hide completed points; and copy the full review.
+
+### Editing and Synchronization
+- Faster editor opening and more responsive editing for larger projects.
+- More reliable style reapplication, undo handling, collection membership, and manuscript assembly.
+- Improved synchronization safety when project relationships are still arriving from iCloud.
+- Clearer onboarding, trial, purchase, publication, and submission workflows.
+
+### EPUB and Reader Improvements
+- EPUB export now packages manuscript images more reliably and produces cleaner Kindle-compatible XHTML.
+- Improved heading navigation, cover handling, author metadata, poetry layout, and reflowable eBook output.
+- WSP Reader provides more faithful formatting, pagination, image display, and document navigation.
+
+Writing Shed Pro 20 introduced a single Full Access purchase while preserving existing writing-module purchases.
 
 ## Version 20
 

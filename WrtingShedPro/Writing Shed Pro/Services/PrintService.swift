@@ -1610,7 +1610,7 @@ class PrintService {
             // Get line position from temp layout manager
             let glyphRange = tempLM.glyphRange(forCharacterRange: paragraphRange, actualCharacterRange: nil)
             guard glyphRange.length > 0 else { return }
-            let lineFragmentRect = tempLM.lineFragmentRect(forGlyphAt: glyphRange.location, effectiveRange: nil)
+            let usedRect = tempLM.lineFragmentUsedRect(forGlyphAt: glyphRange.location, effectiveRange: nil)
             
             let paragraphFont = attrs[.font] as? UIFont ?? style.generateFont(applyPlatformScaling: false)
             let paragraphColor = (attrs[.foregroundColor] as? UIColor)?.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)) ?? UIColor.black
@@ -1632,9 +1632,12 @@ class PrintService {
                 numberX = drawRect.origin.x + style.firstLineIndent
             }
             
-            let baselineY = drawRect.origin.y + lineFragmentRect.origin.y + (lineFragmentRect.height - numberSize.height) / 2
+            let numberY = NumberingLayoutManager.numberDrawingY(
+                originY: drawRect.origin.y,
+                lineFragmentUsedMinY: usedRect.minY
+            )
             
-            let numberRect = CGRect(x: numberX, y: baselineY, width: numberSize.width, height: numberSize.height)
+            let numberRect = CGRect(x: numberX, y: numberY, width: numberSize.width, height: numberSize.height)
             numberString.draw(in: numberRect, withAttributes: numberAttributes)
         }
     }
