@@ -78,11 +78,13 @@ class EPUBExportService {
         }
         
         // Convert to HTML (the marker is plain text so the iOS converter will keep it)
-        let htmlContent = try HTMLExportService.exportToHTML(
+        let exportedHTML = try HTMLExportService.exportToHTML(
             mutable,
             filename: filename,
             includeStyles: false
         )
+        let packagedImages = try packageEmbeddedImages(in: exportedHTML)
+        let htmlContent = packagedImages.html
         
         // Extract iOS-generated CSS from the HTML
         var iOSCSS: String?
@@ -102,6 +104,7 @@ class EPUBExportService {
             author: author,
             language: language,
             customCSS: iOSCSS,
+            images: packagedImages.images,
             coverImageData: coverImageData,
             isPoetry: isPoetry,
             verticallyCenteredChunkIndices: verticallyCenteredChunkIndices
@@ -429,7 +432,7 @@ class EPUBExportService {
     /// Clean HTML to ensure EPUB/XHTML compatibility
     /// - Parameter html: Raw HTML from iOS converter
     /// - Returns: Cleaned HTML suitable for EPUB
-    private static func cleanHTMLForEPUB(_ html: String) -> String {
+    static func cleanHTMLForEPUB(_ html: String) -> String {
         var cleaned = html
         
         // Fix self-closing tags - EPUB requires XHTML format
@@ -465,6 +468,46 @@ class EPUBExportService {
         }
         
         return cleaned
+    }
+
+    static func packageEmbeddedImages(in html: String) throws -> (html: String, images: [Data]) {
+        let pattern = "src=\"data:image/[^;\"]+;base64,([^\"]+)\""
+        guard let regex = try? NSRegularExpression(pattern: pattern) else {
+            throw EPUBExportError.conversionFailed("Failed to prepare embedded images")
+        }
+
+        let matches = regex.matches(in: html, range: NSRange(html.startIndex..., in: html))
+        guard !matches.isEmpty else {
+            return (html, [])
+        }
+
+        var replacements: [(range: NSRange, source: String)] = []
+        var images: [Data] = []
+
+        for (index, match) in matches.enumerated() {
+            guard let dataRange = Range(match.range(at: 1), in: html),
+                  let imageData = Data(
+                    base64Encoded: String(html[dataRange]),
+                    options: .ignoreUnknownCharacters
+                  ),
+                  let image = UIImage(data: imageData),
+                  let pngData = image.pngData() else {
+                throw EPUBExportError.conversionFailed("Embedded image \(index + 1) could not be converted to PNG")
+            }
+
+            replacements.append((
+                range: match.range,
+                source: "src=\"images/image\(index).png\""
+            ))
+            images.append(pngData)
+        }
+
+        let packagedHTML = NSMutableString(string: html)
+        for replacement in replacements.reversed() {
+            packagedHTML.replaceCharacters(in: replacement.range, with: replacement.source)
+        }
+
+        return (packagedHTML as String, images)
     }
     
     // MARK: - EPUB Package Creation
@@ -746,6 +789,8 @@ class EPUBExportService {
         while bodyContent.contains("  ") {
             bodyContent = bodyContent.replacingOccurrences(of: "  ", with: " ")
         }
+
+        bodyContent = cleanHTMLForEPUB(bodyContent)
         
         // Convert heading-style paragraphs to semantic <h1>–<h6> and extract TOC
         let (processedBody, tocEntries) = convertHeadingsAndBuildTOC(bodyHTML: bodyContent, css: css)
@@ -1009,8 +1054,12 @@ class EPUBExportService {
         try FileManager.default.createDirectory(at: imagesDir, withIntermediateDirectories: true)
         
         for (index, imageData) in images.enumerated() {
+            guard let image = UIImage(data: imageData),
+                  let pngData = image.pngData() else {
+                throw EPUBExportError.conversionFailed("Image \(index + 1) could not be converted to PNG")
+            }
             let imageURL = imagesDir.appendingPathComponent("image\(index).png")
-            try imageData.write(to: imageURL)
+            try pngData.write(to: imageURL)
         }
     }
     
