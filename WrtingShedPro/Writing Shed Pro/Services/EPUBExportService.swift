@@ -87,7 +87,8 @@ class EPUBExportService {
         )
         let packagedImages = try packageEmbeddedImages(
             in: exportedHTML,
-            attachmentsFrom: mutable
+            attachmentsFrom: mutable,
+            styleSheet: styleSheet
         )
         let htmlContent = packagedImages.html
         
@@ -559,11 +560,16 @@ class EPUBExportService {
 
     static func packageEmbeddedImages(
         in html: String,
-        attachmentsFrom attributedString: NSAttributedString? = nil
+        attachmentsFrom attributedString: NSAttributedString? = nil,
+        styleSheet: StyleSheet? = nil
     ) throws -> (html: String, images: [Data]) {
         var html = html
         if let attributedString {
-            html = try embedAttachmentImages(in: html, from: attributedString)
+            html = try embedAttachmentImages(
+                in: html,
+                from: attributedString,
+                styleSheet: styleSheet
+            )
         }
 
         let pattern = "src=\"data:image/[^;\"]+;base64,([^\"]+)\""
@@ -620,10 +626,12 @@ class EPUBExportService {
 
     private static func embedAttachmentImages(
         in html: String,
-        from attributedString: NSAttributedString
+        from attributedString: NSAttributedString,
+        styleSheet: StyleSheet?
     ) throws -> String {
-        var imageData: [Data] = []
+        var attachments: [(imageData: Data, caption: String?)] = []
         var invalidImageNumber: Int?
+        var captionCounters: [String: Int] = [:]
         attributedString.enumerateAttribute(
             .attachment,
             in: NSRange(location: 0, length: attributedString.length)
@@ -634,9 +642,14 @@ class EPUBExportService {
             if let sourceData,
                let image = UIImage(data: sourceData),
                let pngData = image.pngData() {
-                imageData.append(pngData)
+                let caption = epubCaption(
+                    for: attachment,
+                    styleSheet: styleSheet,
+                    captionCounters: &captionCounters
+                )
+                attachments.append((pngData, caption))
             } else if invalidImageNumber == nil {
-                invalidImageNumber = imageData.count + 1
+                invalidImageNumber = attachments.count + 1
             }
         }
 
@@ -646,32 +659,94 @@ class EPUBExportService {
             )
         }
 
-        guard !imageData.isEmpty else {
+        guard !attachments.isEmpty else {
             return html
         }
 
+        let imagePattern = "(<img\\b[^>]*src=\"(?:[^\"]*[Aa]ttachment[^\"]*|data:image/[^\"]+)\"[^>]*>)(?:\\s*<p\\b[^>]*class=\"image-caption\"[^>]*>.*?</p>)?"
         let sourcePattern = "src=\"[^\"]*[Aa]ttachment[^\"]*\""
-        guard let sourceRegex = try? NSRegularExpression(pattern: sourcePattern) else {
+        guard let imageRegex = try? NSRegularExpression(
+                pattern: imagePattern,
+                options: .dotMatchesLineSeparators
+              ),
+              let sourceRegex = try? NSRegularExpression(pattern: sourcePattern) else {
             throw EPUBExportError.conversionFailed("Failed to locate embedded images")
         }
 
         let packagedHTML = NSMutableString(string: html)
-        for (index, pngData) in imageData.enumerated() {
-            let searchRange = NSRange(location: 0, length: packagedHTML.length)
-            guard let match = sourceRegex.firstMatch(
-                in: packagedHTML as String,
-                range: searchRange
-            ) else {
-                throw EPUBExportError.conversionFailed(
-                    "Embedded image \(index + 1) was missing from the converted HTML"
-                )
+        let matches = imageRegex.matches(
+            in: html,
+            range: NSRange(html.startIndex..., in: html)
+        )
+        guard matches.count >= attachments.count else {
+            throw EPUBExportError.conversionFailed(
+                "Embedded image \(matches.count + 1) was missing from the converted HTML"
+            )
+        }
+
+        for index in attachments.indices.reversed() {
+            let attachment = attachments[index]
+            let imageMatch = matches[index]
+            let imageTag = packagedHTML.substring(with: imageMatch.range(at: 1))
+            let mutableImageTag = NSMutableString(string: imageTag)
+            let imageTagRange = NSRange(location: 0, length: mutableImageTag.length)
+            if let sourceMatch = sourceRegex.firstMatch(
+                in: imageTag,
+                range: imageTagRange
+            ) {
+                let dataURI = "src=\"data:image/png;base64,\(attachment.imageData.base64EncodedString())\""
+                mutableImageTag.replaceCharacters(in: sourceMatch.range, with: dataURI)
             }
 
-            let dataURI = "src=\"data:image/png;base64,\(pngData.base64EncodedString())\""
-            packagedHTML.replaceCharacters(in: match.range, with: dataURI)
+            var replacement = mutableImageTag as String
+            if let caption = attachment.caption {
+                replacement += "\n<span class=\"image-caption\">\(escapeXHTMLText(caption))</span>"
+            }
+            packagedHTML.replaceCharacters(in: imageMatch.range, with: replacement)
         }
 
         return packagedHTML as String
+    }
+
+    private static func epubCaption(
+        for attachment: ImageAttachment,
+        styleSheet: StyleSheet?,
+        captionCounters: inout [String: Int]
+    ) -> String? {
+        guard attachment.hasCaption else { return nil }
+
+        var parts: [String] = []
+        if let prefix = attachment.captionPrefix, !prefix.isEmpty {
+            parts.append(prefix)
+        }
+
+        if let captionStyleName = attachment.captionStyle,
+           let captionStyle = styleSheet?.style(named: captionStyleName),
+           captionStyle.numberFormat != .none {
+            let number = (captionCounters[captionStyleName] ?? 0) + 1
+            captionCounters[captionStyleName] = number
+            parts.append(
+                captionStyle.numberFormat.symbol(
+                    for: number - 1,
+                    adornment: captionStyle.numberAdornment
+                )
+            )
+        }
+
+        if let text = attachment.captionText, !text.isEmpty {
+            parts.append(text)
+        }
+
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
+    }
+
+    private static func escapeXHTMLText(_ text: String) -> String {
+        text
+            .replacingOccurrences(of: "&", with: "&amp;")
+            .replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;")
+            .replacingOccurrences(of: "\"", with: "&quot;")
+            .replacingOccurrences(of: "'", with: "&apos;")
     }
     
     // MARK: - EPUB Package Creation
@@ -1133,6 +1208,7 @@ class EPUBExportService {
         }
         
         .image-caption {
+            display: block;
             text-align: center;
             font-size: 0.9em;
             font-style: italic;

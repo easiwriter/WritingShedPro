@@ -75,12 +75,118 @@ final class EPUBExportServiceTests: XCTestCase {
         )
     }
 
+    func testPackageEmbeddedImagesAddsEscapedCaption() throws {
+        let image = makeImage(color: .green)
+        let attachment = ImageAttachment()
+        attachment.image = image
+        attachment.imageData = try XCTUnwrap(image.pngData())
+        attachment.updateCaption(
+            hasCaption: true,
+            prefix: "Figure",
+            text: "Fish & Chips <Draft>",
+            style: nil
+        )
+        let attributedString = NSAttributedString(attachment: attachment)
+        let html = """
+        <p><img src="file:///Attachment_1.tiff" alt="Attachment_1.tiff" /></p>
+        """
+
+        let result = try EPUBExportService.packageEmbeddedImages(
+            in: html,
+            attachmentsFrom: attributedString
+        )
+
+        XCTAssertTrue(
+            result.html.contains(
+                "<span class=\"image-caption\">Figure Fish &amp; Chips &lt;Draft&gt;</span>"
+            )
+        )
+    }
+
+    func testPackageEmbeddedImagesReplacesExistingHTMLCaption() throws {
+        let image = makeImage(color: .green)
+        let imageData = try XCTUnwrap(image.pngData())
+        let attachment = ImageAttachment()
+        attachment.image = image
+        attachment.imageData = imageData
+        attachment.updateCaption(
+            hasCaption: true,
+            prefix: "Figure",
+            text: "New caption",
+            style: nil
+        )
+        let attributedString = NSAttributedString(attachment: attachment)
+        let html = """
+        <p><img src="data:image/png;base64,\(imageData.base64EncodedString())" alt="Image" /><p class="image-caption">Old caption</p></p>
+        """
+
+        let result = try EPUBExportService.packageEmbeddedImages(
+            in: html,
+            attachmentsFrom: attributedString
+        )
+
+        XCTAssertFalse(result.html.contains("Old caption"))
+        XCTAssertTrue(
+            result.html.contains(
+                "<span class=\"image-caption\">Figure New caption</span>"
+            )
+        )
+        XCTAssertEqual(
+            result.html.components(separatedBy: "class=\"image-caption\"").count - 1,
+            1
+        )
+    }
+
+    func testPackageEmbeddedImagesNumbersCaptionsFromStyleSheet() throws {
+        let styleSheet = StyleSheet(name: "Test")
+        let captionStyle = TextStyleModel(
+            name: "caption",
+            displayName: "Caption",
+            numberFormat: .decimal
+        )
+        captionStyle.styleSheet = styleSheet
+        styleSheet.textStyles = [captionStyle]
+
+        let firstAttachment = makeCaptionedAttachment(text: "First")
+        let secondAttachment = makeCaptionedAttachment(text: "Second")
+        let attributedString = NSMutableAttributedString(attachment: firstAttachment)
+        attributedString.append(NSAttributedString(string: "\n"))
+        attributedString.append(NSAttributedString(attachment: secondAttachment))
+        let html = """
+        <p><img src="file:///Attachment_1.tiff" /></p>
+        <p><img src="file:///Attachment_2.tiff" /></p>
+        """
+
+        let result = try EPUBExportService.packageEmbeddedImages(
+            in: html,
+            attachmentsFrom: attributedString,
+            styleSheet: styleSheet
+        )
+
+        XCTAssertTrue(result.html.contains("<span class=\"image-caption\">Figure 1. First</span>"))
+        XCTAssertTrue(result.html.contains("<span class=\"image-caption\">Figure 2. Second</span>"))
+    }
+
     func testPackageEmbeddedImagesRejectsUnresolvedAttachmentURL() {
         let html = """
         <p><img src="file:///Attachment.tiff" alt="Attachment.tiff" /></p>
         """
 
         XCTAssertThrowsError(try EPUBExportService.packageEmbeddedImages(in: html))
+    }
+
+    private func makeCaptionedAttachment(text: String) -> ImageAttachment {
+        let image = makeImage(color: .blue)
+        let attachment = ImageAttachment()
+        attachment.image = image
+        attachment.imageData = image.pngData()
+        attachment.updateCaption(
+            hasCaption: true,
+            prefix: "Figure",
+            text: text,
+            style: "caption"
+        )
+        return attachment
     }
 
     private func makeImage(color: UIColor) -> UIImage {
