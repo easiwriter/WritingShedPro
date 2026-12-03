@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Writing Shed Pro Guide</title>
-    <style>body { 
+    <style>body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     max-width: 800px;
     margin: 40px auto;
@@ -66,11 +66,11 @@ body > *:first-child { margin-top: 0 !important; }
 <h1 id="troubleshooting">Troubleshooting</h1>
 <p>Solutions to common issues in Writing Shed Pro.</p>
 <h2 id="sync-issues">Sync Issues</h2>
-<p>Writing Shed Pro keeps your projects in sync across all your devices using iCloud. Sync happens automatically in the background — you don't need to do anything to keep devices up to date. Most sync delays resolve on their own within a few minutes.</p>
+<p>Writing Shed Pro keeps your writing in sync across all your devices using iCloud. Sync happens automatically in the background — you don't need to do anything to keep devices up to date. Most sync delays resolve on their own within a few minutes.</p>
 <h3 id="how-sync-works">How Sync Works</h3>
-<p>When you create or edit a project on one device, the changes are uploaded to iCloud. Your other devices download those changes when they are online and the app is running (or shortly after you open it). There is no manual sync button you need to press in normal use.</p>
+<p>When you create or edit a piece of writing on one device, the changes are uploaded to iCloud. Your other devices download those changes when they are online and the app is running (or shortly after you open it). There is no manual sync button you need to press in normal use.</p>
 <p>Because iCloud is a cloud service, sync speed depends on your internet connection, Apple's servers, and how much has changed. After a long period offline, a device may take several minutes to catch up.</p>
-<h3 id="projects-or-changes-not-appearing-on-another-device">Projects or Changes Not Appearing on Another Device</h3>
+<h3 id="writing-or-changes-not-appearing-on-another-device">Writing or Changes Not Appearing on Another Device</h3>
 <p><strong>Before troubleshooting</strong>: Wait at least 5–10 minutes with the app open and a good Wi-Fi connection. Most delays resolve on their own.</p>
 <p>If changes still don't appear:</p>
 <ol>
@@ -95,9 +95,9 @@ body > *:first-child { margin-top: 0 !important; }
 <li>Clear any rate-limiting backoff so sync can proceed at full speed.</li>
 <li>Ask iCloud to deliver any pending changes immediately.</li>
 <li>Wait for the sync activity to settle.</li>
-<li>Check whether your projects match the expected state and report any mismatches.</li>
+<li>Check whether your writing match the expected state and report any mismatches.</li>
 </ol>
-<p>This process takes 1–2 minutes. A status message tells you what happened. If projects are now fully synced, the status will show a green "Converged" result. If a problem was found, the status message describes it.</p>
+<p>This process takes 1–2 minutes. A status message tells you what happened. If your writing is now fully synced, the status will show a green "Converged" result. If a problem was found, the status message describes it.</p>
 <p>After Guided Recovery completes, you can tap <strong>Copy Guided Recovery Report</strong> to copy a detailed report to your clipboard. This report is useful if you need to contact support.</p>
 <h4 id="force-sync-now">Force Sync Now</h4>
 <p>If you want to manually trigger an iCloud check without running the full Guided Recovery, tap <strong>Force Sync Now</strong>. This tells iCloud to deliver pending changes immediately. It is safe to use at any time.</p>
@@ -107,23 +107,23 @@ body > *:first-child { margin-top: 0 !important; }
 <blockquote>
 <p><strong>Warning: this deletes all local data on this device.</strong> Only use this as a last resort.</p>
 </blockquote>
-<p><strong>Reset Sync Database</strong> removes the local copy of your data and re-downloads everything fresh from iCloud. Your iCloud data is not affected — nothing is deleted from iCloud. After resetting, the app will re-import all your projects from iCloud when it next launches.</p>
+<p><strong>Reset Sync Database</strong> removes the local copy of your data and re-downloads everything fresh from iCloud. Your iCloud data is not affected — nothing is deleted from iCloud. After resetting, the app will re-import all your writing from iCloud when it next launches.</p>
 <p>Use this only when:
 - Guided Recovery has not fixed the problem.
 - You are confident that iCloud holds a complete, up-to-date copy of your data.
 - Support has advised this step.</p>
 <p>After tapping Reset Sync Database, quit and relaunch the app. Re-import begins automatically. Depending on how much data you have, it may take a few minutes.</p>
-<h3 id="a-project-disappeared">A Project Disappeared</h3>
-<p>If a project that existed on one device doesn't appear on another:</p>
+<h3 id="a-writing-disappeared">A Writing Disappeared</h3>
+<p>If a piece of writing that existed on one device doesn't appear on another:</p>
 <ol>
-<li>Scroll through the full project list — it may have moved.</li>
-<li>Check the Trash within the app (swipe left on a project or use the project menu).</li>
-<li>Wait a few minutes and check again — the project may still be syncing.</li>
+<li>Scroll through the full writing list — it may have moved.</li>
+<li>Check the Trash within the app (swipe left on a piece of writing or use the writing menu).</li>
+<li>Wait a few minutes and check again — the writing may still be syncing.</li>
 <li>Open <strong>Sync Troubleshooting → Run Guided Recovery</strong> and check the result.</li>
 </ol>
-<p>If the project is still missing after Guided Recovery, tap <strong>Copy Guided Recovery Report</strong> and <a href="guide:115-contact-support">contact support</a> with the report attached.</p>
-<h3 id="duplicate-projects-appearing">Duplicate Projects Appearing</h3>
-<p>Occasionally iCloud can deliver the same project twice during a sync catch-up. Writing Shed Pro detects and removes true duplicates automatically. If you see duplicates:</p>
+<p>If the writing is still missing after Guided Recovery, tap <strong>Copy Guided Recovery Report</strong> and <a href="guide:115-contact-support">contact support</a> with the report attached.</p>
+<h3 id="duplicate-writing-appearing">Duplicate Writing Appearing</h3>
+<p>Occasionally iCloud can deliver the same writing twice during a sync catch-up. Writing Shed Pro detects and removes true duplicates automatically. If you see duplicates:</p>
 <ol>
 <li>Wait a few minutes — automatic deduplication usually runs within a minute or two of opening the app.</li>
 <li>Force-quit and reopen the app to trigger deduplication immediately.</li>
@@ -132,8 +132,8 @@ body > *:first-child { margin-top: 0 !important; }
 <h3 id="sync-is-temporarily-rate-limited-message">"Sync is temporarily rate-limited" Message</h3>
 <p>iCloud limits how often apps can send updates when a large volume of changes is being processed. The app shows this message and slows down sync automatically. <strong>No action is needed</strong> — rate limiting clears by itself, usually within a few minutes to an hour. Avoid force-quitting and relaunching repeatedly, as this can reset the clock.</p>
 <h3 id="after-reinstalling-the-app">After Reinstalling the App</h3>
-<p>After reinstalling Writing Shed Pro, your projects re-import from iCloud automatically when you open the app. This can take several minutes depending on how much data you have. Keep the app in the foreground with a good Wi-Fi connection while the import completes.</p>
-<p>If projects are missing after 10–15 minutes:</p>
+<p>After reinstalling Writing Shed Pro, your writing re-import from iCloud automatically when you open the app. This can take several minutes depending on how much data you have. Keep the app in the foreground with a good Wi-Fi connection while the import completes.</p>
+<p>If writing is missing after 10–15 minutes:</p>
 <ol>
 <li>Force-quit and reopen the app.</li>
 <li>If still missing, try <strong>rebooting your device</strong> — this restarts the iCloud sync service and often resolves stalled imports.</li>
@@ -155,7 +155,7 @@ body > *:first-child { margin-top: 0 !important; }
 2. Restart the app
 3. Restart your device
 4. Check available storage space
-5. Large projects may need more time</p>
+5. Large writing may need more time</p>
 <h3 id="app-crashes">App Crashes</h3>
 <p><strong>Solutions</strong>:
 1. Update to latest app version
@@ -262,7 +262,7 @@ body > *:first-child { margin-top: 0 !important; }
 <h3 id="output-format-wrong">Output Format Wrong</h3>
 <p><strong>Solutions</strong>:
 1. Check Film vs Stage setting
-2. Settings are per-project
+2. Settings are per-writing
 3. Toggle and toggle back if stuck</p>
 <h2 id="recovery">Recovery</h2>
 <h3 id="lost-work">Lost Work</h3>

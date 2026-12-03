@@ -104,7 +104,7 @@ struct FileDetailsSheet: View {
                 }
                 .disabled(
                     editName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                        || !EntitlementManager.shared.canModifyContent
+                        || !canModifyContent
                 )
             }
         }
@@ -113,7 +113,7 @@ struct FileDetailsSheet: View {
     private var nameSection: some View {
         Section {
             TextField(NSLocalizedString("fileDetails.name", comment: "Name"), text: $editName)
-                .disabled(!EntitlementManager.shared.canModifyContent)
+                .disabled(!canModifyContent)
                 .accessibilityLabel(NSLocalizedString("fileDetails.name", comment: "Name"))
                 .onSubmit {
                     saveChanges()
@@ -269,9 +269,16 @@ struct FileDetailsSheet: View {
             dismissPresentedSheetOnCatalyst()
         }
     }
-    
+
+    private var canModifyContent: Bool {
+        guard let projectType = file.project?.type ?? file.parentFolder?.resolvedProject?.type else {
+            return EntitlementManager.shared.canModifyContent
+        }
+        return EntitlementManager.shared.canModifyContent(for: projectType)
+    }
+
     private func saveChanges() {
-        guard EntitlementManager.shared.canModifyContent else { return }
+        guard canModifyContent else { return }
         let trimmed = editName.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard trimmed != file.name else {

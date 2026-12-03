@@ -1,6 +1,6 @@
 # DML Quick Reference
 
-Quick reference for Drama Markup Language (DML) used in Drama projects.
+Quick reference for Drama Markup Language (DML) used in Drama writing.
 
 ## Basic Structure
 

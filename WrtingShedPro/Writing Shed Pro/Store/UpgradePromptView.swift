@@ -148,6 +148,8 @@ struct UpgradePromptView: View {
             return "square.and.arrow.up.trianglebadge.exclamationmark"
         case .printBlocked:
             return "printer.dotmatrix"
+        case .conversionBlocked:
+            return "arrow.triangle.2.circlepath"
         }
     }
     
@@ -164,6 +166,8 @@ struct UpgradePromptView: View {
             return .green
         }
         switch reason.projectType {
+        case .blank:
+            return .gray
         case .prose:
             return .blue
         case .poetry:
@@ -210,6 +214,8 @@ extension UpgradePromptReason: Identifiable {
             return "exportBlocked-\(type.rawValue)"
         case .printBlocked(let type):
             return "printBlocked-\(type.rawValue)"
+        case .conversionBlocked(let type):
+            return "conversionBlocked-\(type.rawValue)"
         }
     }
 }

@@ -18,18 +18,18 @@ Welcome to the official user guide for Writing Shed Pro, the professional writin
 - [Writing Your First Script](2-tutorials/136-tutorial-first-script.md)
 - [Submitting Your Work](2-tutorials/137-tutorial-submitting-work.md)
 - [Formatting a Professional Manuscript](2-tutorials/138-tutorial-professional-manuscript.md)
-- [Organizing a Large Prose Project](2-tutorials/139-tutorial-large-prose-project.md)
+- [Organizing a Large Prose Writing](2-tutorials/139-tutorial-large-prose-project.md)
 
 ### 3. Getting Started
 - [Installation](3-getting-started/21-installation.md)
-- [Creating Your First Project](3-getting-started/22-creating-your-first-project.md)
+- [Creating Your First Writing](3-getting-started/22-creating-your-first-project.md)
 - [The Interface Tour](3-getting-started/23-the-interface-tour.md)
 - [iCloud Sync](3-getting-started/24-icloud-sync.md)
 
-### 4. Projects
-- [Project Types Overview](4-projects/31-project-types-overview.md)
-- [Creating Projects](4-projects/32-creating-projects.md)
-- [Project Settings](4-projects/33-project-settings.md)
+### 4. Writing
+- [Writing Types Overview](4-projects/31-project-types-overview.md)
+- [Creating Writing](4-projects/32-creating-projects.md)
+- [Writing Settings](4-projects/33-project-settings.md)
 - [Folders and Files](4-projects/34-folders-and-files.md)
 - [Organizing Your Work](4-projects/35-organizing-your-work.md)
 
@@ -110,7 +110,7 @@ Welcome to the official user guide for Writing Shed Pro, the professional writin
 This guide covers all features of Writing Shed Pro. Use the table of contents above to navigate to specific topics, or start with the [Quick Start Guide](1-welcome/13-quick-start-guide.md) to begin writing immediately.
 
 ### For New Users
-Start with [Getting Started](3-getting-started/21-installation.md) to set up your environment and create your first project.
+Start with [Getting Started](3-getting-started/21-installation.md) to set up your environment and create your first writing.
 
 ### For Specific Writing Types
 - **General Writing**: See [Prose Features](6-prose-features/51-prose-mode-overview.md)

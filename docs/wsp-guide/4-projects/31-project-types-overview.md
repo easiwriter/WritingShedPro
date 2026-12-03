@@ -1,20 +1,42 @@
 
-# Project Types Overview
+# Writing Types Overview
 
-Writing Shed Pro offers four project types, each designed for a specific kind of writing. Choosing the right type gives you access to specialized tools that make your writing process more efficient.
+Writing Shed Pro offers five writing types. Choose Blank for a simple word processor, or choose a specialized type for manuscript, planning, submission, and publication tools.
 
-## The Four Project Types
+## The Five Writing Types
 
-| Project Type | Best For | Key Features |
+| Writing Type | Best For | Key Features |
 | --- | --- | --- |
+| **Blank** | Everyday writing and notes | A flat list of files and the rich text editor |
 | **Prose** | Essays, articles, general writing | Simple organization, flexible structure |
 | **Poetry** | Poems and verse | Syllable counting, rhyme tools, form templates |
 | **Fiction** | Novels, verse novels, and short stories | Scenes, chapters, plot elements, characters |
 | **Drama** | Scripts and plays | Script formatting, DML markup, Film/Stage output |
 
-## Prose Projects
+## Blank Writing
 
-Prose projects are the most flexible type, suitable for any writing that doesn't fit the specialized categories.
+Blank writing is the quickest way to start writing. It opens directly to a flat list of files, without folders or a manuscript workflow.
+
+### Blank Features
+
+- Create and edit as many files as you need
+- Use the standard rich text editor, formatting, images, comments, footnotes, and iCloud sync
+- Keep one Blank writing free, even after the trial ends
+- Add more Blank writing with Full Access
+- Use advanced export and printing with Full Access
+- Convert Blank writing to Prose, Poetry, Fiction, or Drama without losing your files
+
+Blank writing does not include manuscript assembly, planning, submissions, publications, collections, or other genre-specific tools. Choose Prose, Poetry, Fiction, or Drama when you need those features.
+
+### Converting Blank Writing
+
+Open the options menu for a Blank writing and choose **Convert Writing Type…**. Select Prose, Poetry, Fiction, or Drama and any options required by that type. Writing Shed Pro preserves the existing files, versions, comments, footnotes, and images, then adds the selected type's normal folders and tools.
+
+Conversion is one way: specialized writing cannot be converted back to Blank. Conversion is available during the trial. After the trial ends, it requires Full Access.
+
+## Prose Writing
+
+Prose writing is the most flexible type, suitable for any writing that doesn't fit the specialized categories.
 
 ### Prose Use Cases
 
@@ -39,9 +61,9 @@ Deleted files go to the **Trash** folder.
 - Footnotes and comments
 - Images with captions
 
-## Poetry Projects
+## Poetry Writing
 
-Poetry projects include specialized tools for writing verse in both free and formal styles.
+Poetry writing include specialized tools for writing verse in both free and formal styles.
 
 ### Poetry Use Cases
 
@@ -76,13 +98,13 @@ Poetry projects include specialized tools for writing verse in both free and for
 
 See [Poetry Mode Overview](../7-poetry-features/61-poetry-mode-overview.md) for details.
 
-## Fiction Projects
+## Fiction Writing
 
-Fiction projects help you organize and write novels, verse novels, and short stories.
+Fiction writing help you organize and write novels, verse novels, and short stories.
 
 ### Fiction Classes
 
-When creating a fiction project, you choose a class:
+When creating a fiction writing, you choose a class:
 
 | Class | Structure | Use For |
 | --- | --- | --- |
@@ -161,9 +183,9 @@ Choose a story structure to help organize your plot:
 
 See [Fiction Mode Overview](../8-fiction-features/71-fiction-mode-overview.md) for details.
 
-## Drama Projects
+## Drama Writing
 
-Drama projects provide script formatting tools for playwrights and screenwriters.
+Drama writing provides script formatting tools for playwrights and screenwriters.
 
 ### Drama Use Cases
 
@@ -206,35 +228,36 @@ Choose how your script is formatted:
 
 See [Drama Mode Overview](../9-drama-features/81-drama-mode-overview.md) for details.
 
-## Choosing a Project Type
+## Choosing a Writing Type
 
 ### When You're Unsure
 
-- Start with **Prose** if you're not writing poetry, fiction, or scripts
-- You can always create a new project of the right type later
-- Projects can't change type after creation
+- Start with **Blank** if you just want files and a word processor
+- Start with **Prose** if you want a structured manuscript for essays, articles, or other general writing
+- You can always create a new writing of the right type later
+- Writing can't change type after creation
 
 ### Multiple Types of Writing
 
-Create separate projects for different kinds of work:
+Create separate writing for different kinds of work:
 
-- One Poetry project for all your poems
-- One Fiction project per novel
-- One Drama project per screenplay
+- One Poetry writing for all your poems
+- One Fiction writing per novel
+- One Drama writing per screenplay
 
-### Can I Change a Project's Type?
+### Can I Change a Writing's Type?
 
-No. The project type is set at creation and cannot be changed. This is because each type has a different data structure optimized for that kind of writing.
+No. The writing type is set at creation and cannot be changed. This is because each type has a different data structure optimized for that kind of writing.
 
 If you realize you need a different type:
 
-1. Create a new project of the correct type
-2. Copy your text content to the new project
-3. Delete the old project if no longer needed
+1. Create a new writing of the correct type
+2. Copy your text content to the new writing
+3. Delete the old writing if no longer needed
 
 ## See Also
 
-- [Creating Projects](32-creating-projects.md)
+- [Creating Writing](32-creating-projects.md)
 - [Poetry Mode Overview](../7-poetry-features/61-poetry-mode-overview.md)
 - [Fiction Mode Overview](../8-fiction-features/71-fiction-mode-overview.md)
 - [Drama Mode Overview](../9-drama-features/81-drama-mode-overview.md)

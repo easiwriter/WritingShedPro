@@ -21,13 +21,13 @@ public enum ExportError: Error, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .noProject:
-            return "No project to export"
+            return "No writing to export"
         case .encodingFailed:
-            return "Failed to encode project data"
+            return "Failed to encode writing data"
         case .fileWriteFailed:
             return "Failed to write export file"
         case .invalidData:
-            return "Project contains invalid data"
+            return "Writing contains invalid data"
         }
     }
 }

@@ -46,7 +46,7 @@ final class ProjectCreationIntegrationTests: XCTestCase {
     
     func testCreateProjectWithDifferentTypes() {
         // Arrange
-        let types: [ProjectType] = [.prose, .poetry, .drama]
+        let types: [ProjectType] = [.blank, .prose, .poetry, .drama]
         
         // Act
         let projects = types.enumerated().map { (index, type) in
@@ -54,10 +54,11 @@ final class ProjectCreationIntegrationTests: XCTestCase {
         }
         
         // Assert
-        XCTAssertEqual(projects.count, 3)
-        XCTAssertEqual(projects[0].type, .prose)
-        XCTAssertEqual(projects[1].type, .poetry)
-        XCTAssertEqual(projects[2].type, .drama)
+        XCTAssertEqual(projects.count, 4)
+        XCTAssertEqual(projects[0].type, .blank)
+        XCTAssertEqual(projects[1].type, .prose)
+        XCTAssertEqual(projects[2].type, .poetry)
+        XCTAssertEqual(projects[3].type, .drama)
     }
     
     func testRenameProjectInMemory() {

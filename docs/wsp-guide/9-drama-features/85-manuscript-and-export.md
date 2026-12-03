@@ -1,6 +1,6 @@
 # Manuscript and Export (Drama)
 
-This guide covers how Writing Shed Pro assembles Drama project content into a manuscript for export.
+This guide covers how Writing Shed Pro assembles Drama writing content into a manuscript for export.
 
 ## How Drama Manuscripts Are Assembled
 
@@ -13,16 +13,16 @@ Drama manuscripts use an **act-and-scene** assembly model:
 
 ### Act Ordering
 
-If your project uses acts:
+If your writing uses acts:
 1. Each act is processed in **act order** (as arranged in the Chapters/Acts list)
 2. Within each act, scenes appear in **scene order**
 3. Scenes not assigned to any act are appended after all acts
 
-If your project has no acts, all scenes are assembled in their list order — similar to Short Fiction.
+If your writing has no acts, all scenes are assembled in their list order — similar to Short Fiction.
 
 ### DML Rendering
 
-Unlike other project types where content is stored as rich text, Drama content is written in **Drama Markup Language (DML)**. During manuscript assembly:
+Unlike other writing types where content is stored as rich text, Drama content is written in **Drama Markup Language (DML)**. During manuscript assembly:
 1. Each scene's DML source is parsed
 2. The markup is rendered into formatted script output
 3. The script format (Film or Stage) determines the visual layout
@@ -34,7 +34,7 @@ This means the same source content produces different manuscript output dependin
 By default, all scenes are included. You can exclude individual scenes:
 1. Open the scene's context menu
 2. Toggle **Include in Manuscript** off
-3. The scene stays in your project but is skipped during assembly
+3. The scene stays in your writing but is skipped during assembly
 
 This is useful for deleted scenes you want to keep for reference, or alternate versions.
 
@@ -49,7 +49,7 @@ Before exporting:
 
 ## Script Format in the Manuscript
 
-Your project's script format setting controls how the manuscript renders:
+Your writing's script format setting controls how the manuscript renders:
 
 ### Film/Screenplay Format
 - Scene headings: `INT./EXT. LOCATION - TIME`
@@ -66,7 +66,7 @@ Your project's script format setting controls how the manuscript renders:
 
 ### Changing Format
 You can switch format before exporting without altering your DML source:
-1. Open **Project Settings**
+1. Open **Writing Settings**
 2. Change **Script Format** (Film or Stage)
 3. The manuscript re-renders in the new format
 

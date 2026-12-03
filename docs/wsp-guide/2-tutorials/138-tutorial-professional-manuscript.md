@@ -2,10 +2,10 @@
 
 This tutorial walks you through preparing a complete, professionally formatted manuscript in Writing Shed Pro — covering page layout, paragraph styles, footnotes, table of contents, front and back matter, and PDF export.
 
-**Time**: 40–50 minutes  
-**Project Type**: Any (examples use Prose and Fiction)  
-**Difficulty**: Advanced  
-**Prerequisites**: A project with written content ready for export
+**Time**: 40–50 minutes<br>
+**Writing Type**: Any (examples use Prose and Fiction)<br>
+**Difficulty**: Advanced<br>
+**Prerequisites**: A piece of writing with written content ready for export
 
 ## What You'll Learn
 
@@ -21,7 +21,7 @@ This tutorial walks you through preparing a complete, professionally formatted m
 Start with the physical page dimensions and margins.
 
 ### Open Page Setup
-1. Open **Project Settings** (⚙️)
+1. Open **Writing Settings** (⚙️)
 2. Select **Page Setup**
 
 ### Choose Paper Size
@@ -57,7 +57,7 @@ Adjust as needed for your target publication's guidelines.
 The Stylesheet Editor controls how every paragraph type looks in your exported document.
 
 ### Open the Stylesheet Editor
-1. Open **Project Settings**
+1. Open **Writing Settings**
 2. Select **Stylesheet**
 
 ### Key Styles to Configure
@@ -87,7 +87,7 @@ The Stylesheet Editor controls how every paragraph type looks in your exported d
 - **Italic**: Optional
 
 ### Save Your Stylesheet
-Changes save automatically. The stylesheet applies to all files in the project — edit once, format everywhere.
+Changes save automatically. The stylesheet applies to all files in the writing — edit once, format everywhere.
 
 ## Step 3: Add Footnotes
 
@@ -148,10 +148,10 @@ Front matter appears before your main content. Open **Manuscript** → **Front M
    ```
    © 2026 [Your Name]
    All rights reserved.
-   
+ <br>
    Published by [Publisher]
    ISBN: [number]
-   
+ <br>
    No part of this publication may be reproduced...
    ```
 
@@ -205,7 +205,7 @@ Your main content needs to be in the Body Matter folder:
 If a file shouldn't appear in the manuscript (notes, drafts, alternate versions):
 1. Open the file's context menu
 2. Toggle **Include in Manuscript** off
-3. The file stays in your project but is skipped during assembly
+3. The file stays in your writing but is skipped during assembly
 
 ## Step 8: Preview and Adjust
 

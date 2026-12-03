@@ -123,7 +123,7 @@ While DML provides defaults, you can adjust:
 - Margins and spacing
 - Character name styling
 
-### Project Settings
+### Writing Settings
 - Default format (Film or Stage)
 - Header/footer content
 - Page numbering

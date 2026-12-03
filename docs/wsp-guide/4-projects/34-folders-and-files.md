@@ -1,18 +1,18 @@
 # Folders and Files
 
-Writing Shed Pro organizes your work in a hierarchy of folders and files within each project. This guide explains how to work with both.
+Writing Shed Pro organizes your work in a hierarchy of folders and files within each piece of writing. This guide explains how to work with both.
 
 For organization strategy (status lifecycle, ordering strategy, and manuscript assembly planning), see [Organizing Your Work](35-organizing-your-work.md).
 
 ## Understanding the Hierarchy
 
 ```
-Project
+Writing
 └── Folders
     └── Files
 ```
 
-- **Projects** contain folders
+- **Writing** contains folders
 - **Folders** contain your files
 - **Files** contain your actual writing
 
@@ -39,7 +39,7 @@ Tap a status tab to filter the file list.
 `Published` is set automatically when a submission is accepted.
 
 ### Poetry
-Additional project folders:
+Additional writing folders:
 - **Poems**: Your main writing area for poems
 - **Collections**: Poetry body containers — group related poems together for manuscript assembly
 - **Submissions**: Track what you've sent
@@ -50,7 +50,7 @@ Additional project folders:
 - **Other**: Other submission destinations
 
 ### Fiction (Novel, Verse Novel, Short Fiction)
-Additional project folders:
+Additional writing folders:
 - **Scenes** (or **Episodes** for Verse Novel): Your story scenes
 - **Chapters** (Novel), **Books** (Verse Novel): Body containers used in manuscript assembly
 - **Plot Elements**: Story beats
@@ -76,7 +76,7 @@ Create a new file:
 
 The file opens automatically in the editor.
 
-### File Types by Project
+### File Types by Writing
 - **Prose**: Text files
 - **Poetry**: Poem files (with optional form)
 - **Fiction**: Scene files
@@ -142,32 +142,32 @@ Items are restored to their original location.
 
 **Warning**: Emptying Trash permanently deletes all items. This cannot be undone.
 
-## Copy to Project
+## Copy to Writing
 
-Copy files from one project to another without removing them from the original.
+Copy files from one piece of writing to another without removing them from the original.
 
 ### How to Copy Files
 
 1. Open the folder containing the files you want to copy
 2. Tap **Edit** to enter selection mode
 3. Select one or more files
-4. Tap **Copy to Project** (doc-on-doc icon) in the toolbar
-5. Choose the destination project from the picker
+4. Tap **Copy to Writing** (doc-on-doc icon) in the toolbar
+5. Choose the destination writing from the picker
 6. Tap **Copy**
 
 ### How It Works
 
-- Files are copied to the matching folder in the destination project (e.g., Poems → Poems)
-- The original files remain untouched in the source project
+- Files are copied to the matching folder in the destination writing (e.g., Poems → Poems)
+- The original files remain untouched in the source writing
 - File content, formatting, and metadata are all copied
 - If no matching folder exists in the destination, the copy is skipped and an error message is shown
 
-### When to Use Copy to Project
+### When to Use Copy to Writing
 
-- Moving poems between collections in different projects
-- Sharing scenes across fiction projects
-- Building an anthology from multiple source projects
-- Creating a submission project with work from several projects
+- Moving poems between collections in different writing
+- Sharing scenes across fiction writing
+- Building an anthology from multiple source writing
+- Creating a submission writing with work from several writing
 
 ## File Details
 
@@ -209,7 +209,7 @@ The current content becomes a new version, so nothing is lost.
 ### Workflow Tips
 - Start in **Draft**
 - Change to **Ready** when polished
-- Use Poetry Collections to group poems for submission (Poetry projects)
+- Use Poetry Collections to group poems for submission (Poetry writing)
 - Track submissions through the Submissions folder
 
 ## See Also

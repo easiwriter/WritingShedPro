@@ -8,8 +8,8 @@ If you originally obtained Writing Shed Pro before version 19, you remain on the
 
 The legacy system provides limited access before purchase:
 
-- Up to one project of each project type
-- Up to one file in each project
+- Up to one piece of writing of each writing type
+- Up to one file in each piece of writing
 - Reading and editing within those limits
 
 Previously purchased writing modules remain valid:
@@ -19,9 +19,9 @@ Previously purchased writing modules remain valid:
 - Fiction Writer
 - Drama Writer
 
-An existing individual module purchase removes the project and file limits for that project type. An existing **All-in Bundle** purchase unlocks all four modules. These purchases remain valid and can be restored from the Store, but are no longer offered for sale.
+An existing individual module purchase removes the writing and file limits for that writing type. An existing **All-in Bundle** purchase unlocks all four modules. These purchases remain valid and can be restored from the Store, but are no longer offered for sale.
 
-When a feature is blocked by a purchase limit, the paywall now offers **Writing Shed Pro Full Access**, the version 20 one-time purchase, instead of an individual module or bundle. Full Access unlocks all core writing types, project and file creation, importing, exporting, and printing. This also applies to version 19 users classified on the legacy purchase model because of an existing legacy purchase.
+When a feature is blocked by a purchase limit, the paywall now offers **Writing Shed Pro Full Access**, the version 20 one-time purchase, instead of an individual module or bundle. Full Access unlocks all core writing types, writing and file creation, importing, exporting, and printing. This also applies to version 19 users classified on the legacy purchase model because of an existing legacy purchase.
 
 Legacy users are not required to activate a trial or repurchase features they already own. The Store offers them Full Access rather than a new trial.
 
@@ -30,9 +30,9 @@ Legacy users are not required to activate a trial or repurchase features they al
 If you first obtain Writing Shed Pro in version 19 or later, you use the Trial and Full Access system.
 
 - **10-Day Free Trial**: starts automatically the first time you open Writing Shed Pro. There is nothing to choose or activate. It gives full access to the core writing features for exactly 10 days, is one-time only, and does not renew or charge automatically.
-- **Writing Shed Pro Full Access**: a one-time purchase that permanently unlocks all core project types and writing features. You can buy it at any time, during or after the trial.
+- **Writing Shed Pro Full Access**: a one-time purchase that permanently unlocks all core writing types and writing features. You can buy it at any time, during or after the trial.
 
-When the trial expires, your existing projects and files remain available to read. Creating or changing content, importing, printing, and exporting require Full Access. Your work is not deleted when the trial expires.
+When the trial expires, your existing writing and files remain available to read. Creating or changing content, importing, printing, and exporting require Full Access. Your work is not deleted when the trial expires.
 
 ## Restoring Purchases
 

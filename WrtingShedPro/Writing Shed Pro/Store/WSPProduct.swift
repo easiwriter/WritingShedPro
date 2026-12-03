@@ -50,6 +50,7 @@ enum WSPProduct: String, CaseIterable, Identifiable {
     /// Get the product for a given ProjectType
     static func product(for projectType: ProjectType) -> WSPProduct {
         switch projectType {
+        case .blank: return .fullAccess
         case .prose: return .proseWriter
         case .poetry: return .poetryWriter
         case .fiction: return .fictionWriter

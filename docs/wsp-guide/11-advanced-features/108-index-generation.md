@@ -38,7 +38,7 @@ An invisible marker is inserted at the cursor position. The marker won't affect 
 
 ## Viewing the Index
 
-Navigate to your project's **Back Matter** folder and tap the **Index** file. This displays a live preview of your index with:
+Navigate to your writing's **Back Matter** folder and tap the **Index** file. This displays a live preview of your index with:
 
 - Entries grouped alphabetically by first letter
 - Hierarchical display with sub-entries indented

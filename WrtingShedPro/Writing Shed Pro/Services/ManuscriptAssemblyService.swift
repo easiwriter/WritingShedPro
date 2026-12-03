@@ -20,6 +20,8 @@ final class ManuscriptAssemblyService {
     /// - Returns: The folder name containing body content (Poems, Scenes, Scripts, etc.)
     func getBodySourceFolderName(for project: Project) -> String {
         switch project.type {
+        case .blank:
+            return "Files"
         case .poetry:
             return "Poems"
         case .fiction:
@@ -169,6 +171,8 @@ final class ManuscriptAssemblyService {
     /// Get body sections based on project type
     func getBodySections(for project: Project) -> [ManuscriptSection] {
         switch project.type {
+        case .blank:
+            return []
         case .poetry:
             return getPoetryBodySections(for: project)
         case .fiction:

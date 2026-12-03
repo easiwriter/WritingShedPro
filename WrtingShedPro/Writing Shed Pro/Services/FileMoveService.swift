@@ -474,13 +474,13 @@ enum FileMoveError: LocalizedError, Equatable {
         case .folderNotFound:
             return "Folder not found"
         case .projectNotFound:
-            return "Project not found"
+            return "Writing not found"
         case .invalidSourceFolder:
             return "File is not in a folder"
         case .invalidDestinationFolder:
             return "Invalid destination folder"
         case .crossProjectMove:
-            return "Cannot move files between different projects"
+            return "Cannot move files between different pieces of writing"
         case .nameConflict(let suggestedName):
             return "A file with this name already exists. Suggested name: \(suggestedName)"
         case .cannotMoveToTrash:
@@ -492,24 +492,24 @@ enum FileMoveError: LocalizedError, Equatable {
         case .cannotMoveToDescendant:
             return "Cannot move a folder into one of its subfolders"
         case .differentProjects:
-            return "Cannot move folders between different projects"
+            return "Cannot move folders between different pieces of writing"
         }
     }
     
     var recoverySuggestion: String? {
         switch self {
         case .crossProjectMove:
-            return "Files can only be moved within the same project."
+            return "Files can only be moved within the same writing."
         case .nameConflict(let suggestedName):
             return "Rename the file to '\(suggestedName)' or choose a different name."
         case .cannotMoveToTrash:
             return "Use the Delete button to move files to Trash."
         case .noDraftFolder:
-            return "File will be restored to Draft folder, but Draft folder could not be found. Please create a Draft folder in your project."
+            return "The file will be restored to the Draft folder, but that folder could not be found. Please create a Draft folder in your writing."
         case .cannotMoveToSelf, .cannotMoveToDescendant:
             return "Choose a different destination folder."
         case .differentProjects:
-            return "Folders can only be moved within the same project."
+            return "Folders can only be moved within the same writing."
         default:
             return nil
         }

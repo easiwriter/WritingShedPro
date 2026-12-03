@@ -28,6 +28,14 @@ struct OnboardingDefaults {
 
     static func defaults(for projectType: ProjectType, fictionClass: FictionClass? = nil) -> OnboardingDefaults {
         switch projectType {
+        case .blank:
+            return OnboardingDefaults(
+                projectType: .blank,
+                fictionClass: nil,
+                defaultProjectNameKey: "onboarding.defaultProject.blank",
+                defaultFileNameKey: "onboarding.defaultFile.blank",
+                destinationFolderName: NSLocalizedString("folder.files", comment: "Files")
+            )
         case .poetry:
             return OnboardingDefaults(
                 projectType: .poetry,
@@ -580,6 +588,7 @@ struct OnboardingView: View {
     private var genreView: some View {
         Form {
             Section {
+                genreRow(.blank, systemImage: "doc")
                 genreRow(.poetry, systemImage: "text.quote")
                 genreRow(.prose, systemImage: "doc.text")
                 genreRow(.fiction, systemImage: "book")
@@ -601,8 +610,15 @@ struct OnboardingView: View {
         Button {
             coordinator.selectProjectType(type)
         } label: {
-            HStack {
-                Label(type.localizedName, systemImage: systemImage)
+            HStack(alignment: .top) {
+                Image(systemName: systemImage)
+                    .frame(width: 24)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(type.localizedName)
+                    Text(type.localizedDescription)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 Spacer()
                 Image(systemName: coordinator.selectedProjectType == type ? "checkmark.square.fill" : "square")
                     .foregroundStyle(coordinator.selectedProjectType == type ? Color.accentColor : Color.secondary)

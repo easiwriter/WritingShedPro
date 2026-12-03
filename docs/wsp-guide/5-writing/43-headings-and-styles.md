@@ -139,7 +139,7 @@ The Garden Novel
 
 Each part title might be Heading 1, each chapter Heading 2.
 
-## Styles for Different Project Types
+## Styles for Different Writing Types
 
 ### Poetry
 - Minimal heading use
@@ -209,7 +209,7 @@ This means changing a numbering style instantly updates all headings using that 
 
 ### Enabling Numbering
 
-1. Open the **Stylesheet Editor** (Project Settings → Stylesheet)
+1. Open the **Stylesheet Editor** (Writing Settings → Stylesheet)
 2. Select a heading style
 3. Enable **Numbering**
 4. Choose a number format and adornment

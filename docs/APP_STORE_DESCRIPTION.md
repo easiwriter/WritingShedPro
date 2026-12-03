@@ -1,6 +1,6 @@
 # Writing Shed Pro — App Store Description
 
-**Draft — Last updated: 19 February 2026**
+**Draft — Last updated: 3 December 2026**
 
 ---
 
@@ -12,58 +12,105 @@ Writing Shed Pro
 
 The Complete Writing Studio
 
+## Promotional Text (170 chars max)
+
+Try all of Writing Shed Pro free for 10 days! Explore Blank Writing and professional tools for Poetry, Fiction, Drama and Prose. Full access, with no upfront payment.
+
 ## Description
 
-Writing Shed Pro is a powerful, all-in-one writing app for iPhone, iPad, and Mac — built for poets, novelists, playwrights, and prose writers who want professional tools without the complexity.
+WRITING SHED PRO
 
-**ONE APP. EVERY GENRE.**
-Create projects tailored to your craft — Poetry, Fiction (novel or short fiction), Drama, Prose, or Manual. Each project type comes with smart templates, specialized tools, and an organized folder structure so you can focus on the words, not the filing.
+TRY IT FREE FOR 10 DAYS — FULL ACCESS TO ALL CORE WRITING FEATURES.
 
-**WRITE WITH CONFIDENCE**
-A rich text editor with bold, italic, underline, strikethrough, and a full stylesheet system lets you define and apply consistent styles across your entire project. Real-time word and line counts, inline comments, footnotes, hyperlinks, and image support give you everything you need — right where you need it.
+Plan, draft, revise and publish in one writing studio on iPhone, iPad and Mac. Start with Blank writing, or choose Poetry, Fiction, Drama or Prose for specialist tools.
 
-**POETRY TOOLS THAT UNDERSTAND METER**
-Choose from dozens of established forms — Sonnet, Haiku, Villanelle, Tanka, and more — or create your own. A real-time syllable counter powered by the CMU Pronouncing Dictionary, stress pattern analysis, and a poetry metrics dashboard help you nail the rhythm every time.
+**JUST START WRITING**
 
-**FICTION TOOLS THAT SHAPE YOUR STORY**
-Organize your novel into chapters and scenes. Build character and location profiles with unified details notes, and map plot outlines. Choose from Freeform, Three-Act, or Monomyth story structures. Move scenes between chapters as your story evolves.
+Blank writing opens directly to a clean file list and rich text editor, without manuscript, planning or publication tools getting in the way. One Blank writing with unlimited files remains free. Convert it one way to Prose, Poetry, Fiction or Drama without losing your work.
 
-**DRAMA TOOLS FOR STAGE AND SCREEN**
-Write screenplays and stage plays using Drama Markup Language — a lightweight, readable syntax that automatically formats character names, dialogue, and stage directions. The same source renders correctly as either film/screenplay or stage play format.
+**ONE HOME FOR ALL YOUR WRITING**
 
-**SEE IT ON THE PAGE**
-A true WYSIWYG paginated preview shows exactly how your document will look when printed. Configure paper size, margins, headers, footers, and page numbers for each project independently.
+Organise poems, scenes, chapters, episodes or sections, rearrange material and assemble complete manuscripts.
 
-**ASSEMBLE YOUR MANUSCRIPT**
-Compile your entire project — front matter, body, and back matter — into a single formatted manuscript. Auto-generated table of contents, index, glossary, citations, bibliography, and table of figures are built in.
+**IMPORT YOUR SCRIVENER PROJECTS**
 
-**TRACK SUBMISSIONS & PUBLICATIONS**
-Keep a record of where you've sent your work, when, and what happened. Manage publication venues, group files into submission packets, and never lose track of a response again.
+Import existing Scrivener projects and continue writing in Writing Shed Pro. You can also import Word, RTF and Markdown documents.
 
-**IMPORT & EXPORT YOUR WORK**
-- Export your assembled manuscript as a professionally formatted PDF
-- Export individual files as Word (.docx), RTF, HTML, or Markdown
-- Import Word (.docx), RTF, and Markdown files into any project
-- Import and export Fountain (.fountain) and Final Draft (.fdx) files for drama projects
-- Share complete projects in the native .wsp format
-- Migrate from the original Writing Shed app with smart database import
+**POETRY STUDIO**
 
-**PRINT LIKE A PRO**
-Print single files, entire collections, or submission packets with professional formatting, footnotes, and page layout — on iPhone, iPad, or Mac.
+- Extensive catalogue of poetic forms, including sonnets, haiku and villanelles
+- Create your own custom forms
+- Analyse syllables, stress, metre, rhyme and structure
+- British and American pronunciation support
+- Organise poems into collections and chapbooks
+- Track submissions and publications
+- Assemble complete poetry manuscripts
 
-**SYNCED ACROSS ALL YOUR DEVICES**
-Your projects, files, formatting, and metadata sync seamlessly via iCloud. Start a poem on your iPhone, revise it on your iPad, and print it from your Mac.
+**FICTION STUDIO**
 
-**LEARN AS YOU GO**
-A comprehensive built-in user guide with tutorials walks you through everything from getting started to assembling a professional manuscript. Smart contextual tips appear at just the right moment to help you discover features — from your first project through advanced workflows. All tips are dismissible and can be reset at any time.
+- Organise books, chapters, scenes and episodes
+- Develop character and location profiles
+- Connect characters, locations and plot elements to scenes
+- Use Freeform, Three-Act and Monomyth story structures
+- Rearrange scenes and chapters as your story develops
+- Keep planning, research and manuscript text together
 
-**TRY IT FREE**
-Explore every project type at no cost — with limited use (one project and one file per type). When you're ready, unlock full capabilities by genre — Prose Writer, Poetry Writer, Fiction Writer, Drama Writer — or get everything with the All-in Bundle.
+**DRAMA STUDIO**
+
+- Write using Drama Markup Language (DML)
+- Automatically format scene headings, characters, dialogue and stage directions
+- Organise scripts into acts and scenes
+- Maintain character and location information
+- Import and export Fountain files
+- Exchange scripts with Final Draft using FDX
+- Print professionally formatted scripts
+
+**PROSE STUDIO**
+
+- Organise work into flexible sections
+- Arrange and reorder material freely
+- Keep research and notes with your writing
+- Manage references, citations, footnotes and endnotes
+- Create glossaries, indexes and tables of figures
+- Produce consistent, professionally formatted manuscripts
+
+**PROFESSIONAL MANUSCRIPT PRODUCTION**
+
+- Generate tables of contents
+- Configure front matter and back matter
+- Control page layout, margins, headers and footers
+- Add page numbering and publication details
+- Preview documents as finished pages
+- Export complete manuscripts to PDF, Word and ePub
+
+**SUBMISSIONS AND PUBLICATIONS**
+
+Organise submission packets, track destinations, dates and outcomes, and maintain a history of your submissions and published work.
+
+**IMPORT, EXPORT AND PRINT**
+
+- Import Word, RTF and Markdown
+- Import complete Scrivener projects
+- Export Word, RTF, HTML, Markdown and PDF
+- Export complete manuscripts in ePub format
+- Exchange scripts with Fountain and Final Draft
+- Transfer complete writing using the WSP format
+- Print individual documents or complete manuscripts
+
+**WORK ACROSS YOUR APPLE DEVICES**
+
+Use Writing Shed Pro on iPhone, iPad and Mac. Keep your writing and supporting information synchronised so you can continue working across your devices.
+
+**WRITING TOOLS, NOT WRITING RULES**
+
+Whether you write poetry, novels, plays, screenplays, non-fiction or simply need a blank page, Writing Shed Pro gives your work a dedicated home and the tools to take it from first idea to finished manuscript.
+
+**START WRITING FOR FREE**
+
+Create and edit one Blank writing with unlimited files at no cost. Explore Poetry, Fiction, Drama, Prose and all core writing features free for 10 days. Then unlock Full Access to continue using the specialist studios and create unlimited writing.
 
 ## Legal
 
-Terms of Use (EULA): https://writingshedpro.com/terms
+Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
-Privacy Policy: https://writingshedpro.com/privacy
-
-Apple Standard EULA: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://appworks.pro/privacy-policy/

@@ -82,11 +82,11 @@ Track the lifecycle of each submission:
 ## Viewing Submissions
 
 ### Publication History
-Publication History gives you a project-wide table of every text file submitted to a publication. Internal Collections are not included.
+Publication History gives you a piece of writing-wide table of every text file submitted to a publication. Internal Collections are not included.
 
 To open it:
-1. Return to the project list
-2. Open the project's **Details** menu (the ellipsis button)
+1. Return to the writing list
+2. Open the writing's **Details** menu (the ellipsis button)
 3. Choose **Show Publication History**
 
 The table shows:

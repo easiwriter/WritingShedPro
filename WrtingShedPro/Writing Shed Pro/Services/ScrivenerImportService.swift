@@ -346,6 +346,8 @@ final class ScrivenerImportService {
 
         guard includeInProjectStructure else { return }
         switch options.projectType {
+        case .blank:
+            break
         case .prose:
             if let semanticContainer, case .prose(let section) = semanticContainer {
                 file.addToSection(section)
@@ -402,6 +404,8 @@ final class ScrivenerImportService {
         options: ScrivenerImportOptions
     ) -> ScrivenerSemanticContainer? {
         switch options.projectType {
+        case .blank:
+            return nil
         case .prose:
             let section = ProseSection(name: name, userOrder: userOrder)
             section.project = project

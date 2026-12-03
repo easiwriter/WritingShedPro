@@ -47,7 +47,7 @@ To see how your Markdown will look when rendered:
    - Links displayed as clickable text
 3. Tap the toggle again to return to Markdown editing mode
 
-The preview uses your project's stylesheet, so headings and text styles match your document formatting.
+The preview uses your writing's stylesheet, so headings and text styles match your document formatting.
 
 ### When to Use Markdown Mode
 
@@ -57,7 +57,7 @@ Markdown mode is particularly useful for:
 - Quick drafting without formatting distractions
 - Files you plan to export as Markdown
 
-**Note**: Markdown mode is not available for Poetry or Drama projects, which require specialized formatting features.
+**Note**: Markdown mode is not available for Poetry or Drama writing, which require specialized formatting features.
 
 ## Exporting to Markdown
 
@@ -93,17 +93,17 @@ Markdown mode is particularly useful for:
 
 ## Importing Markdown
 
-Writing Shed Pro can import .md files and convert them to rich text, applying your project's stylesheet for consistent formatting.
+Writing Shed Pro can import .md files and convert them to rich text, applying your writing's stylesheet for consistent formatting.
 
 ### How to Import
-1. Open a folder in your project (Draft, Ready, or any folder)
+1. Open a folder in your writing (Draft, Ready, or any folder)
 2. Tap the **Import** button (arrow-into-tray icon)
 3. Select a .md or .markdown file
 4. The file is imported with formatting applied
 
 ### Stylesheet Mapping
 
-When importing Markdown, headings and text are mapped to your project's stylesheet:
+When importing Markdown, headings and text are mapped to your writing's stylesheet:
 
 | Markdown | Style Applied |
 |----------|--------------|
@@ -185,7 +185,7 @@ You can export to Markdown, edit externally, and reimport:
 - Consider RTF or PDF for full formatting
 
 ### Headings Not Styled Correctly
-- Verify your project has a stylesheet with the mapped styles
+- Verify your writing has a stylesheet with the mapped styles
 - Check that headings use `#` syntax, not underlines
 - Import applies the default stylesheet mapping
 

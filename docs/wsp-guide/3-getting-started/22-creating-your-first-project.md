@@ -1,18 +1,18 @@
-# Creating Your First Project
+# Creating Your First Writing
 
-A project is the foundation of your writing in Writing Shed Pro. Every poem, story, script, or document lives inside a project. This guide walks you through creating and setting up your first project.
+Writing Shed Pro keeps related work together under a name you choose. Every poem, story, script, or document lives inside your Writing. This guide walks you through creating and setting up your first piece of writing.
 
-## What Is a Project?
+## What Is a Writing?
 
-A project is a container for related writing work. Think of it as a binder or portfolio. For example:
+A piece of writing is a home for related work. Think of it as a binder or portfolio. For example:
 
-- A poetry project might hold all your poems for a year
-- A fiction project might contain a novel with all its chapters
-- A drama project might hold a screenplay and its notes
+- A poetry writing might hold all your poems for a year
+- A fiction writing might contain a novel with all its chapters
+- A drama writing might hold a screenplay and its notes
 
-## Project Types
+## Writing Types
 
-When creating a project, you choose a type that determines its features and folder structure:
+When creating a piece of writing, you choose a type that determines its features and folder structure:
 
 | Type | Best For | Special Features |
 | --- | --- | --- |
@@ -21,27 +21,27 @@ When creating a project, you choose a type that determines its features and fold
 | **Fiction** | Novels and short stories | Scenes, chapters, plot elements, characters |
 | **Drama** | Scripts and plays | DML formatting, film/stage output |
 
-You can't change a project's type after creation, so choose the one that best fits your work.
+You can't change a piece of writing's type after creation, so choose the one that best fits your work.
 
-## Creating a Project
+## Creating a Writing
 
-1. From the project list, tap the **+** button in the toolbar
-2. Enter a **project name** (you can change this later)
-3. Select a **project type** from the dropdown
-4. For Fiction projects, choose **Novel**, **Short Fiction**, or **Verse Novel**
+1. From the writing list, tap the **+** button in the toolbar
+2. Enter a **writing name** (you can change this later)
+3. Select a **writing type** from the dropdown
+4. For Fiction writing, choose **Novel**, **Short Fiction**, or **Verse Novel**
 5. For Fiction and Drama, optionally select a **story structure**:
    - Freeform (no predefined structure)
    - Three-Act
    - Monomyth (Vogler's 12 stages)
 6. Tap **Create**
 
-Your new project opens automatically.
+Your new writing opens automatically.
 
 ## Understanding the Folder Structure
 
-Every project starts with standard folders:
+Every piece of writing starts with standard folders:
 
-### Workflow Status (All Project Types)
+### Workflow Status (All Writing Types)
 
 Every file has a workflow status that determines where it appears:
 
@@ -85,31 +85,31 @@ Every file has a workflow status that determines where it appears:
 - **Characters**: Define character profiles
 - **Locations**: Define story settings
 
-## Project Settings
+## Writing Settings
 
-After creating a project, you can customize its settings:
+After creating a piece of writing, you can customize its settings:
 
-1. From the project list, tap the **⋯** (ellipsis) button next to the project name, then tap **Show Project Details**
+1. From the writing list, tap the **⋯** (ellipsis) button next to the writing name, then tap **Show Writing Details**
 2. Available settings include:
-   - **Name**: Rename your project
-   - **Author**: Set the project author
-   - **Notes**: Add project notes
+   - **Name**: Rename your writing
+   - **Author**: Set the writing author
+   - **Notes**: Add writing notes
    - **Stylesheet**: Choose or change the formatting stylesheet
    - **Story Structure** (Fiction/Drama): Change the structure template
    - **Page Setup**: Configure page size, margins, headers and footers
-   - **Export**: Export the project as a `.wsp` archive
+   - **Export**: Export the writing as a `.wsp` archive
 
-## Working with Multiple Projects
+## Working with Multiple Pieces of Writing
 
-You can have as many projects as you need. The project list shows all your projects with options to:
+You can have as many pieces of writing as you need. The Writing list shows all your work with options to:
 
 - **Sort**: By name, date created, or custom order
-- **Search**: Find projects by name
+- **Search**: Find writing by name
 - **Reorder**: In Edit mode, drag to rearrange (when using custom order)
 
 ### Sorting Options
 
-1. Tap the sort button in the project list toolbar
+1. Tap the sort button in the writing list toolbar
 2. Choose:
    - **Name**: Alphabetical order
    - **Date Created**: Newest or oldest first
@@ -120,39 +120,39 @@ You can have as many projects as you need. The project list shows all your proje
 
 1. Set sort to "User's Order"
 2. Tap **Edit**
-3. Drag projects using the handle on the right
+3. Drag writing using the handle on the right
 4. Tap **Done**
 
-## Project Best Practices
+## Writing Best Practices
 
-### One Project per Major Work
+### One Piece of Writing per Major Work
 
-For novels and screenplays, use one project per work. This keeps everything organized and allows proper export of the full manuscript.
+For novels and screenplays, use one piece of writing per work. This keeps everything organized and allows proper export of the full manuscript.
 
 ### Collect Related Short Works
 
-For poetry or short stories, you might keep a year's worth of poems in one project, using folders and collections to organize.
+For poetry or short stories, you might keep a year's worth of poems in one piece of writing, using folders and collections to organize.
 
 ### Use Descriptive Names
 
-Name projects clearly: "Spring 2026 Poems" is better than "Poems." You can always rename later.
+Use clear names: "Spring 2026 Poems" is better than "Poems." You can always rename your writing later.
 
-## Deleting a Project
+## Deleting a Writing
 
-To delete a project:
+To delete a piece of writing:
 
-1. From the project list, tap **Edit** in the toolbar
-2. Select the project(s) you want to delete
-3. Tap **Delete** to move the project to the trash
-4. To permanently remove a project, open the Trash and choose **Delete Forever**
+1. From the writing list, tap **Edit** in the toolbar
+2. Select the writing you want to delete
+3. Tap **Delete** to move the writing to the trash
+4. To permanently remove a piece of writing, open the Trash and choose **Delete Forever**
 
-Alternatively, swipe left on a project in the list and tap **Delete**.
+Alternatively, swipe left on a piece of writing in the list and tap **Delete**.
 
-**Warning**: Deleting a project forever permanently removes all its files. This action cannot be undone. Consider exporting important work before deleting.
+**Warning**: Deleting a piece of writing forever permanently removes all its files. This action cannot be undone. Consider exporting important work before deleting.
 
 ## See Also
 
-- [Project Types Overview](../4-projects/31-project-types-overview.md)
+- [Writing Types Overview](../4-projects/31-project-types-overview.md)
 - [Folders and Files](../4-projects/34-folders-and-files.md)
 - [The Interface Tour](23-the-interface-tour.md)
 

@@ -98,7 +98,10 @@ struct ContentViewToolbar: ToolbarContent {
                     } label: {
                         Text(state.editMode == .inactive ? "Edit" : "Done")
                     }
-                    .disabled(!entitlementManager.canModifyContent)
+                    .disabled(
+                        !entitlementManager.canModifyContent
+                            && !projects.contains(where: { $0.type == .blank })
+                    )
                 }
             }
         }

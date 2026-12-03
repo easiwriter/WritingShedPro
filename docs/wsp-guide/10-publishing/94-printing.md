@@ -88,7 +88,7 @@ Click the preview in the print dialog. Review all pages before printing.
 
 Before printing, ensure your page setup matches:
 
-1. Open **Page Setup** in project settings
+1. Open **Page Setup** in writing settings
 2. Set paper size to match your printer paper
 3. Configure margins
 4. Set headers/footers if wanted

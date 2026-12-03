@@ -234,6 +234,8 @@ final class ManuscriptAnalystService {
 
     private func determineAnalysisProfile(projectType: ProjectType, fictionClass: String?) -> String {
         switch projectType {
+        case .blank:
+            return "prose"
         case .poetry:
             return "poetry"
         case .prose:

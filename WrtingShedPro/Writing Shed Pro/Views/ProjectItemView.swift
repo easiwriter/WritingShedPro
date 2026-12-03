@@ -9,6 +9,7 @@ struct ProjectItemView: View {
     let onPageSetupTapped: () -> Void
     var onManageFormsTapped: (() -> Void)? = nil
     var onPoetrySettingsTapped: (() -> Void)? = nil
+    var onConvertBlankTapped: (() -> Void)? = nil
     var onDuplicateTapped: (() -> Void)? = nil
     var onExportTapped: (() -> Void)? = nil
     var isDuplicate: Bool = false
@@ -51,7 +52,7 @@ struct ProjectItemView: View {
         if project.type == .fiction, let fictionClass = project.fictionClass {
             return fictionClass.localizedName
         }
-        return project.type.rawValue.capitalized
+        return project.type.localizedName
     }
 
     /// Poetry settings apply to Poetry projects and Verse Novel fiction projects.
@@ -102,7 +103,7 @@ struct ProjectItemView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Project: \(project.name ?? NSLocalizedString("projectItem.untitledProject", comment: "Untitled project"))")
+        .accessibilityLabel("Writing: \(project.name ?? NSLocalizedString("projectItem.untitledProject", comment: "Untitled writing"))")
         .accessibilityValue(projectTypeDisplayName)
         .accessibilityHint("Double tap to view project details")
     }
@@ -123,12 +124,14 @@ struct ProjectItemView: View {
                     Label(NSLocalizedString("projectItem.projectDetails", comment: "Show project details"), systemImage: "info.circle")
                 }
 
-                Button(action: onPublicationHistoryTapped) {
-                    Label(NSLocalizedString("publicationHistory.menuTitle", comment: "Show Publication History"), systemImage: "clock.arrow.circlepath")
-                }
-                
-                Button(action: onPageSetupTapped) {
-                    Label("Page Setup", systemImage: "doc.richtext")
+                if project.type != .blank {
+                    Button(action: onPublicationHistoryTapped) {
+                        Label(NSLocalizedString("publicationHistory.menuTitle", comment: "Show Publication History"), systemImage: "clock.arrow.circlepath")
+                    }
+
+                    Button(action: onPageSetupTapped) {
+                        Label("Page Setup", systemImage: "doc.richtext")
+                    }
                 }
                 
                 if project.type == .poetry, let onManageFormsTapped = onManageFormsTapped {
@@ -144,6 +147,18 @@ struct ProjectItemView: View {
                 }
                 
                 stylesheetSubmenu
+
+                if project.type == .blank, let onConvertBlankTapped {
+                    Button(action: onConvertBlankTapped) {
+                        Label(
+                            NSLocalizedString(
+                                "projectItem.convertBlankWriting",
+                                comment: "Convert Blank writing"
+                            ),
+                            systemImage: "arrow.triangle.2.circlepath"
+                        )
+                    }
+                }
 
                 if let onDuplicateTapped = onDuplicateTapped {
                     Button(action: onDuplicateTapped) {

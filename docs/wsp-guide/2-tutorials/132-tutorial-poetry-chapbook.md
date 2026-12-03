@@ -2,10 +2,10 @@
 
 This tutorial takes you through creating a chapbook-ready poetry manuscript in Writing Shed Pro — from organizing poems into collections to assembling front matter, body matter, and exporting a polished PDF.
 
-**Time**: 30–40 minutes  
-**Project Type**: Poetry  
-**Difficulty**: Intermediate  
-**Prerequisites**: A Poetry project with at least 6–8 poems written
+**Time**: 30–40 minutes<br>
+**Writing Type**: Poetry<br>
+**Difficulty**: Intermediate<br>
+**Prerequisites**: A Poetry writing with at least 6–8 poems written
 
 ## What You'll Learn
 
@@ -137,7 +137,7 @@ A chapbook needs at minimum a title page. Professional submissions often include
 
 Before exporting, preview how the chapbook will look:
 
-1. Go to **Export Options** (from the project menu or toolbar)
+1. Go to **Export Options** (from the writing menu or toolbar)
 2. Tap **Preview**
 3. Page through the preview to check:
    - Title page layout
@@ -149,7 +149,7 @@ Before exporting, preview how the chapbook will look:
 
 If you want chapbook-sized pages:
 
-1. Open **Page Setup** (from the project settings)
+1. Open **Page Setup** (from the writing settings)
 2. Common chapbook sizes:
    - **Digest**: 5.5" × 8.5" (half letter)
    - **A5**: 148mm × 210mm (half A4)
@@ -190,7 +190,7 @@ Your chapbook is now a professional PDF ready for submission or printing.
 ## What's Next
 
 - **[Poetry Collections](../11-advanced-features/104-collections.md)** — Full reference for collection features
-- **[Manuscript Structure](../4-projects/36-manuscript-structure.md)** — Body matter details for all project types
+- **[Manuscript Structure](../4-projects/36-manuscript-structure.md)** — Body matter details for all writing types
 - **[PDF Export](../10-publishing/92-pdf-export.md)** — Advanced PDF export options
 - **[Tutorial: Submitting Your Work](137-tutorial-submitting-work.md)** — Submit your chapbook to publishers
 

@@ -28,7 +28,7 @@ struct ReaderHelpView: View {
                             Text("WSP Reader")
                                 .font(.title2)
                                 .fontWeight(.semibold)
-                            Text("Read your Writing Shed Pro projects")
+                            Text("Read files exported from Writing Shed Pro")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
@@ -38,8 +38,8 @@ struct ReaderHelpView: View {
 
                     helpSection(
                         icon: "doc.badge.plus",
-                        title: "Opening a Project",
-                        body: "Tap the + button to open a .wsp file. WSP files are exported from Writing Shed Pro on any device. Once opened, a project appears in your recent list for quick access."
+                        title: "Opening a WSP File",
+                        body: "Tap the + button to open a .wsp file exported from Writing Shed Pro on any device. Once opened, the writing appears in your recent list for quick access."
                     )
 
                     helpSection(
@@ -51,7 +51,7 @@ struct ReaderHelpView: View {
                     helpSection(
                         icon: "eye",
                         title: "View Manuscript",
-                        body: "Select View Manuscript in the sidebar to read the assembled document in order — front matter, body files, and back matter — exactly as it would be exported."
+                        body: "When the file includes a manuscript, select View Manuscript in the sidebar to read its front matter, body files, and back matter in order."
                     )
 
                     helpSection(
@@ -74,8 +74,8 @@ struct ReaderHelpView: View {
 
                     helpSection(
                         icon: "arrow.clockwise",
-                        title: "Refreshing a Project",
-                        body: "If you export a new version of a project from Writing Shed Pro, open the updated .wsp file again using the + button. It will replace the previous entry in your recent list."
+                        title: "Opening an Updated Copy",
+                        body: "If you export an updated copy from Writing Shed Pro, open the new .wsp file using the + button. It will replace the previous entry in your recent list."
                     )
 
                     Divider()

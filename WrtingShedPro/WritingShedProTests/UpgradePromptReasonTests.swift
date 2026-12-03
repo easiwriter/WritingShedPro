@@ -31,6 +31,14 @@ final class UpgradePromptReasonTests: XCTestCase {
         let reason = UpgradePromptReason.printBlocked(projectType: .prose)
         XCTAssertEqual(reason.projectType, .prose)
     }
+
+    func testProjectTypeForConversionBlocked() {
+        let reason = UpgradePromptReason.conversionBlocked(projectType: .fiction)
+        XCTAssertEqual(reason.projectType, .fiction)
+        XCTAssertEqual(reason.requiredProduct, .fullAccess)
+        XCTAssertFalse(reason.title.isEmpty)
+        XCTAssertTrue(reason.message.contains("Fiction"))
+    }
     
     // MARK: - Required Product Tests
     
@@ -38,7 +46,8 @@ final class UpgradePromptReasonTests: XCTestCase {
         for type in ProjectType.allCases {
             let reasons: [UpgradePromptReason] = [
                 .projectLimit(projectType: type), .fileLimit(projectType: type),
-                .exportBlocked(projectType: type), .printBlocked(projectType: type)
+                .exportBlocked(projectType: type), .printBlocked(projectType: type),
+                .conversionBlocked(projectType: type)
             ]
             for reason in reasons {
                 XCTAssertEqual(reason.requiredProduct, .fullAccess)
@@ -62,7 +71,7 @@ final class UpgradePromptReasonTests: XCTestCase {
     }
     
     func testTitlesAreDistinct() {
-        XCTAssertEqual(UpgradePromptReason.projectLimit(projectType: .prose).title, "Project Limit Reached")
+        XCTAssertEqual(UpgradePromptReason.projectLimit(projectType: .prose).title, "Writing Limit Reached")
         XCTAssertEqual(UpgradePromptReason.fileLimit(projectType: .prose).title, "File Limit Reached")
         XCTAssertEqual(UpgradePromptReason.exportBlocked(projectType: .prose).title, "Export Unavailable")
         XCTAssertEqual(UpgradePromptReason.printBlocked(projectType: .prose).title, "Print Unavailable")

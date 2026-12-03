@@ -7,7 +7,11 @@ extension FolderFilesView {
     
     func applyNavigationModifiers<V: View>(_ content: V) -> some View {
         content
-            .navigationTitle(folder.name ?? "Files")
+            .navigationTitle(
+                folder.resolvedProject?.type == .blank
+                    ? folder.resolvedProject?.name ?? NSLocalizedString("projectItem.untitledProject", comment: "Untitled writing")
+                    : folder.name ?? NSLocalizedString("folder.files", comment: "Files")
+            )
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(isPresented: $navigateToFile) {
                 navigationDestinationContent

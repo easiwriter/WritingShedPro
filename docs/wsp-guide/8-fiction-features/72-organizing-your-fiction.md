@@ -11,11 +11,11 @@ Writing Shed Pro uses different organizational structures depending on your fict
 ## Novels: Chapters and Scenes
 
 ### Understanding Chapters
-Chapters in a Novel project:
+Chapters in a Novel writing:
 - Are containers for scenes
 - Determine the order scenes appear in the manuscript
 - Can include multiple scenes
-- Are found in the Chapters area of your project
+- Are found in the Chapters area of your writing
 
 ### Creating Chapters
 1. Open **Chapters**
@@ -116,13 +116,13 @@ When you assemble or export your manuscript:
 ## Verse Novels: Books and Episodes
 
 ### Understanding Books
-Books in a Verse Novel project work like chapters but are designed for longer verse narratives. Each book contains episodes—individual poems or verse passages that tell part of the story.
+Books in a Verse Novel writing work like chapters but are designed for longer verse narratives. Each book contains episodes—individual poems or verse passages that tell part of the story.
 
 Books in Writing Shed Pro:
 - Are containers for episodes
 - Determine the order episodes appear in the manuscript
 - Can include multiple episodes
-- Are found in the Books area of your project
+- Are found in the Books area of your writing
 
 ### Creating Books
 1. Open **Books**
@@ -170,12 +170,12 @@ On iPad/Mac:
 ## Short Fiction: Stories and Scenes
 
 ### Understanding Stories
-Short Fiction projects have a simpler structure. Scenes are the primary writing unit, and you can optionally group them into stories.
+Short Fiction writing have a simpler structure. Scenes are the primary writing unit, and you can optionally group them into stories.
 
 Stories in Writing Shed Pro:
 - Are containers for scenes
 - Group related scenes into a single short story
-- Are found in the Stories area of your project
+- Are found in the Stories area of your writing
 
 ### Creating Stories
 1. Open **Stories**

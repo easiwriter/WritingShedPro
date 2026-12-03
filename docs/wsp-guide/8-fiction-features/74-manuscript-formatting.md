@@ -1,6 +1,6 @@
 # Manuscript Formatting (Fiction)
 
-This guide covers how Writing Shed Pro assembles fiction project content into a manuscript for export. Each fiction class has its own assembly model. For general manuscript structure (front matter, back matter), see [Manuscript Structure](../4-projects/36-manuscript-structure.md).
+This guide covers how Writing Shed Pro assembles fiction writing content into a manuscript for export. Each fiction class has its own assembly model. For general manuscript structure (front matter, back matter), see [Manuscript Structure](../4-projects/36-manuscript-structure.md).
 
 ## How Fiction Manuscripts Are Assembled
 
@@ -30,7 +30,7 @@ By default, all scenes are included. You can exclude individual scenes:
 
 1. Open the scene's context menu
 2. Toggle **Include in Manuscript** off
-3. The scene stays in your project but is skipped during assembly
+3. The scene stays in your writing but is skipped during assembly
 
 This is useful for deleted scenes you want to keep, alternate versions, or notes.
 
@@ -57,7 +57,7 @@ Control how chapter headings appear in the manuscript:
 
 ### Setting Chapter Headings
 
-1. Open **Export Options** or **Project Settings**
+1. Open **Export Options** or **Writing Settings**
 2. Find **Chapter Heading Style**
 3. Choose your preferred option
 

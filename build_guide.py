@@ -33,7 +33,7 @@ OUTPUT_PATH = os.path.join(
 )
 
 # CSS matching the existing guide style
-CSS = """body { 
+CSS = """body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     max-width: 800px;
     margin: 40px auto;
@@ -101,7 +101,7 @@ CHAPTER_NAMES = {
     "1-welcome": "1. Welcome",
     "2-tutorials": "2. Tutorials",
     "3-getting-started": "3. Getting Started",
-    "4-projects": "4. Projects",
+    "4-projects": "4. Writing",
     "5-writing": "5. Writing",
     "6-prose-features": "6. Prose Features",
     "7-poetry-features": "7. Poetry Features",

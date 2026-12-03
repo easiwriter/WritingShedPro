@@ -70,7 +70,7 @@ Tap **⊕** to open insert actions. Depending on platform and manuscript setting
 
 On Mac Catalyst, these actions are also available through the app's menu commands.
 
-> **Note**: Reference options appear only when the corresponding back matter section is enabled in your project's manuscript settings. See [Manuscript Structure](../4-projects/36-manuscript-structure.md) for details.
+> **Note**: Reference options appear only when the corresponding back matter section is enabled in your writing's manuscript settings. See [Manuscript Structure](../4-projects/36-manuscript-structure.md) for details.
 
 ## Text Selection Menu
 

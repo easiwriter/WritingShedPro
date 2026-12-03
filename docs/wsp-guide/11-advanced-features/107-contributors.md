@@ -16,7 +16,7 @@ The list is automatically sorted alphabetically by surname, then by first name.
 
 ### Enable the Contributors File
 
-1. Open your project
+1. Open your writing
 2. Navigate to **Manuscript → Back Matter**
 3. Open **Back Matter Settings** from the folder menu
 4. Enable **Contributors**

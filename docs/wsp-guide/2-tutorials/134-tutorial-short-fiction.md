@@ -1,30 +1,30 @@
 # Tutorial: Writing and Collecting Short Fiction
 
-This tutorial guides you through creating a Short Fiction project in Writing Shed Pro — writing individual stories, organizing scenes, and assembling a collection for submission or export.
+This tutorial guides you through creating a Short Fiction writing in Writing Shed Pro — writing individual stories, organizing scenes, and assembling a collection for submission or export.
 
-**Time**: 20–30 minutes  
-**Project Type**: Fiction (Short Fiction)  
-**Difficulty**: Beginner–Intermediate  
+**Time**: 20–30 minutes<br>
+**Writing Type**: Fiction (Short Fiction)<br>
+**Difficulty**: Beginner–Intermediate<br>
 **Best for**: Short story writers, flash fiction, anthologies, story collections
 
 ## What You'll Learn
 
-- Creating a Short Fiction project
+- Creating a Short Fiction writing
 - Writing scenes as the basic building blocks
 - Grouping scenes into stories
 - Using characters and locations across stories
 - Assembling a short fiction manuscript
 - Exporting individual stories or an entire collection
 
-## Step 1: Create a Short Fiction Project
+## Step 1: Create a Short Fiction Writing
 
-1. From the project list, tap **+**
+1. From the writing list, tap **+**
 2. Name it **"City Stories"** (we'll write a small collection of urban-themed stories)
-3. Select **Fiction** as the project type
+3. Select **Fiction** as the writing type
 4. Choose **Short Fiction** as the fiction class
 5. Tap **Create**
 
-The project opens with the Short Fiction folder structure. The key areas are:
+The writing opens with the Short Fiction folder structure. The key areas are:
 
 - **Scenes** — where you write
 - **Stories** — containers that group scenes into individual stories
@@ -116,7 +116,7 @@ Assign all scenes to their stories:
 
 ## Step 6: Add Characters and Locations
 
-Short Fiction projects include Characters and Locations folders, which help you track details across your collection.
+Short Fiction writing include Characters and Locations folders, which help you track details across your collection.
 
 ### Create Characters
 1. Open the **Characters** folder
@@ -153,9 +153,9 @@ As you finish writing and revising each scene:
 2. Access scene settings
 3. Change the status from **Draft** to **Ready**
 
-Only scenes marked as **Ready** are included in manuscript assembly. This lets you keep experimental scenes or fragments in your project without them appearing in your export.
+Only scenes marked as **Ready** are included in manuscript assembly. This lets you keep experimental scenes or fragments in your writing without them appearing in your export.
 
-**Tip**: Use **Set Aside** for scenes you've written but decided not to include — they stay in the project but are clearly flagged as inactive.
+**Tip**: Use **Set Aside** for scenes you've written but decided not to include — they stay in the writing but are clearly flagged as inactive.
 
 ## Step 8: Assemble the Manuscript
 
@@ -197,7 +197,7 @@ This is particularly useful when submitting individual stories to different publ
 
 ## What You've Learned
 
-- Creating a Short Fiction project and understanding its structure
+- Creating a Short Fiction writing and understanding its structure
 - Writing scenes as the basic unit of fiction
 - Grouping scenes into stories
 - Using characters and locations to track details across a collection
@@ -207,7 +207,7 @@ This is particularly useful when submitting individual stories to different publ
 
 ## Tips for Short Fiction Writers
 
-- **One project, many stories**: A Short Fiction project is ideal for a themed collection — keep related stories together
+- **One piece of writing, many stories**: A Short Fiction writing is ideal for a themed collection — keep related stories together
 - **Scenes are flexible**: A flash fiction piece (under 1,000 words) might be a single scene; a novelette might have eight
 - **Stories are optional**: If you're writing standalone flash pieces, you can skip stories entirely and work directly with scenes
 - **Use synopses**: Scene and story synopses help you see the shape of your collection at a glance
@@ -219,7 +219,7 @@ This is particularly useful when submitting individual stories to different publ
 - **[Fiction Mode Overview](../8-fiction-features/71-fiction-mode-overview.md)** — Full reference for fiction features
 - **[Organizing Your Fiction](../8-fiction-features/72-organizing-your-fiction.md)** — Detailed guide to stories and scenes
 - **[Scene Organization](../8-fiction-features/73-scene-organization.md)** — Advanced scene management
-- **[Tutorial: Planning and Writing a Novel](133-tutorial-planning-novel.md)** — Scale up to a longer fiction project
+- **[Tutorial: Planning and Writing a Novel](133-tutorial-planning-novel.md)** — Scale up to a longer fiction writing
 - **[Tutorial: Submitting Your Work](137-tutorial-submitting-work.md)** — Submit stories to publications
 - **[Tutorial: Formatting a Professional Manuscript](138-tutorial-professional-manuscript.md)** — Export settings for submission
 

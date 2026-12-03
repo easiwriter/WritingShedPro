@@ -1,6 +1,6 @@
 # Manuscript and Export (Prose)
 
-This guide covers how Writing Shed Pro assembles Prose project content into a manuscript for export.
+This guide covers how Writing Shed Pro assembles Prose writing content into a manuscript for export.
 
 ## How Prose Manuscripts Are Assembled
 
@@ -12,19 +12,19 @@ Prose manuscripts use a **section-based** assembly model:
 
 ### Section Ordering
 
-If your project uses sections, body content is assembled in this order:
+If your writing uses sections, body content is assembled in this order:
 1. Each section is processed in **section order** (as arranged in the Sections folder)
 2. Within each section, files appear in **file order** (as arranged within the section)
 3. Files not assigned to any section are appended at the end
 
-If your project has no sections, all files are assembled in their list order.
+If your writing has no sections, all files are assembled in their list order.
 
 ### What Gets Included
 
-By default, all files in the project are included. You can exclude individual files:
+By default, all files in your writing are included. You can exclude individual files:
 1. Open the file's context menu
 2. Toggle **Include in Manuscript** off
-3. The file stays in your project but is skipped during assembly
+3. The file stays in your writing but is skipped during assembly
 
 This is useful for notes, research files, or alternate drafts you want to keep but not export.
 
@@ -49,7 +49,7 @@ Control how sections are separated in the manuscript:
 | **None** | Sections flow together continuously |
 
 ### Setting Section Break Style
-1. Open **Export Options** or **Project Settings**
+1. Open **Export Options** or **Writing Settings**
 2. Find **Section Break Style**
 3. Choose your preferred option
 
@@ -96,10 +96,10 @@ Assign files to sections and set their order before generating the manuscript. T
 Sections map to major parts of your document. For example, a user guide might use sections for "Introduction", "Getting Started", "Reference", and "Appendix".
 
 ### Exclude Work-in-Progress Files
-Use the **Include in Manuscript** toggle to keep draft files visible in your project without including them in exports.
+Use the **Include in Manuscript** toggle to keep draft files visible in your writing without including them in exports.
 
 ### Preview First
-Always check the manuscript preview before exporting. It's easier to fix ordering issues in the project than to rearrange an exported document.
+Always check the manuscript preview before exporting. It's easier to fix ordering issues in the writing than to rearrange an exported document.
 
 ## See Also
 - [Prose Mode Overview](51-prose-mode-overview.md)

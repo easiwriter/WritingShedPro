@@ -26,7 +26,7 @@ Manuscript/
     └── Contributors (user-created)
 ```
 
-The body folder is always called **Body Matter** for all project types. You manage its contents through the Body Matter view, where you can add, remove, and reorder body containers (or direct files, where supported) for manuscript assembly.
+The body folder is always called **Body Matter** for all writing types. You manage its contents through the Body Matter view, where you can add, remove, and reorder body containers (or direct files, where supported) for manuscript assembly.
 
 ## Front Matter
 
@@ -69,9 +69,9 @@ To enable auto-generated TOC:
 
 ## Body Matter Content
 
-The middle folder contains your actual writing, organized according to project type. How body content is assembled into the manuscript differs for each type:
+The middle folder contains your actual writing, organized according to writing type. How body content is assembled into the manuscript differs for each type:
 
-| Project Type | Body Folder | Hierarchy | Assembly Order |
+| Writing Type | Body Folder | Hierarchy | Assembly Order |
 |-------------|-------------|-----------|---------------|
 | **Prose** | Body Matter | Sections → Files | Section order, then file order within each section |
 | **Poetry** | Body Matter | Collections and individual poems | Body matter order (collections and individual poems) |
@@ -89,11 +89,11 @@ Files are included in manuscript assembly by adding their parent **body containe
 
 To exclude a file from the manuscript, remove it from its container or move it to a container that is not included in Body Matter.
 
-For project-type container naming and organization patterns, see [Organizing Your Work](35-organizing-your-work.md).
+For writing-type container naming and organization patterns, see [Organizing Your Work](35-organizing-your-work.md).
 
 ### Type-Specific Assembly Details
 
-Each project type has unique assembly features documented in its own guide:
+Each writing type has unique assembly features documented in its own guide:
 
 - [Prose Manuscript and Export](../6-prose-features/54-manuscript-and-export.md) — section-based assembly, ordering
 - [Poetry Manuscript and Export](../7-poetry-features/66-manuscript-and-export.md) — poem ordering, formatting preservation
@@ -108,7 +108,7 @@ Back matter appears at the end of your manuscript. Some sections are **auto-gene
 
 Back matter sections must be enabled before they appear in export:
 
-1. Open your project's **Manuscript** folder
+1. Open your writing's **Manuscript** folder
 2. Open **Back Matter**
 3. Tap the settings icon to manage which sections are included
 4. Toggle sections on or off

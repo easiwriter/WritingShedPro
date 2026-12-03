@@ -175,6 +175,62 @@ final class EPUBExportServiceTests: XCTestCase {
         XCTAssertThrowsError(try EPUBExportService.packageEmbeddedImages(in: html))
     }
 
+    func testFootnoteAttachmentBecomesSemanticEPUBFootnote() throws {
+        let attachmentID = UUID()
+        let attachment = FootnoteAttachment(footnoteID: attachmentID, number: 1)
+        let attributedString = NSMutableAttributedString(string: "Before")
+        attributedString.append(NSAttributedString(attachment: attachment))
+        attributedString.append(NSAttributedString(string: " after"))
+        let footnote = ManuscriptFootnote(
+            attachmentID: attachmentID,
+            text: "Fish & Chips <Draft>",
+            number: 1,
+            characterPosition: 6
+        )
+
+        let prepared = EPUBExportService.replaceFootnoteAttachments(
+            in: attributedString,
+            footnotes: [footnote]
+        )
+        let html = try HTMLExportService.exportToHTML(
+            prepared.attributedString,
+            filename: "Footnote Test",
+            includeStyles: false
+        )
+        let result = EPUBExportService.applyFootnotes(
+            to: html,
+            references: prepared.references
+        )
+
+        XCTAssertFalse(result.contains("Attachment.tiff"))
+        XCTAssertTrue(result.contains("epub:type=\"noteref\""))
+        XCTAssertTrue(result.contains("epub:type=\"footnote\""))
+        XCTAssertTrue(result.contains("Fish &amp; Chips &lt;Draft&gt;"))
+        XCTAssertTrue(result.contains("href=\"#fnref-\(attachmentID.uuidString.lowercased())\""))
+    }
+
+    func testFootnoteWithoutModelTextStillExportsMarkerWithoutAttachmentURL() throws {
+        let attachment = FootnoteAttachment(footnoteID: UUID(), number: 2)
+        let prepared = EPUBExportService.replaceFootnoteAttachments(
+            in: NSAttributedString(attachment: attachment),
+            footnotes: []
+        )
+        let html = try HTMLExportService.exportToHTML(
+            prepared.attributedString,
+            filename: "Footnote Test",
+            includeStyles: false
+        )
+        let result = EPUBExportService.applyFootnotes(
+            to: html,
+            references: prepared.references
+        )
+
+        XCTAssertFalse(result.contains("Attachment.tiff"))
+        XCTAssertTrue(result.contains("class=\"footnote-marker\""))
+        XCTAssertFalse(result.contains("epub:type=\"noteref\""))
+        XCTAssertFalse(result.contains("epub:type=\"footnote\""))
+    }
+
     private func makeCaptionedAttachment(text: String) -> ImageAttachment {
         let image = makeImage(color: .blue)
         let attachment = ImageAttachment()

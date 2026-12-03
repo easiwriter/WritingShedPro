@@ -1,6 +1,6 @@
 # Fiction Mode Overview
 
-Fiction projects in Writing Shed Pro provide specialized tools for writing novels and short stories. This overview explains the features available and how to use them effectively.
+Fiction writing in Writing Shed Pro provide specialized tools for writing novels and short stories. This overview explains the features available and how to use them effectively.
 
 ## What Makes Fiction Mode Special
 
@@ -12,11 +12,11 @@ Fiction mode understands the unique needs of fiction writers:
 - **Character and location management**: Keep details consistent
 - **Manuscript assembly**: Combine everything for export
 
-## Creating a Fiction Project
+## Creating a Fiction Writing
 
-1. From the project list, tap **+**
-2. Enter a project name
-3. Select **Fiction** as the project type
+1. From the writing list, tap **+**
+2. Enter a piece of writing name
+3. Select **Fiction** as the writing type
 4. Choose a fiction class:
    - **Novel**: Long-form fiction with chapters
    - **Verse Novel**: A novel written in verse (poetry)
@@ -51,11 +51,11 @@ For stories without chapters:
 - Simpler organization
 - Direct manuscript export
 
-You cannot change the class after project creation.
+You cannot change the class after writing creation.
 
-## Fiction Project Structure
+## Fiction Writing Structure
 
-Fiction projects contain the following areas:
+Fiction writing contain the following areas:
 
 - **Scenes** – Your story's building blocks, filtered by workflow status
 - **Chapters** – Organize scenes into reading order (Novel and Verse Novel only)
@@ -118,7 +118,7 @@ Christopher Vogler's 12-stage Hero's Journey:
 11. Resurrection
 12. Return with the Elixir
 
-You can change the structure later in Project Settings.
+You can change the structure later in Writing Settings.
 
 ## Core Concepts
 
@@ -188,7 +188,7 @@ Where your story happens:
 
 ### Scene Grouping by Chapter
 
-When viewing all scenes in a Novel or Verse Novel project, scenes are automatically grouped under their assigned chapter (or book) in collapsible sections:
+When viewing all scenes in a Novel or Verse Novel writing, scenes are automatically grouped under their assigned chapter (or book) in collapsible sections:
 
 - Each section shows a folder icon, chapter/book name, and scene count
 - Tap a section header to expand or collapse it

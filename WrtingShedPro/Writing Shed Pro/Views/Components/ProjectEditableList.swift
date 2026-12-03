@@ -17,6 +17,7 @@ struct ProjectEditableList: View {
     @State private var selectedProjectForInfo: Project?
     @State private var selectedProjectForPublicationHistory: Project?
     @State private var selectedProjectForPageSetup: Project?
+    @State private var selectedBlankProjectForConversion: Project?
     @State private var showingManageForms = false
     @State private var showingPoetrySettings = false
     @State private var showDeleteConfirmation = false
@@ -80,6 +81,9 @@ struct ProjectEditableList: View {
             }
             .sheet(item: $selectedProjectForPageSetup) { project in
                 PageSetupForm(project: project)
+            }
+            .sheet(item: $selectedBlankProjectForConversion) { project in
+                BlankWritingConversionSheet(project: project)
             }
             .sheet(isPresented: $showingManageForms) {
                 PoetryFormManagementView()
@@ -188,6 +192,9 @@ struct ProjectEditableList: View {
             } : nil,
             onPoetrySettingsTapped: (project.type == .poetry || (project.type == .fiction && project.fictionClass == .verseNovel)) ? {
                 showingPoetrySettings = true
+            } : nil,
+            onConvertBlankTapped: project.type == .blank ? {
+                selectedBlankProjectForConversion = project
             } : nil,
             onDuplicateTapped: {
                 duplicateProject(project)
@@ -411,7 +418,13 @@ struct ProjectEditableList: View {
     }
 
     private func canPerformProjectDeletion(reason: String) -> Bool {
-        if !EntitlementManager.shared.canModifyContent {
+        let selectedProjects = projectsToDelete?.compactMap { index in
+            index < sortedProjects.count ? sortedProjects[index] : nil
+        } ?? []
+        let canModifySelectedProjects = EntitlementManager.shared.canModifyContent
+            || (!selectedProjects.isEmpty && selectedProjects.allSatisfy { $0.type == .blank })
+
+        if !canModifySelectedProjects {
             let projectType = projectsToDelete?.first.flatMap { index in
                 index < sortedProjects.count ? sortedProjects[index].type : nil
             } ?? .prose

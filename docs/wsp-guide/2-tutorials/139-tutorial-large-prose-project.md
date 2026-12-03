@@ -1,35 +1,35 @@
-# Tutorial: Organizing a Large Prose Project
+# Tutorial: Organizing a Large Prose Writing
 
-This tutorial walks you through managing a large Prose project in Writing Shed Pro — using sections, search and replace, and manuscript assembly to keep a complex work organized and export-ready.
+This tutorial walks you through managing a large Prose writing in Writing Shed Pro — using sections, search and replace, and manuscript assembly to keep a complex work organized and export-ready.
 
-**Time**: 30–40 minutes  
-**Project Type**: Prose  
-**Difficulty**: Intermediate  
-**Best for**: User guides, essay collections, multi-part articles, research projects, memoirs
+**Time**: 30–40 minutes<br>
+**Writing Type**: Prose<br>
+**Difficulty**: Intermediate<br>
+**Best for**: User guides, essay collections, multi-part articles, research writing, memoirs
 
 ## What You'll Learn
 
-- Creating a Prose project for multi-part writing
+- Creating a Prose writing for multi-part writing
 - Using sections to group related files
 - Viewing files grouped by section
-- Using search and replace across the project
+- Using search and replace across the writing
 - Assembling a manuscript from sections
 - Exporting the complete document
 
-## Step 1: Create a Prose Project
+## Step 1: Create a Prose Writing
 
-1. From the project list, tap **+**
+1. From the writing list, tap **+**
 2. Name it **"Field Guide to Urban Trees"**
-3. Select **Prose** as the project type
+3. Select **Prose** as the writing type
 4. Tap **Create**
 
-The project opens with the Prose folder structure: Manuscript, Sections, Prose, Collections, Submissions, Research, and more.
+The writing opens with the Prose folder structure: Manuscript, Sections, Prose, Collections, Submissions, Research, and more.
 
 For this tutorial, we're writing a reference guide with multiple parts and many files. Prose mode's sections and organization tools are designed for exactly this.
 
 ## Step 2: Plan Your Sections
 
-Sections in Prose projects work like chapters in fiction — they group related files into logical units. Plan your structure before writing:
+Sections in Prose writing work like chapters in fiction — they group related files into logical units. Plan your structure before writing:
 
 | Section | Contents | Files |
 |---------|----------|-------|
@@ -112,11 +112,11 @@ In the main Prose file list, files appear grouped under their section headings:
 
 - Tap a section header to **collapse** or **expand** it
 - Unassigned files appear at the bottom
-- This view gives you an overview of the project's structure
+- This view gives you an overview of the writing's structure
 
 ## Step 5: Write Your Content
 
-Now write! Open any file and start. A few tips for large projects:
+Now write! Open any file and start. A few tips for large writing:
 
 ### Use Consistent Structure
 For a reference guide, each tree entry might follow a template:
@@ -146,9 +146,9 @@ Apply heading styles (Heading 1, Heading 2, Heading 3) consistently:
 
 These headings matter for the auto-generated table of contents.
 
-## Step 6: Search and Replace Across the Project
+## Step 6: Search and Replace Across the Writing
 
-When writing a large project, you'll often need to make consistent changes across many files. For example, you realize you've been inconsistently writing "metres" and "meters".
+When writing a large writing, you'll often need to make consistent changes across many files. For example, you realize you've been inconsistently writing "metres" and "meters".
 
 ### Open Search and Replace
 1. Tap the **Search** icon in the toolbar (🔍)
@@ -156,7 +156,7 @@ When writing a large project, you'll often need to make consistent changes acros
 3. Enter the replacement: `metres`
 
 ### Search Across All Files
-1. Ensure **Search in Project** is selected (not just the current file)
+1. Ensure **Search in Writing** is selected (not just the current file)
 2. Tap **Find All**
 3. See all occurrences across every file, grouped by file name
 4. Review each match in context
@@ -203,7 +203,7 @@ Now bring everything together for export:
 If some files aren't ready for the manuscript:
 1. Open the file's context menu
 2. Toggle **Include in Manuscript** off
-3. The file is skipped during assembly but remains in your project
+3. The file is skipped during assembly but remains in your writing
 
 ### Set Up Front Matter
 1. Open **Manuscript** → **Front Matter**
@@ -238,23 +238,23 @@ For an editable version, also export as **RTF**.
 
 ## What You've Learned
 
-- Creating a Prose project for large, multi-part writing
+- Creating a Prose writing for large, multi-part writing
 - Using sections to organize files into logical groups
 - Assigning files to sections individually or in batches
 - Viewing files grouped by section for structural overview
-- Searching and replacing across the entire project
+- Searching and replacing across the entire writing
 - Reordering files within sections
 - Assembling body matter from sections
 - Exporting a complete, structured document
 
-## Tips for Large Projects
+## Tips for Large Writing
 
 - **Consistent naming**: Use clear, descriptive file names — you'll have many files
 - **Section synopses**: Add synopses to sections to remind yourself what goes where
 - **Regular organization**: Assign files to sections as you create them, not all at the end
-- **Use the grouped view**: The section-grouped file list is your project dashboard
-- **Search is your friend**: In a 50+ file project, Search and Replace keeps consistency manageable
-- **Exclude generously**: Keep reference notes and drafts in the project but out of the manuscript
+- **Use the grouped view**: The section-grouped file list is your writing dashboard
+- **Search is your friend**: In a 50+ file writing, Search and Replace keeps consistency manageable
+- **Exclude generously**: Keep reference notes and drafts in the writing but out of the manuscript
 
 ## What's Next
 

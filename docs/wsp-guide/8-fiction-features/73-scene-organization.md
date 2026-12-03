@@ -116,7 +116,7 @@ Scene order within chapters determines manuscript order. See [Organizing Your Fi
 - Filter by Draft, Ready, or Set Aside using the status filter
 
 ### Search
-- Use project search to find scenes by title or content
+- Use writing search to find scenes by title or content
 
 ### By Plot Element
 - Open a plot element to see linked scenes

@@ -21,6 +21,13 @@ class EPUBExportService {
         let title: String   // plain-text heading
         let level: Int      // 1–6
     }
+
+    struct EPUBFootnoteReference {
+        let token: String
+        let id: String
+        let marker: String
+        let text: String?
+    }
     
     // MARK: - Export
     
@@ -40,7 +47,8 @@ class EPUBExportService {
         coverImageData: Data? = nil,
         isPoetry: Bool = false,
         verticallyCenteredChunkIndices: Set<Int> = [],
-        styleSheet: StyleSheet? = nil
+        styleSheet: StyleSheet? = nil,
+        footnotes: [ManuscriptFootnote] = []
     ) throws -> Data {
         
         // The iOS NSAttributedString → HTML converter may strip or mangle the
@@ -51,7 +59,9 @@ class EPUBExportService {
         
         // Build a mutable copy with dynamic heading numbers made explicit, then
         // replace form feeds with our marker.
-        let mutable = materializeHeadingNumbers(in: attributedString, styleSheet: styleSheet)
+        let numbered = materializeHeadingNumbers(in: attributedString, styleSheet: styleSheet)
+        let preparedFootnotes = replaceFootnoteAttachments(in: numbered, footnotes: footnotes)
+        let mutable = preparedFootnotes.attributedString
         let plainString = mutable.string as NSString
         // Replace in reverse so ranges stay valid
         var searchRange = NSRange(location: 0, length: plainString.length)
@@ -90,7 +100,10 @@ class EPUBExportService {
             attachmentsFrom: mutable,
             styleSheet: styleSheet
         )
-        let htmlContent = packagedImages.html
+        let htmlContent = applyFootnotes(
+            to: packagedImages.html,
+            references: preparedFootnotes.references
+        )
         
         // Extract iOS-generated CSS from the HTML
         var iOSCSS: String?
@@ -122,6 +135,86 @@ class EPUBExportService {
         #endif
         
         return epub
+    }
+
+    static func replaceFootnoteAttachments(
+        in attributedString: NSAttributedString,
+        footnotes: [ManuscriptFootnote]
+    ) -> (attributedString: NSMutableAttributedString, references: [EPUBFootnoteReference]) {
+        let result = NSMutableAttributedString(attributedString: attributedString)
+        let footnotesByID = Dictionary(
+            footnotes.map { ($0.attachmentID, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        var replacements: [(range: NSRange, token: String, attributes: [NSAttributedString.Key: Any])] = []
+        var references: [EPUBFootnoteReference] = []
+
+        attributedString.enumerateAttribute(
+            .attachment,
+            in: NSRange(location: 0, length: attributedString.length)
+        ) { value, range, _ in
+            guard let attachment = value as? FootnoteAttachment else { return }
+
+            let id = attachment.footnoteID.uuidString.lowercased()
+            let token = "EPUB_FOOTNOTE_REF_\(id.replacingOccurrences(of: "-", with: ""))"
+            var attributes = attributedString.attributes(at: range.location, effectiveRange: nil)
+            attributes.removeValue(forKey: .attachment)
+            replacements.append((range, token, attributes))
+            references.append(
+                EPUBFootnoteReference(
+                    token: token,
+                    id: id,
+                    marker: attachment.displayString,
+                    text: footnotesByID[attachment.footnoteID]?.text
+                )
+            )
+        }
+
+        for replacement in replacements.reversed() {
+            result.replaceCharacters(
+                in: replacement.range,
+                with: NSAttributedString(
+                    string: replacement.token,
+                    attributes: replacement.attributes
+                )
+            )
+        }
+
+        return (result, references)
+    }
+
+    static func applyFootnotes(
+        to html: String,
+        references: [EPUBFootnoteReference]
+    ) -> String {
+        guard !references.isEmpty else { return html }
+
+        var result = html
+        var notesHTML = ""
+        for reference in references {
+            let marker = escapeXHTMLText(reference.marker)
+            let noteReference: String
+            if let text = reference.text, !text.isEmpty {
+                noteReference = """
+                <a epub:type="noteref" class="footnote-ref" id="fnref-\(reference.id)" href="#fn-\(reference.id)"><sup>\(marker)</sup></a>
+                """
+                notesHTML += """
+                <aside epub:type="footnote" id="fn-\(reference.id)" class="footnote"><p><a href="#fnref-\(reference.id)">\(marker)</a> \(escapeXHTMLText(text))</p></aside>
+                """
+            } else {
+                noteReference = "<sup class=\"footnote-marker\">\(marker)</sup>"
+            }
+            result = result.replacingOccurrences(of: reference.token, with: noteReference)
+        }
+
+        guard !notesHTML.isEmpty else { return result }
+        let section = "<section epub:type=\"footnotes\" class=\"footnotes\">\(notesHTML)</section>"
+        if let bodyEnd = result.range(of: "</body>", options: .backwards) {
+            result.insert(contentsOf: section, at: bodyEnd.lowerBound)
+        } else {
+            result += section
+        }
+        return result
     }
 
     static func materializeHeadingNumbers(
@@ -1214,6 +1307,26 @@ class EPUBExportService {
             font-style: italic;
             margin-top: 0.5em;
             color: #666;
+        }
+
+        .footnote-ref,
+        .footnote-marker {
+            text-decoration: none;
+            vertical-align: super;
+            font-size: 0.75em;
+            line-height: 0;
+        }
+
+        .footnotes {
+            margin-top: 2em;
+            border-top: 1px solid #666;
+            padding-top: 0.75em;
+        }
+
+        .footnote p {
+            font-size: 0.9em;
+            text-align: left;
+            margin: 0.5em 0;
         }
         
         /* Text formatting */

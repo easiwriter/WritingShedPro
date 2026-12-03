@@ -1,14 +1,14 @@
 # Tutorial: Planning and Writing a Novel
 
-This tutorial walks you through the complete Fiction workflow in Writing Shed Pro — from setting up your project with characters and a story structure, to writing scenes, organizing chapters, and building toward a manuscript.
+This tutorial walks you through the complete Fiction workflow in Writing Shed Pro — from setting up your writing with characters and a story structure, to writing scenes, organizing chapters, and building toward a manuscript.
 
-**Time**: 45–60 minutes  
-**Project Type**: Fiction (Novel)  
+**Time**: 45–60 minutes<br>
+**Writing Type**: Fiction (Novel)<br>
 **Difficulty**: Intermediate
 
 ## What You'll Learn
 
-- Creating a Fiction (Novel) project with a story structure
+- Creating a Fiction (Novel) writing with a story structure
 - Defining characters and locations
 - Creating plot elements tied to your story structure
 - Writing scenes and linking them to plot elements, characters, and locations
@@ -16,16 +16,16 @@ This tutorial walks you through the complete Fiction workflow in Writing Shed Pr
 - Viewing scenes grouped by chapter
 - Building body matter for manuscript assembly
 
-## Step 1: Create a Novel Project
+## Step 1: Create a Novel Writing
 
-1. From the project list, tap **+**
+1. From the writing list, tap **+**
 2. Name it **"The Glass Mountain"**
-3. Select **Fiction** as the project type
+3. Select **Fiction** as the writing type
 4. Choose **Novel** as the fiction class
 5. Under **Story Structure**, select **Three-Act Structure**
 6. Tap **Create**
 
-Your project opens with the Fiction folder structure: Scenes, Chapters, Plot Elements, Characters, Locations, and more.
+Your writing opens with the Fiction folder structure: Scenes, Chapters, Plot Elements, Characters, Locations, and more.
 
 The Three-Act Structure gives you predefined plot stages to attach scenes to:
 - **Act 1 – Setup**: Introduce world, characters, inciting incident
@@ -198,7 +198,7 @@ The body matter defines the final manuscript order. Reorder chapters here if nee
 
 ## Step 10: Check Your Progress
 
-Use the project overview to see where you stand:
+Use the writing overview to see where you stand:
 
 - **Characters**: Are all major characters appearing in scenes?
 - **Locations**: Are all locations being used?
@@ -231,7 +231,7 @@ Write more scenes to fill gaps in your structure.
 - **[Fiction Mode Overview](../8-fiction-features/71-fiction-mode-overview.md)** — Full reference for fiction features
 - **[Scene Organization](../8-fiction-features/73-scene-organization.md)** — Advanced scene management
 - **[Manuscript Formatting](../8-fiction-features/74-manuscript-formatting.md)** — Industry-standard manuscript formatting
-- **[Tutorial: Writing Short Fiction](134-tutorial-short-fiction.md)** — A shorter fiction project
+- **[Tutorial: Writing Short Fiction](134-tutorial-short-fiction.md)** — A shorter fiction writing
 - **[Tutorial: Formatting a Professional Manuscript](138-tutorial-professional-manuscript.md)** — Export your novel
 
 ---

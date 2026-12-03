@@ -61,13 +61,7 @@ final class InEditorSearchManagerTests: XCTestCase {
     
     func testPerformSearchFindsMatches() {
         manager.searchText = "fox"
-        
-        // Wait for debounce
-        let expectation = XCTestExpectation(description: "Search completed")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            expectation.fulfill()
-        }
-        wait(for: [expectation], timeout: 1.0)
+        manager.performSearch()
         
         XCTAssertEqual(manager.totalMatches, 2)
         XCTAssertEqual(manager.currentMatchIndex, 0)
@@ -75,12 +69,7 @@ final class InEditorSearchManagerTests: XCTestCase {
     
     func testPerformSearchWithNoMatches() {
         manager.searchText = "elephant"
-        
-        let expectation = XCTestExpectation(description: "Search completed")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            expectation.fulfill()
-        }
-        wait(for: [expectation], timeout: 1.0)
+        manager.performSearch()
         
         XCTAssertEqual(manager.totalMatches, 0)
     }
@@ -95,12 +84,7 @@ final class InEditorSearchManagerTests: XCTestCase {
     func testCaseSensitiveSearch() {
         manager.isCaseSensitive = true
         manager.searchText = "The"
-        
-        let expectation = XCTestExpectation(description: "Search completed")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            expectation.fulfill()
-        }
-        wait(for: [expectation], timeout: 1.0)
+        manager.performSearch()
         
         XCTAssertEqual(manager.totalMatches, 2) // "The" appears twice
     }
@@ -108,12 +92,7 @@ final class InEditorSearchManagerTests: XCTestCase {
     func testCaseInsensitiveSearch() {
         manager.isCaseSensitive = false
         manager.searchText = "the"
-        
-        let expectation = XCTestExpectation(description: "Search completed")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            expectation.fulfill()
-        }
-        wait(for: [expectation], timeout: 1.0)
+        manager.performSearch()
         
         XCTAssertEqual(manager.totalMatches, 3) // "The" and "the"
     }
@@ -122,12 +101,7 @@ final class InEditorSearchManagerTests: XCTestCase {
         textView.text = "The fox and foxes"
         manager.isWholeWord = true
         manager.searchText = "fox"
-        
-        let expectation = XCTestExpectation(description: "Search completed")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            expectation.fulfill()
-        }
-        wait(for: [expectation], timeout: 1.0)
+        manager.performSearch()
         
         XCTAssertEqual(manager.totalMatches, 1) // Only "fox", not "foxes"
     }
@@ -136,12 +110,7 @@ final class InEditorSearchManagerTests: XCTestCase {
         textView.text = "Numbers: 123 and 456"
         manager.isRegex = true
         manager.searchText = "\\d+"
-        
-        let expectation = XCTestExpectation(description: "Search completed")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            expectation.fulfill()
-        }
-        wait(for: [expectation], timeout: 1.0)
+        manager.performSearch()
         
         XCTAssertEqual(manager.totalMatches, 2)
         XCTAssertNil(manager.regexError)
@@ -150,12 +119,7 @@ final class InEditorSearchManagerTests: XCTestCase {
     func testRegexInvalidPattern() {
         manager.isRegex = true
         manager.searchText = "[invalid("
-        
-        let expectation = XCTestExpectation(description: "Search completed")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            expectation.fulfill()
-        }
-        wait(for: [expectation], timeout: 1.0)
+        manager.performSearch()
         
         XCTAssertEqual(manager.totalMatches, 0)
         XCTAssertNotNil(manager.regexError)
@@ -165,12 +129,7 @@ final class InEditorSearchManagerTests: XCTestCase {
     
     func testNextMatch() {
         manager.searchText = "fox"
-        
-        let expectation = XCTestExpectation(description: "Search completed")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            expectation.fulfill()
-        }
-        wait(for: [expectation], timeout: 1.0)
+        manager.performSearch()
         
         XCTAssertEqual(manager.currentMatchIndex, 0)
         
@@ -183,12 +142,7 @@ final class InEditorSearchManagerTests: XCTestCase {
     
     func testPreviousMatch() {
         manager.searchText = "fox"
-        
-        let expectation = XCTestExpectation(description: "Search completed")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            expectation.fulfill()
-        }
-        wait(for: [expectation], timeout: 1.0)
+        manager.performSearch()
         
         XCTAssertEqual(manager.currentMatchIndex, 0)
         
@@ -201,12 +155,7 @@ final class InEditorSearchManagerTests: XCTestCase {
     
     func testNavigationWithNoMatches() {
         manager.searchText = "elephant"
-        
-        let expectation = XCTestExpectation(description: "Search completed")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            expectation.fulfill()
-        }
-        wait(for: [expectation], timeout: 1.0)
+        manager.performSearch()
         
         manager.nextMatch()
         XCTAssertEqual(manager.currentMatchIndex, 0)
@@ -220,12 +169,7 @@ final class InEditorSearchManagerTests: XCTestCase {
     func testReplaceCurrentMatch() {
         manager.searchText = "fox"
         manager.replaceText = "cat"
-        
-        let expectation = XCTestExpectation(description: "Search completed")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            expectation.fulfill()
-        }
-        wait(for: [expectation], timeout: 1.0)
+        manager.performSearch()
         
         XCTAssertEqual(manager.totalMatches, 2)
         
@@ -238,12 +182,7 @@ final class InEditorSearchManagerTests: XCTestCase {
     func testReplaceAllMatches() {
         manager.searchText = "fox"
         manager.replaceText = "cat"
-        
-        let expectation = XCTestExpectation(description: "Search completed")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            expectation.fulfill()
-        }
-        wait(for: [expectation], timeout: 1.0)
+        manager.performSearch()
         
         let replaceCount = manager.replaceAllMatches()
         
@@ -256,12 +195,7 @@ final class InEditorSearchManagerTests: XCTestCase {
     func testReplaceWithNoMatches() {
         manager.searchText = "elephant"
         manager.replaceText = "cat"
-        
-        let expectation = XCTestExpectation(description: "Search completed")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            expectation.fulfill()
-        }
-        wait(for: [expectation], timeout: 1.0)
+        manager.performSearch()
         
         let success = manager.replaceCurrentMatch()
         
@@ -272,12 +206,7 @@ final class InEditorSearchManagerTests: XCTestCase {
     
     func testClearSearch() {
         manager.searchText = "fox"
-        
-        let expectation = XCTestExpectation(description: "Search completed")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            expectation.fulfill()
-        }
-        wait(for: [expectation], timeout: 1.0)
+        manager.performSearch()
         
         XCTAssertGreaterThan(manager.totalMatches, 0)
         
@@ -294,12 +223,7 @@ final class InEditorSearchManagerTests: XCTestCase {
         XCTAssertEqual(manager.matchCountText, "No matches")
         
         manager.searchText = "fox"
-        
-        let expectation = XCTestExpectation(description: "Search completed")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            expectation.fulfill()
-        }
-        wait(for: [expectation], timeout: 1.0)
+        manager.performSearch()
         
         XCTAssertEqual(manager.matchCountText, "1 of 2")
         
@@ -311,12 +235,7 @@ final class InEditorSearchManagerTests: XCTestCase {
         XCTAssertFalse(manager.hasMatches)
         
         manager.searchText = "fox"
-        
-        let expectation = XCTestExpectation(description: "Search completed")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            expectation.fulfill()
-        }
-        wait(for: [expectation], timeout: 1.0)
+        manager.performSearch()
         
         XCTAssertTrue(manager.hasMatches)
     }
@@ -325,12 +244,7 @@ final class InEditorSearchManagerTests: XCTestCase {
         XCTAssertFalse(manager.canReplace)
         
         manager.searchText = "fox"
-        
-        let expectation = XCTestExpectation(description: "Search completed")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            expectation.fulfill()
-        }
-        wait(for: [expectation], timeout: 1.0)
+        manager.performSearch()
         
         XCTAssertTrue(manager.canReplace)
     }
@@ -339,22 +253,11 @@ final class InEditorSearchManagerTests: XCTestCase {
     
     func testChangingOptionsTriggersNewSearch() {
         manager.searchText = "the"
-        
-        let expectation1 = XCTestExpectation(description: "Initial search")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-            expectation1.fulfill()
-        }
-        wait(for: [expectation1], timeout: 2.0)
+        manager.performSearch()
         
         let initialCount = manager.totalMatches
         
         manager.isCaseSensitive = true
-        
-        let expectation2 = XCTestExpectation(description: "Re-search after option change")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-            expectation2.fulfill()
-        }
-        wait(for: [expectation2], timeout: 2.0)
         
         XCTAssertNotEqual(manager.totalMatches, initialCount)
     }

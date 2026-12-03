@@ -23,11 +23,11 @@ Writing Shed Pro supports inline images in your documents. Add photos, illustrat
 Tap an image to select it, then open **Image Properties** from the image controls button in the editor toolbar.
 
 ### Image Style
-Choose one of the image styles defined in the project's stylesheet. Selecting a style loads that style's settings into the Image Properties form.
+Choose one of the image styles defined in the writing's stylesheet. Selecting a style loads that style's settings into the Image Properties form.
 
 - **Reset to Style** discards changes in the form and reloads the selected style's current definition. It does not alter the image until you apply the settings.
 - **Apply to Image** applies the displayed settings only to the selected image.
-- **Update Style** replaces the selected style's definition with the displayed settings. After confirmation, every image using that style is reformatted. Projects that share the same stylesheet are updated as well.
+- **Update Style** replaces the selected style's definition with the displayed settings. After confirmation, every image using that style is reformatted. Writing that share the same stylesheet are updated as well.
 
 ### Scale
 Adjust the image size:
@@ -65,7 +65,7 @@ Add a caption below the image:
 
 ## Image Styles
 
-Images can use styles defined in your project's stylesheet:
+Images can use styles defined in your writing's stylesheet:
 
 ### Default Image Style
 New images use the default style with:
@@ -154,7 +154,7 @@ Writing Shed Pro optimizes images for storage, but starting with reasonably size
 - Images export with any available alt text
 - Don't convey critical information only in images
 
-## Images in Different Project Types
+## Images in Different Writing Types
 
 ### Prose
 - Illustrations for articles

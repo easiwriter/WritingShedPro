@@ -14,6 +14,43 @@ import XCTest
 @available(macCatalyst 15, macOS 14.4, iOS 17.4, *)
 @MainActor
 final class EntitlementManagerTests: XCTestCase {
+    func testBlankWritingAllowsOneFreeWritingAndUnlimitedFiles() {
+        XCTAssertTrue(EntitlementPolicy.canCreateBlankWriting(
+            existingCount: 0,
+            coreAccessState: .trialExpired
+        ))
+        XCTAssertFalse(EntitlementPolicy.canCreateBlankWriting(
+            existingCount: 1,
+            coreAccessState: .trialExpired
+        ))
+        XCTAssertTrue(EntitlementPolicy.canCreateBlankWriting(
+            existingCount: 1,
+            coreAccessState: .fullAccess
+        ))
+
+        let manager = EntitlementManager.shared
+        XCTAssertTrue(manager.canCreateFile(forProjectType: .blank, existingCount: 10_000))
+        XCTAssertTrue(manager.canModifyContent(for: .blank))
+    }
+
+    func testBlankConversionUsesTrialAndFullAccessMutationRules() {
+        XCTAssertTrue(EntitlementPolicy.canConvertBlankWriting(
+            coreAccessState: .trialActive(expiresAt: Date().addingTimeInterval(60))
+        ))
+        XCTAssertTrue(EntitlementPolicy.canConvertBlankWriting(
+            coreAccessState: .fullAccess
+        ))
+        XCTAssertTrue(EntitlementPolicy.canConvertBlankWriting(
+            coreAccessState: .legacy
+        ))
+        XCTAssertFalse(EntitlementPolicy.canConvertBlankWriting(
+            coreAccessState: .trialExpired
+        ))
+        XCTAssertFalse(EntitlementPolicy.canConvertBlankWriting(
+            coreAccessState: .activationRequired
+        ))
+    }
+
     func testTrialMilestonesWaitForEntitlementsToLoad() {
         let states: [CoreAccessState] = [
             .loading, .activationRequired, .trialActive(expiresAt: Date()),

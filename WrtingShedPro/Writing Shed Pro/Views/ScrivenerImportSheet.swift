@@ -30,7 +30,7 @@ struct ScrivenerImportSheet: View {
                         NSLocalizedString("scrivener.import.projectType", comment: "New project type"),
                         selection: $options.projectType
                     ) {
-                        ForEach(ProjectType.allCases, id: \.self) { type in
+                        ForEach(ProjectType.allCases.filter { $0 != .blank }, id: \.self) { type in
                             Text(type.localizedName).tag(type)
                         }
                     }
@@ -155,6 +155,8 @@ struct ScrivenerImportSheet: View {
 
     private var mappingDescriptionText: String {
         switch options.projectType {
+        case .blank:
+            return NSLocalizedString("projectType.blank.description", comment: "Blank writing description")
         case .prose:
             return NSLocalizedString("scrivener.import.mapping.prose", comment: "Prose binder mapping")
         case .fiction:

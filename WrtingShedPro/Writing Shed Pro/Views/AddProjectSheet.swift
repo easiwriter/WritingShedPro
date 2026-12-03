@@ -4,7 +4,7 @@ import SwiftData
 struct AddProjectSheet: View {
     @Binding var isPresented: Bool
     @State var projectName = ""
-    @State var selectedType: ProjectType = .prose
+    @State var selectedType: ProjectType = .blank
     @State var details = ""
     @State private var showErrorAlert = false
     @State private var errorMessage = ""
@@ -38,6 +38,10 @@ struct AddProjectSheet: View {
                         }
                     }
                     .accessibilityLabel(NSLocalizedString("addProject.typeAccessibility", comment: "Accessibility label for project type picker"))
+
+                    Text(selectedType.localizedDescription)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     
                     // Fiction-specific options
                     if selectedType == .fiction {
@@ -113,7 +117,7 @@ struct AddProjectSheet: View {
     }
     
     private func addProject() {
-        guard EntitlementManager.shared.canModifyContent else {
+        guard EntitlementManager.shared.canModifyContent(for: selectedType) else {
             upgradePromptReason = .projectLimit(projectType: selectedType)
             return
         }

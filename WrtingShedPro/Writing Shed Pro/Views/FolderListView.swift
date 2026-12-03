@@ -96,6 +96,9 @@ struct FolderListView: View {
     // Updated: Workflow status is now on files, not folders
     private func folderOrderForProjectType(_ type: ProjectType) -> [String] {
         switch type {
+        case .blank:
+            return ["Files"]
+
         case .prose:
             return [
                 // Section 1: Story Structure
@@ -922,7 +925,8 @@ struct FolderListView: View {
                     coverImageData: coverImageData,
                     isPoetry: isPoetry,
                     verticallyCenteredChunkIndices: content.verticallyCenteredChunkIndices,
-                    styleSheet: project.styleSheet
+                    styleSheet: project.styleSheet,
+                    footnotes: content.assembledFootnotes
                 )
                 
                 await MainActor.run {
@@ -1747,6 +1751,8 @@ struct FolderRowView: View {
 
         let files: [TextFile]
         switch project.type {
+        case .blank:
+            files = []
         case .poetry:
             files = (project.poetryCollections ?? [])
                 .filter { $0.isInBodyMatter }

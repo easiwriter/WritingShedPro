@@ -125,6 +125,8 @@ struct FolderItemView: View {
         let folderName = folder.name ?? ""
         
         switch project.type {
+        case .blank:
+            return "doc"
         case .fiction:
             switch folderName {
             case NSLocalizedString("folder.chapters", comment: "Chapters"):

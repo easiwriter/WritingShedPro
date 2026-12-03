@@ -299,7 +299,7 @@ struct SyncDiagnosticsView: View {
                 Button(role: .destructive) {
                     cleanupDuplicateProjects()
                 } label: {
-                    Label("Clean Duplicate Projects", systemImage: "rectangle.stack.badge.minus")
+                    Label("Clean Duplicate Writing", systemImage: "rectangle.stack.badge.minus")
                 }
                 .disabled(!isEnsemblesIdle)
             }
@@ -393,7 +393,7 @@ struct SyncDiagnosticsView: View {
 
     private func removeCloudDataDialogMessage() -> some View {
         if Write_App.activeEnsemblesContainer == nil {
-            Text("Use this only during controlled recovery after all other devices are closed. Local Recovery Mode is active, so this will first make a safety backup, permanently delete both sync zones, and remove the old local Ensembles event history. This Mac's rebuilt project store is preserved. Do not reset it after deletion. Wait at least 60 seconds, verify both zones are absent, then disable Local Recovery Mode and relaunch to create a fresh baseline from this Mac.")
+            Text("Use this only during controlled recovery after all other devices are closed. Local Recovery Mode is active, so this will first make a safety backup, permanently delete both sync zones, and remove the old local Ensembles event history. This Mac's rebuilt writing store is preserved. Do not reset it after deletion. Wait at least 60 seconds, verify both zones are absent, then disable Local Recovery Mode and relaunch to create a fresh baseline from this Mac.")
         } else {
             Text("Cloud data can only be removed in Local Recovery Mode so automatic sync cannot reattach during recovery. Cancel, enable Local Recovery Mode, then quit and relaunch before trying again.")
         }

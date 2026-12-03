@@ -1,6 +1,6 @@
 # Poetry Mode Overview
 
-Poetry projects in Writing Shed Pro provide specialized tools for poets working in both traditional forms and free verse. This overview explains what's available and how to use these features.
+Poetry writing in Writing Shed Pro provide specialized tools for poets working in both traditional forms and free verse. This overview explains what's available and how to use these features.
 
 ## What Makes Poetry Mode Special
 
@@ -10,16 +10,16 @@ Poetry mode understands that poets have unique needs:
 - **Form matters**: Templates for sonnets, haiku, villanelles, and more
 - **Precision matters**: Every word counts
 
-## Creating a Poetry Project
+## Creating a Poetry Writing
 
-1. From the project list, tap **+**
-2. Enter a project name
-3. Select **Poetry** as the project type
+1. From the writing list, tap **+**
+2. Enter a piece of writing name
+3. Select **Poetry** as the writing type
 4. Tap **Create**
 
-## Poetry Project Structure
+## Poetry Writing Structure
 
-Poetry projects include specialized folders:
+Poetry writing include specialized folders:
 
 | Folder | Purpose |
 |--------|---------|
@@ -164,7 +164,7 @@ See [Rhyme Tools](63-rhyme-tools.md) for details.
 
 ## Poetry Collections
 
-Poetry Collections are first-class entities in Poetry projects. Each collection has its own name, synopsis, and list of linked poems.
+Poetry Collections are first-class entities in Poetry writing. Each collection has its own name, synopsis, and list of linked poems.
 
 ### Creating a Collection
 1. Open the **Collections** folder

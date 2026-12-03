@@ -35,11 +35,11 @@ When you first open Writing Shed Pro:
 
 2. **Notifications**: Optional push notifications for submission reminders and deadlines
 
-3. **Empty Project List**: You'll see an empty project list, ready for you to create your first project
+3. **Empty Writing List**: You'll see an empty writing list, ready for you to create your first writing
 
 ## iCloud Setup
 
-Writing Shed Pro uses iCloud to store and sync your projects. To ensure this works:
+Writing Shed Pro uses iCloud to store and sync your writing. To ensure this works:
 
 1. **Sign in to iCloud**: Settings → [Your Name] → iCloud
 2. **Enable iCloud Drive**: Settings → [Your Name] → iCloud → iCloud Drive: On
@@ -48,7 +48,7 @@ Writing Shed Pro uses iCloud to store and sync your projects. To ensure this wor
 ### Without iCloud
 
 You can use Writing Shed Pro without iCloud:
-- Projects are stored locally on your device
+- Writing is stored locally on your device
 - No sync between devices
 - Risk of data loss if device is lost or damaged
 - We strongly recommend enabling iCloud
@@ -65,8 +65,8 @@ Writing Shed Pro updates automatically if you have automatic updates enabled. To
 ## Reinstalling
 
 If you delete and reinstall Writing Shed Pro:
-- With iCloud enabled: All your projects will sync back automatically
-- Without iCloud: Your local projects will be lost
+- With iCloud enabled: All your writing will sync back automatically
+- Without iCloud: Your local writing will be lost
 
 ## Multiple Devices
 
@@ -74,7 +74,7 @@ Writing Shed Pro works across all your Apple devices:
 
 1. Install on each device using the same Apple ID
 2. Ensure iCloud is enabled on all devices
-3. Your projects appear automatically on each device
+3. Your writing appear automatically on each device
 4. Changes sync within seconds
 
 ### Sync Conflict Resolution
@@ -102,7 +102,7 @@ If you edit the same file on two devices simultaneously:
 See [iCloud Sync](24-icloud-sync.md) for detailed troubleshooting.
 
 ## See Also
-- [Creating Your First Project](22-creating-your-first-project.md)
+- [Creating Your First Writing](22-creating-your-first-project.md)
 - [iCloud Sync](24-icloud-sync.md)
 
 ---

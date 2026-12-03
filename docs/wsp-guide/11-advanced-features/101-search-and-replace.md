@@ -1,6 +1,6 @@
 # Search and Replace
 
-Writing Shed Pro provides powerful search and replace functionality. Find text in a single file, across a collection, or throughout your entire project.
+Writing Shed Pro provides powerful search and replace functionality. Find text in a single file, across a collection, or throughout your entire writing.
 
 ## Search Scope
 
@@ -10,8 +10,8 @@ Search within the currently open file.
 ### Collection
 Search all files in a specific collection.
 
-### Entire Project
-Search all files in your project.
+### Entire Writing
+Search all files in your writing.
 
 ## Basic Search
 
@@ -65,10 +65,10 @@ Toggle these options in the search bar.
 - **Replace All**: Replace all matches in scope
 - **Replace All confirmation**: Shows count before replacing
 
-## Project-Wide Search
+## Writing-Wide Search
 
-### Opening Project Search
-1. From project view, access Search
+### Opening Writing Search
+1. From writing view, access Search
 2. Or use keyboard shortcut
 3. Search bar expands to show scope options
 
@@ -76,10 +76,10 @@ Toggle these options in the search bar.
 Choose from:
 - **Current File**: Just this file
 - **Collection**: Select which collection
-- **Project**: Entire project
+- **Writing**: Entire writing
 
 ### Viewing Results
-Project search shows:
+Writing search shows:
 - Results grouped by file
 - Context around each match
 - Match count per file
@@ -90,11 +90,11 @@ Project search shows:
 - The match is highlighted and scrolled into view
 - Continue searching or editing
 
-## Project-Wide Replace
+## Writing-Wide Replace
 
 ### How It Works
 1. Enter search and replace terms
-2. Set scope to Collection or Project
+2. Set scope to Collection or Writing
 3. Click **Find All** to see matches
 4. Review matches (select/deselect files)
 5. Click **Replace All in Selected**
@@ -159,7 +159,7 @@ For complex changes, consider replacing in steps rather than one massive operati
 ### Changing a Character Name
 1. Search for "John" (whole word)
 2. Replace with "James"
-3. Replace all in project
+3. Replace all in writing
 
 ### Fixing Repeated Errors
 1. Search for "teh" (case insensitive)
@@ -172,7 +172,7 @@ For complex changes, consider replacing in steps rather than one massive operati
 3. Edit as needed
 
 ### Updating Terminology
-1. Search across project
+1. Search across writing
 2. Review each instance
 3. Replace appropriately (some may need context-specific changes)
 

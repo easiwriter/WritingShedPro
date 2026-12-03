@@ -142,6 +142,8 @@ struct BodyMatterView: View {
     @ViewBuilder
     private func destinationView(for item: any BodyMatterItem) -> some View {
         switch project.type {
+        case .blank:
+            EmptyView()
         case .poetry:
             if let collection = item as? PoetryCollection {
                 PoetryCollectionPoemsView(project: project, collection: collection)
@@ -231,6 +233,8 @@ struct BodyMatterView: View {
     /// Items currently in Body Matter, sorted by bodyMatterOrder
     private var bodyMatterItems: [any BodyMatterItem] {
         switch project.type {
+        case .blank:
+            return []
         case .poetry:
             return (project.poetryCollections ?? [])
                 .filter { $0.isInBodyMatter }
@@ -267,6 +271,8 @@ struct BodyMatterView: View {
     /// All source items (both in and not in Body Matter)
     private var allSourceItems: [any BodyMatterItem] {
         switch project.type {
+        case .blank:
+            return []
         case .poetry:
             return project.poetryCollections ?? []
         case .prose:
@@ -290,6 +296,8 @@ struct BodyMatterView: View {
     /// Items available to add (not yet in Body Matter)
     private var availableItems: [any BodyMatterItem] {
         switch project.type {
+        case .blank:
+            return []
         case .poetry:
             return (project.poetryCollections ?? [])
                 .filter { !$0.isInBodyMatter }
@@ -336,6 +344,8 @@ struct BodyMatterView: View {
         
         // Use type-specific mutation since protocols can't mutate through existentials
         switch project.type {
+        case .blank:
+            break
         case .poetry:
             if let collection = item as? PoetryCollection {
                 collection.isInBodyMatter = true
@@ -385,6 +395,8 @@ struct BodyMatterView: View {
             let item = items[index]
             
             switch project.type {
+            case .blank:
+                break
             case .poetry:
                 if let collection = item as? PoetryCollection {
                     collection.isInBodyMatter = false
@@ -434,6 +446,8 @@ struct BodyMatterView: View {
         markBodyMatterAsExplicitlyManaged()
         // Moving is type-specific since we need to mutate the actual model objects
         switch project.type {
+        case .blank:
+            break
         case .poetry:
             var items = (project.poetryCollections ?? [])
                 .filter { $0.isInBodyMatter }
@@ -496,6 +510,8 @@ struct BodyMatterView: View {
     
     private func renumberBodyMatterItems() {
         switch project.type {
+        case .blank:
+            break
         case .poetry:
             let items = (project.poetryCollections ?? [])
                 .filter { $0.isInBodyMatter }
@@ -550,6 +566,8 @@ struct BodyMatterView: View {
     
     private var iconForItem: String {
         switch project.type {
+        case .blank:
+            return "doc"
         case .poetry: return "text.book.closed"
         case .prose: return "doc.text"
         case .fiction:
@@ -565,6 +583,8 @@ struct BodyMatterView: View {
     
     private var itemTypeName: String {
         switch project.type {
+        case .blank:
+            return ""
         case .poetry: return NSLocalizedString("bodyMatter.type.collections", comment: "Collections")
         case .prose: return NSLocalizedString("bodyMatter.type.sections", comment: "Sections")
         case .fiction:
@@ -593,6 +613,8 @@ struct BodyMatterView: View {
         let wordsLabel = localizedWordCount(wordCountForItem(item))
 
         switch project.type {
+        case .blank:
+            return wordsLabel
         case .poetry:
             if let collection = item as? PoetryCollection {
                 let count = liveCollectionFiles(for: collection).count
@@ -647,6 +669,8 @@ struct BodyMatterView: View {
 
     private func wordCountForItem(_ item: any BodyMatterItem) -> Int {
         switch project.type {
+        case .blank:
+            return 0
         case .poetry:
             if let collection = item as? PoetryCollection {
                 return liveCollectionFiles(for: collection).reduce(0) { $0 + wordCount(for: $1) }

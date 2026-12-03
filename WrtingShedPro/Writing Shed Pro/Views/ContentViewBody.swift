@@ -47,6 +47,37 @@ private struct AppUpdateNotice: Identifiable {
     var id: String { version }
 }
 
+private struct WritingTerminologyNoticeView: View {
+    let onContinue: () -> Void
+
+    var body: some View {
+        VStack(spacing: 24) {
+            Image(systemName: "pencil.and.outline")
+                .font(.system(size: 52))
+                .foregroundStyle(.tint)
+
+            VStack(spacing: 12) {
+                Text(NSLocalizedString("writingTerminology.title", comment: "Writing terminology notice title"))
+                    .font(.title2.bold())
+                    .multilineTextAlignment(.center)
+
+                Text(NSLocalizedString("writingTerminology.message", comment: "Writing terminology notice message"))
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.secondary)
+            }
+
+            Button(NSLocalizedString("writingTerminology.continue", comment: "Continue to writing button")) {
+                onContinue()
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+        }
+        .padding(32)
+        .frame(maxWidth: 520)
+        .interactiveDismissDisabled()
+    }
+}
+
 // MARK: - Custom UTTypes for Writing Shed files
 extension UTType {
     /// Writing Shed legacy export format (.wsd)
@@ -96,6 +127,7 @@ struct ContentViewBody: View {
     @State private var isConfirmingTrialMilestone = false
     @State private var hasConfirmedTrialMilestoneEntitlements = false
     @State private var appUpdateNotice: AppUpdateNotice?
+    @State private var showWritingTerminologyNotice = false
 
     private var trashedProjects: [Project] {
         projects.filter { $0.isTrashed == true }
@@ -174,6 +206,7 @@ struct ContentViewBody: View {
                 evaluateOnboardingWhenAccessIsReady()
                 evaluateTrialStartNotice()
                 evaluateTrialMilestones()
+                evaluateWritingTerminologyNotice()
                 evaluateAppUpdateNotice()
             }
             .task {
@@ -203,42 +236,49 @@ struct ContentViewBody: View {
             .onChange(of: entitlementManager.isLoaded) { _, _ in
                 evaluateOnboardingWhenAccessIsReady()
                 evaluateTrialStartNotice()
+                evaluateWritingTerminologyNotice()
                 evaluateAppUpdateNotice()
             }
             .onChange(of: state.showOnboarding) { _, _ in
                 evaluateTrialStartNotice()
+                evaluateWritingTerminologyNotice()
                 evaluateAppUpdateNotice()
             }
             .onChange(of: state.showNewSupportMessagesAlert) { _, isPresented in
                 if !isPresented {
                     evaluateTrialStartNotice()
+                    evaluateWritingTerminologyNotice()
                     evaluateAppUpdateNotice()
                 }
             }
             .onChange(of: state.hasCompletedSupportMessageCheck) { _, hasCompleted in
                 if hasCompleted {
                     evaluateTrialStartNotice()
+                    evaluateWritingTerminologyNotice()
                     evaluateAppUpdateNotice()
                 }
             }
             .onChange(of: showTrialStartNotice) { _, isPresented in
                 if !isPresented {
+                    evaluateWritingTerminologyNotice()
                     evaluateAppUpdateNotice()
                 }
             }
             .onChange(of: trialWarning?.id) { _, warningID in
                 if warningID == nil {
+                    evaluateWritingTerminologyNotice()
+                    evaluateAppUpdateNotice()
+                }
+            }
+            .onChange(of: showWritingTerminologyNotice) { _, isPresented in
+                if !isPresented {
                     evaluateAppUpdateNotice()
                 }
             }
             .onChange(of: entitlementManager.currentEvaluationDate) { _, _ in
                 evaluateTrialMilestones()
             }
-            #if targetEnvironment(macCatalyst)
-            .navigationTitle("Writing Shed Pro")
-            #else
             .navigationTitle(NSLocalizedString("contentView.title", comment: "Title of projects list"))
-            #endif
             .toolbar {
                 ContentViewToolbar(
                     state: state,
@@ -250,11 +290,7 @@ struct ContentViewBody: View {
     }
 
     private func handleAddProjectRequest() {
-        if entitlementManager.canModifyContent {
-            state.showAddProject = true
-        } else {
-            projectUpgradePromptReason = .projectLimit(projectType: .prose)
-        }
+        state.showAddProject = true
     }
 
     private var projectListWithPrimarySheets: some View {
@@ -306,6 +342,12 @@ struct ContentViewBody: View {
                     },
                     onCreate: createOnboardingProjectAndFile
                 )
+            }
+            .sheet(isPresented: $showWritingTerminologyNotice) {
+                WritingTerminologyNoticeView {
+                    AppUpdateDetector.markWritingTerminologyNoticePresented()
+                    showWritingTerminologyNotice = false
+                }
             }
             .sheet(isPresented: $state.showManageStyles) {
                 StyleSheetListView { state.showManageStyles = false }
@@ -459,6 +501,7 @@ struct ContentViewBody: View {
               entitlementManager.isLoaded,
               entitlementManager.coreAccessState.allowsAppEntry,
               !state.showOnboarding,
+              !showWritingTerminologyNotice,
               !state.showNewSupportMessagesAlert,
               state.hasCompletedSupportMessageCheck,
               !showTrialStartNotice,
@@ -466,6 +509,23 @@ struct ContentViewBody: View {
               let version = AppUpdateDetector.pendingVersion() else { return }
 
         appUpdateNotice = AppUpdateNotice(version: version)
+    }
+
+    private func evaluateWritingTerminologyNotice() {
+        guard !showWritingTerminologyNotice,
+              appUpdateNotice == nil,
+              entitlementManager.isLoaded,
+              entitlementManager.coreAccessState.allowsAppEntry,
+              !state.showOnboarding,
+              !state.showNewSupportMessagesAlert,
+              state.hasCompletedSupportMessageCheck,
+              !showTrialStartNotice,
+              trialWarning == nil,
+              AppUpdateDetector.shouldPresentWritingTerminologyNotice(
+                hasExistingWriting: storedActiveProjectCount > 0
+              ) else { return }
+
+        showWritingTerminologyNotice = true
     }
 
     private func evaluateTrialStartNotice() {
@@ -542,15 +602,15 @@ struct ContentViewBody: View {
         VStack(spacing: 0) {
             if state.hideAllProjects && storedActiveProjectCount > visibleActiveProjectCount {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Projects are hidden")
+                    Text("Writing is hidden")
                         .font(.headline)
-                    Text("\(storedActiveProjectCount - visibleActiveProjectCount) project(s) are hidden by the demo visibility setting.")
+                    Text("\(storedActiveProjectCount - visibleActiveProjectCount) items are hidden by the demo visibility setting.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Button {
                         state.showAllProjects()
                     } label: {
-                        Label("Show Hidden Projects", systemImage: "eye")
+                        Label("Show Hidden Writing", systemImage: "eye")
                     }
                 }
                 .padding()
@@ -631,6 +691,15 @@ struct ContentViewBody: View {
     private func projectContentDestination(for route: ProjectContentRoute) -> some View {
         if let project = projects.first(where: { $0.id == route.projectID }) {
             switch project.type {
+            case .blank:
+                if let filesFolder = contentFolder(named: "Files", for: project) {
+                    FolderFilesView(folder: filesFolder)
+                } else {
+                    ContentUnavailableView(
+                        NSLocalizedString("blankWriting.filesUnavailable.title", comment: "Blank writing files unavailable"),
+                        systemImage: "folder.badge.questionmark"
+                    )
+                }
             case .prose:
                 ProseListView(project: project)
             case .poetry:

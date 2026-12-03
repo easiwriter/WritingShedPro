@@ -510,6 +510,8 @@ struct ProjectFolderMigrationService {
     /// Returns the expected folder order keys for a project type
     private static func getExpectedFolderOrder(for project: Project) -> [String] {
         switch project.type {
+        case .blank:
+            return ["folder.files"]
         case .prose:
             return [
                 "folder.manuscript", "folder.sections", "folder.prose",
@@ -837,6 +839,8 @@ struct ProjectFolderMigrationService {
                 var requiredFolders: [(name: String, order: Int)] = []
                 
                 switch project.type {
+                case .blank:
+                    requiredFolders = [("Files", 0)]
                 case .poetry:
                     // Poetry needs: Poems folder after Manuscript
                     requiredFolders = [("Poems", 1)]

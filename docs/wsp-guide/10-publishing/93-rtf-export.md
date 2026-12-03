@@ -25,7 +25,7 @@ RTF (Rich Text Format) produces editable documents compatible with most word pro
 4. Choose where to save or how to share
 
 ### Multiple Files
-1. Open the collection, submission, or project
+1. Open the collection, submission, or writing
 2. Select files to export
 3. Choose **RTF**
 4. Files export (possibly as separate files or combined)

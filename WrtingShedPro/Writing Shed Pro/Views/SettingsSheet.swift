@@ -50,7 +50,7 @@ struct SettingsSheet: View {
                         get: { state.autoOpenLastProjectOnLaunch },
                         set: { state.autoOpenLastProjectOnLaunch = $0 }
                     )) {
-                        Label("Auto-open last project on launch", systemImage: "arrowshape.turn.up.right")
+                        Label("Auto-open last writing on launch", systemImage: "arrowshape.turn.up.right")
                     }
 
                     if entitlementManager.purchaseModel == .trialAndFullAccess || entitlementManager.hasFullAccess {
@@ -253,7 +253,7 @@ struct SettingsSheet: View {
                         Label("Force New User Onboarding", systemImage: "sparkles")
                     }
 
-                    Text("When enabled, the app ignores existing purchases so creating a second project/file shows the upgrade paywall for screenshots.")
+                    Text("When enabled, the app ignores existing purchases so creating a second writing/file shows the upgrade paywall for screenshots.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
 
@@ -263,7 +263,7 @@ struct SettingsSheet: View {
                         .foregroundStyle(.secondary)
 #endif
 
-                    Text("When enabled, onboarding ignores existing projects and completion state. Real project data is not deleted or hidden.")
+                    Text("When enabled, onboarding ignores existing writing and completion state. Real writing data is not deleted or hidden.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

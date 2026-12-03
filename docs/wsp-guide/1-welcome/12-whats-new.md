@@ -1,13 +1,25 @@
 # What's New
 
-Writing Shed Pro 21.1 makes it easier to begin a project, bring existing work into Writing Shed Pro, review a manuscript, and create reliable eBooks.
+Writing Shed Pro 22 makes it easier to begin with a simple writing space while keeping the specialized tools available when you need them.
+
+## Version 22
+
+### Writing, Simplified
+
+- **Projects are now Writing** throughout the app. Nothing has been removed or moved—your folders, files, settings and existing work remain exactly where you left them. Only the name has changed.
+- Choose **Blank** for a simple word processor that opens directly to a flat list of files.
+- Create and edit unlimited files without manuscript, planning, submission, or publication tools.
+- Convert Blank writing one way to Prose, Poetry, Fiction, or Drama when you need a specialized workflow. Conversion is included during the trial and requires Full Access after the trial ends.
+- One Blank writing remains free; Full Access adds more Blank writing plus advanced export and printing.
+
+Writing Shed Pro 21.1 makes it easier to begin a piece of writing, bring existing work into Writing Shed Pro, review a manuscript, and create reliable eBooks.
 
 ## Version 21.1
 
 ### Getting Started and Importing
-- New first-run onboarding guides you through choosing a writing type and creating an initial project and starter file.
-- Import Scrivener 2 and Scrivener 3 `.scriv` projects from the project list or Settings.
-- Review a Scrivener project's binder before importing, choose the destination project type, and include or exclude Research and Trash.
+- New first-run onboarding guides you through choosing a writing type and creating an initial piece of writing and starter file.
+- Import Scrivener 2 and Scrivener 3 `.scriv` writing from the writing list or Settings.
+- Review a Scrivener project's binder before importing, choose the destination writing type, and include or exclude Research and Trash.
 - Imported binder folders, document order, nested documents, and Compile exclusions are preserved and mapped to the appropriate Writing Shed Pro structure.
 
 ### Manuscript Analyst
@@ -17,9 +29,9 @@ Writing Shed Pro 21.1 makes it easier to begin a project, bring existing work in
 - Sort review sections by reading order, severity, or category; mark points as addressed; hide completed points; and copy the full review.
 
 ### Editing and Synchronization
-- Faster editor opening and more responsive editing for larger projects.
+- Faster editor opening and more responsive editing for larger writing.
 - More reliable style reapplication, undo handling, collection membership, and manuscript assembly.
-- Improved synchronization safety when project relationships are still arriving from iCloud.
+- Improved synchronization safety when writing relationships are still arriving from iCloud.
 - Clearer onboarding, trial, purchase, publication, and submission workflows.
 
 ### EPUB and Reader Improvements
@@ -34,7 +46,7 @@ Writing Shed Pro 20 introduced a single Full Access purchase while preserving ex
 ### Full Access for Legacy Users
 - Existing Prose, Poetry, Fiction, Drama, and All-in Bundle purchases remain valid and can still be restored.
 - Individual writing modules and the All-in Bundle are no longer offered for sale. If an action requires an upgrade, you are now offered the one-time **Writing Shed Pro Full Access** purchase instead.
-- Full Access unlocks all four writing types, unlimited projects and files, importing, exporting, and printing. Once purchased and verified, no further core-feature purchase prompts are required.
+- Full Access unlocks all four writing types, unlimited writing and files, importing, exporting, and printing. Once purchased and verified, no further core-feature purchase prompts are required.
 - For example, if you already own Poetry Writer and need to unlock Fiction, the Full Access purchase unlocks Fiction, Prose, and Drama as well as Poetry.
 - This applies to all users on the legacy purchase model, including version 19 users with existing legacy purchases. You do not need to start a trial or repurchase features you already own.
 - **Manuscript Analyst remains a separate subscription** and is not included with Full Access.
@@ -42,15 +54,15 @@ Writing Shed Pro 20 introduced a single Full Access purchase while preserving ex
 ## Version 19.1
 
 ### Publication History
-- Review publication activity for an individual project or across all projects.
-- See each file's project, publication, submission date, response, and status in one chronological table.
+- Review publication activity for an individual writing or across all writing.
+- See each file's writing, publication, submission date, response, and status in one chronological table.
 - Print the complete publication history as a landscape report.
 
 ### Search and Navigation
-- Search for filenames across a project as well as text within files.
+- Search for filenames across a piece of writing as well as text within files.
 - Reveal a search result directly in its containing folder.
 - Navigate quickly between numbered manuscript sections and subsections.
-- Open the last project automatically at launch when the option is enabled in Settings.
+- Open the last writing automatically at launch when the option is enabled in Settings.
 
 ### Manuscript Analyst
 - Writing Pattern Assessment now highlights notable structural and stylistic patterns in submitted text.

@@ -1,10 +1,10 @@
 # Working with Sections
 
-Sections help you organize files in Prose projects into logical groups. This guide covers creating, managing, and using sections effectively.
+Sections help you organize files in Prose writing into logical groups. This guide covers creating, managing, and using sections effectively.
 
 ## Understanding Sections
 
-Sections are organizational containers within a Prose project:
+Sections are organizational containers within a Prose writing:
 - Each section can hold multiple files
 - Files can be assigned to one section (or none)
 - Sections appear in the main file list as collapsible groups
@@ -13,12 +13,12 @@ Sections are organizational containers within a Prose project:
 - **User Guide**: "Introduction", "Features", "Reference", "Appendix"
 - **Essay Collection**: "Personal", "Academic", "Published"
 - **Blog Archive**: "2024", "2025", "Drafts"
-- **Research Project**: "Literature Review", "Methods", "Results", "Discussion"
+- **Research Writing**: "Literature Review", "Methods", "Results", "Discussion"
 
 ## Creating Sections
 
 ### From the Sections Folder
-1. Navigate to your Prose project
+1. Navigate to your Prose writing
 2. Tap the **Sections** folder
 3. Tap **+** (or Add Section)
 4. Enter a section name
@@ -132,7 +132,7 @@ The order matters for:
 ## Tips for Using Sections
 
 ### Plan Your Structure
-Before creating sections, sketch out your project's organization. It's easier to assign files to a planned structure than to reorganize later.
+Before creating sections, sketch out your writing's organization. It's easier to assign files to a planned structure than to reorganize later.
 
 ### Use Descriptive Names
 Section names should clearly indicate content: "Chapter 1: Introduction" rather than just "Chapter 1".

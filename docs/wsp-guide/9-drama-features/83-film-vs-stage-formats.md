@@ -166,7 +166,7 @@ Stage might render as: `(Transition to next scene)` or be adapted
 - Dialogue is primary
 - Live performance suits the story
 
-### Hybrid Projects
+### Hybrid Writing
 Some stories work both ways:
 - Write in DML
 - Export for primary target

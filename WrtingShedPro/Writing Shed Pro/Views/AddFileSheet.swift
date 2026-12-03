@@ -122,11 +122,18 @@ struct AddFileSheet: View {
     private var isAddButtonDisabled: Bool {
         // Name is required - same for all project types
         return fileName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            || !EntitlementManager.shared.canModifyContent
+            || !canModifyContent
+    }
+
+    private var canModifyContent: Bool {
+        guard let projectType = parentFolder.resolvedProject?.type else {
+            return EntitlementManager.shared.canModifyContent
+        }
+        return EntitlementManager.shared.canModifyContent(for: projectType)
     }
     
     private func addFile() {
-        guard EntitlementManager.shared.canModifyContent else {
+        guard canModifyContent else {
             if let projectType = parentFolder.resolvedProject?.type {
                 upgradePromptReason = .fileLimit(projectType: projectType)
             }

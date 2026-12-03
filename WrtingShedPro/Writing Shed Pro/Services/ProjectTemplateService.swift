@@ -16,19 +16,24 @@ struct ProjectTemplateService {
     ///   - project: The project to create folders for
     ///   - modelContext: The SwiftData model context for persistence
     ///   - requestSave: Disable when the caller owns an atomic import save.
+    @discardableResult
     static func createDefaultFolders(
         for project: Project,
         in modelContext: ModelContext,
-        requestSave: Bool = true
-    ) {
+        requestSave: Bool = true,
+        excludingRootFolderNames: Set<String> = []
+    ) -> [Folder] {
         // Get all folder keys in the correct order for this project type
         let orderedFolderKeys = getOrderedFolderKeys(for: project)
+        var createdFolders: [Folder] = []
         
         // Create folders with sequential userOrder
         for (index, key) in orderedFolderKeys.enumerated() {
             let name = NSLocalizedString(key, comment: "Folder name")
+            guard !excludingRootFolderNames.contains(name) else { continue }
             let folder = Folder(name: name, project: project, userOrder: index)
             modelContext.insert(folder)
+            createdFolders.append(folder)
             
             // Create Manuscript subfolders (Feature 029)
             if key == "folder.manuscript" {
@@ -44,8 +49,9 @@ struct ProjectTemplateService {
         }
         #if DEBUG
         print("✅ Created folder structure for project: \(project.name ?? "Unknown")")
-        print("📁 Total folders created: \(orderedFolderKeys.count)")
+        print("📁 Total folders created: \(createdFolders.count)")
         #endif
+        return createdFolders
     }
     
     // MARK: - Manuscript Subfolders (Feature 029)
@@ -108,6 +114,9 @@ struct ProjectTemplateService {
     /// a property on TextFile, not separate folders.
     private static func getOrderedFolderKeys(for project: Project) -> [String] {
         switch project.type {
+        case .blank:
+            return ["folder.files"]
+
         case .prose:
             return [
                 // Section 1: Story Structure
@@ -232,6 +241,8 @@ extension ProjectType {
     /// Returns the localized display name for this project type
     var localizedName: String {
         switch self {
+        case .blank:
+            return NSLocalizedString("projectType.blank", comment: "Blank writing type")
         case .prose:
             return NSLocalizedString("projectType.prose", comment: "Prose project type")
         case .poetry:
@@ -240,6 +251,21 @@ extension ProjectType {
             return NSLocalizedString("projectType.fiction", comment: "Fiction project type")
         case .drama:
             return NSLocalizedString("projectType.drama", comment: "Drama project type")
+        }
+    }
+
+    var localizedDescription: String {
+        switch self {
+        case .blank:
+            return NSLocalizedString("projectType.blank.description", comment: "Blank writing type description")
+        case .prose:
+            return NSLocalizedString("projectType.prose.description", comment: "Prose writing type description")
+        case .poetry:
+            return NSLocalizedString("projectType.poetry.description", comment: "Poetry writing type description")
+        case .fiction:
+            return NSLocalizedString("projectType.fiction.description", comment: "Fiction writing type description")
+        case .drama:
+            return NSLocalizedString("projectType.drama.description", comment: "Drama writing type description")
         }
     }
 }

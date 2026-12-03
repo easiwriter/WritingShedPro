@@ -23,7 +23,7 @@ final class AddProjectUITests: XCTestCase {
         
         // Verify sheet has empty initial state
         XCTAssertTrue(sheet.projectName.isEmpty)
-        XCTAssertEqual(sheet.selectedType, .prose)
+        XCTAssertEqual(sheet.selectedType, .blank)
         XCTAssertTrue(sheet.details.isEmpty)
     }
     

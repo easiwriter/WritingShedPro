@@ -7,7 +7,7 @@ Power tips to get the most out of Writing Shed Pro.
 ### Write First, Format Later
 Don't get distracted by fonts and styles while drafting. Get your ideas down first, then polish.
 
-### Use the Right Project Type
+### Use the Right Writing Type
 Choose Poetry, Fiction, or Drama when appropriate. The specialized tools are worth it.
 
 ### Let Auto-Save Work
@@ -102,7 +102,7 @@ Export important finished work as PDFs. It's a good safety net.
 ## Hidden Features
 
 ### Long-Press Back Button
-Jump directly to the project root from any nested view.
+Jump directly to the writing root from any nested view.
 
 ### Pinch to Zoom
 In the editor, pinch to zoom for comfortable reading or precise editing.
@@ -116,7 +116,7 @@ Left for undo, right for redo. Works in most text areas.
 ## Workflow Suggestions
 
 ### Daily Writing
-1. Open project
+1. Open writing
 2. Create new file in Draft
 3. Write without editing
 4. Save (automatic)

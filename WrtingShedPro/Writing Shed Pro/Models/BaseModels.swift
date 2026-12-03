@@ -370,6 +370,7 @@ final class Project {
 }
 
 enum ProjectType: String, Codable, CaseIterable {
+    case blank = "blankWriting"
     case prose, poetry, fiction, drama
     
     // Backward compatibility: decode legacy values

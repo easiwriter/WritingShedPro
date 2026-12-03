@@ -125,7 +125,7 @@ struct TextFileCreationService {
         if checkEntitlements,
            !OnboardingCoordinator.debugForceNewUserModeEnabled,
            let project = parentFolder.resolvedProject {
-            guard authorization.canModifyContent() else {
+            guard project.type == .blank || authorization.canModifyContent() else {
                 throw TextFileCopyError.readOnlyAccess
             }
             let existingFileCount = ProjectGateCounterService.activeFileCount(in: project)

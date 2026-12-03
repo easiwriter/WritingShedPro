@@ -11,7 +11,7 @@ Writing Shed Pro offers multiple ways to export your work for sharing, submissio
 | **EPUB** | eBook readers and Kindle delivery | Reflowable text, headings, images, cover, author metadata |
 | **Markdown** | Plain text with structure | Headings, bold, italic, links |
 | **Plain Text** | Maximum compatibility | Text only, no formatting |
-| **WSP** | Backup, sharing, device transfer | Complete project archive |
+| **WSP** | Backup, sharing, device transfer | Complete writing archive |
 | **Print** | Physical copies | All formatting via printing |
 
 ## Accessing Export
@@ -35,15 +35,15 @@ Writing Shed Pro offers multiple ways to export your work for sharing, submissio
 3. Same format options apply
 
 ### Manuscript Export (Fiction)
-1. From your fiction project, access Manuscript
+1. From your fiction writing, access Manuscript
 2. Export the assembled manuscript
 3. All chapters/scenes combined
 
-## Manuscript Export by Project Type
+## Manuscript Export by Writing Type
 
-All project types support manuscript export — the process of assembling your files into a single document. How files are combined differs by type:
+All writing types support manuscript export — the process of assembling your files into a single document. How files are combined differs by type:
 
-| Project Type | Assembly Model | Details |
+| Writing Type | Assembly Model | Details |
 |-------------|----------------|---------|
 | **Prose** | Section-based | Files ordered by section, then by file order within each section |
 | **Poetry** | Flat | Poems in display order, formatting preserved |
@@ -133,11 +133,11 @@ For the overall manuscript structure (front matter, back matter), see [Manuscrip
 
 EPUB is a reflowable eBook format. Readers can change the font, text size, line spacing, and screen orientation, so page breaks and line endings may differ from the manuscript and PDF views.
 
-EPUB is available for a full manuscript export. Writing Shed Pro combines the files included in your manuscript and preserves headings, character formatting, images, footnotes, and eBook navigation. The export also uses the project author and includes the manuscript cover when one has been configured.
+EPUB is available for a full manuscript export. Writing Shed Pro combines the files included in your manuscript and preserves headings, character formatting, images, footnotes, and eBook navigation. The export also uses the writing author and includes the manuscript cover when one has been configured.
 
 ### Exporting an EPUB
 
-1. Open the project and go to **Manuscript**
+1. Open the writing and go to **Manuscript**
 2. Review which files are included and arrange them in the required reading order
 3. Tap **Share** or **Export**
 4. Select **EPUB (eBook)**
@@ -170,9 +170,9 @@ The Kindle app must be installed and signed in for its share-sheet action to app
 
 > Do not copy the EPUB directly to a Kindle over USB. Kindle devices do not read EPUB files directly; use Send to Kindle so Amazon can convert the file.
 
-## WSP Project Export and Import
+## WSP Writing Export and Import
 
-The `.wsp` format is Writing Shed Pro's native project archive — a single JSON file containing your entire project.
+The `.wsp` format is Writing Shed Pro's native writing archive — a single JSON file containing your entire writing.
 
 ### What's Included
 
@@ -183,7 +183,7 @@ The `.wsp` format is Writing Shed Pro's native project archive — a single JSON
 | Formatted text (rich text) | ✅ |
 | Comments and footnotes | ✅ |
 | Folder structure | ✅ |
-| Project settings and metadata | ✅ |
+| Writing settings and metadata | ✅ |
 | Publications and submissions | ✅ |
 | Poetry collections | ✅ |
 | Fiction structure (books, chapters, acts, scenes) | ✅ |
@@ -195,14 +195,14 @@ The `.wsp` format is Writing Shed Pro's native project archive — a single JSON
 
 | Data | Reason |
 |------|--------|
-| Stylesheets | Projects use the device's stylesheets |
+| Stylesheets | Imported writing uses the device's stylesheets |
 | Reference entries (notes, glossary, index, etc.) | Regenerated from in-text markers |
 | Trash contents | Excluded from export |
 | Undo history | Session-only data |
 
-### Exporting a Project
+### Exporting a Writing
 
-1. From the project list, tap the project's **⋯** menu
+1. From the writing list, tap the writing's **⋯** menu
 2. Select **Export**
 3. A save dialog appears with the filename `ProjectName.wsp`
 4. Choose a destination (Files, iCloud Drive, etc.)
@@ -210,14 +210,14 @@ The `.wsp` format is Writing Shed Pro's native project archive — a single JSON
 
 ### Importing a WSP File
 
-1. Tap **Settings** (⚙️) on the project list
+1. Tap **Settings** (⚙️) on the writing list
 2. Tap **Import**
 3. Select the `.wsp` file from your device or iCloud Drive
-4. The project is added to your project list
+4. The writing is added to your writing list
 
-Importing a project with the same name as an existing project creates a separate copy — it does not overwrite or merge.
+Importing a piece of writing with the same name as an existing writing creates a separate copy — it does not overwrite or merge.
 
-See [Creating Projects](../4-projects/32-creating-projects.md) for more about importing.
+See [Creating Writing](../4-projects/32-creating-projects.md) for more about importing.
 
 ## Troubleshooting Export
 
@@ -242,6 +242,6 @@ See [Creating Projects](../4-projects/32-creating-projects.md) for more about im
 - [Markdown Import and Export](96-markdown-import-export.md)
 - [Printing](94-printing.md)
 - [Page Setup](../11-advanced-features/103-page-setup.md)
-- [Creating Projects](../4-projects/32-creating-projects.md) — importing WSP files
+- [Creating Writing](../4-projects/32-creating-projects.md) — importing WSP files
 
 ---

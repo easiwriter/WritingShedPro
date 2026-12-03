@@ -1,6 +1,6 @@
 # Application Settings
 
-Writing Shed Pro's Settings screen gives you quick access to app-wide features, import tools, appearance options, and support. Open it by tapping the **gear icon** (⚙) in the toolbar on the project list screen.
+Writing Shed Pro's Settings screen gives you quick access to app-wide features, import tools, appearance options, and support. Open it by tapping the **gear icon** (⚙) in the toolbar on the writing list screen.
 
 ## General
 
@@ -13,7 +13,7 @@ Open the stylesheet editor to create and customise stylesheets for your document
 ## Import
 
 ### Import
-Import a `.wsp` Writing Shed Pro project archive or a Scrivener `.scriv` project package. Choose the file from your device or iCloud Drive, and it will be added to your project list. Scrivener imports let you choose the Writing Shed Pro project type and whether to include Research and Trash. See [Creating Projects](../4-projects/32-creating-projects.md) for details on the import options and mapping.
+Import a `.wsp` Writing Shed Pro archive or a Scrivener `.scriv` project package. Choose it from your device or iCloud Drive, and it will be added to your Writing list. Scrivener imports let you choose the Writing Shed Pro writing type and whether to include Research and Trash. See [Creating Writing](../4-projects/32-creating-projects.md) for details on the import options and mapping.
 
 ## Appearance (iPhone and iPad only)
 

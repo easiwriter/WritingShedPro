@@ -162,6 +162,17 @@ enum EntitlementPolicy {
         return isLegacyProductUnlocked || existingCount < freeTierLimit
     }
 
+    static func canCreateBlankWriting(
+        existingCount: Int,
+        coreAccessState: CoreAccessState
+    ) -> Bool {
+        existingCount < 1 || coreAccessState.allowsCoreMutations
+    }
+
+    static func canConvertBlankWriting(coreAccessState: CoreAccessState) -> Bool {
+        coreAccessState.allowsCoreMutations
+    }
+
     static func isModulePurchased(
         _ product: WSPProduct,
         purchaseModel: PurchaseModel?,
@@ -695,6 +706,14 @@ final class EntitlementManager {
     var canModifyContent: Bool {
         coreAccessState.allowsCoreMutations
     }
+
+    var canConvertBlankWriting: Bool {
+        EntitlementPolicy.canConvertBlankWriting(coreAccessState: coreAccessState)
+    }
+
+    func canModifyContent(for projectType: ProjectType) -> Bool {
+        projectType == .blank || canModifyContent
+    }
     
     /// Check if a specific product is purchased
     func isModulePurchased(_ product: WSPProduct) -> Bool {
@@ -811,6 +830,13 @@ final class EntitlementManager {
     ///   - existingCount: Number of existing projects of this type
     /// - Returns: true if allowed, false if limit reached
     func canCreateProject(ofType type: ProjectType, existingCount: Int) -> Bool {
+        if type == .blank {
+            return EntitlementPolicy.canCreateBlankWriting(
+                existingCount: existingCount,
+                coreAccessState: coreAccessState
+            )
+        }
+
         // Fail closed for creation limits until entitlements are loaded.
         // This prevents a startup race where users can bypass free-tier gates
         // before StoreKit has finished loading entitlement state.
@@ -833,6 +859,10 @@ final class EntitlementManager {
     ///   - existingCount: Number of existing files in the project
     /// - Returns: true if allowed, false if limit reached
     func canCreateFile(forProjectType projectType: ProjectType, existingCount: Int) -> Bool {
+        if projectType == .blank {
+            return true
+        }
+
         // Fail closed for creation limits until entitlements are loaded.
         guard isLoaded else {
             return existingCount < Self.freeTierMaxFilesPerProject
@@ -852,7 +882,14 @@ final class EntitlementManager {
         existingProjectCount: Int,
         importedFileCount: Int
     ) -> ProjectImportAccess {
-        EntitlementPolicy.projectImportAccess(
+        if projectType == .blank {
+            return EntitlementPolicy.canCreateBlankWriting(
+                existingCount: existingProjectCount,
+                coreAccessState: coreAccessState
+            ) ? .allowed : .projectLimit
+        }
+
+        return EntitlementPolicy.projectImportAccess(
             existingProjectCount: existingProjectCount,
             importedFileCount: importedFileCount,
             projectLimit: Self.freeTierMaxProjectsPerType,
@@ -920,6 +957,7 @@ enum UpgradePromptReason {
     case fileLimit(projectType: ProjectType)
     case exportBlocked(projectType: ProjectType)
     case printBlocked(projectType: ProjectType)
+    case conversionBlocked(projectType: ProjectType)
     
     /// The project type associated with this prompt
     var projectType: ProjectType {
@@ -928,6 +966,7 @@ enum UpgradePromptReason {
         case .fileLimit(let type): return type
         case .exportBlocked(let type): return type
         case .printBlocked(let type): return type
+        case .conversionBlocked(let type): return type
         }
     }
     
@@ -940,13 +979,18 @@ enum UpgradePromptReason {
     var title: String {
         switch self {
         case .projectLimit:
-            return "Project Limit Reached"
+            return "Writing Limit Reached"
         case .fileLimit:
             return "File Limit Reached"
         case .exportBlocked:
             return "Export Unavailable"
         case .printBlocked:
             return "Print Unavailable"
+        case .conversionBlocked:
+            return NSLocalizedString(
+                "blankConversion.upgrade.title",
+                comment: "Blank conversion upgrade title"
+            )
         }
     }
     
@@ -955,13 +999,22 @@ enum UpgradePromptReason {
         let moduleName = requiredProduct.displayName
         switch self {
         case .projectLimit(let type):
-            return "Free accounts can create 1 \(type.rawValue) project. Upgrade to \(moduleName) for unlimited projects."
+            return "Free accounts can create one \(type.rawValue) writing item. Upgrade to \(moduleName) for unlimited writing."
         case .fileLimit(let type):
-            return "Free accounts can create 1 file per \(type.rawValue) project. Upgrade to \(moduleName) for unlimited files."
+            return "Free accounts can create one file per \(type.rawValue) writing item. Upgrade to \(moduleName) for unlimited files."
         case .exportBlocked:
             return "Exporting requires \(moduleName). Upgrade to export your work."
         case .printBlocked:
             return "Printing requires \(moduleName). Upgrade to print your work."
+        case .conversionBlocked(let type):
+            return String(
+                format: NSLocalizedString(
+                    "blankConversion.upgrade.message",
+                    comment: "Blank conversion upgrade message"
+                ),
+                type.localizedName,
+                moduleName
+            )
         }
     }
 }

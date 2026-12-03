@@ -1,6 +1,6 @@
-# File Organization in Prose Projects
+# File Organization in Prose Writing
 
-This guide covers strategies for organizing files within Prose projects, from simple single-file documents to complex multi-file projects.
+This guide covers strategies for organizing files within Prose writing, from simple single-file documents to complex multi-file writing.
 
 ## Organizing Strategies
 
@@ -23,7 +23,7 @@ Mix both as needed:
 
 ## File Naming Conventions
 
-Good file names help you navigate your project quickly.
+Good file names help you navigate your writing quickly.
 
 ### Recommended Patterns
 
@@ -70,7 +70,7 @@ Draft → Ready → Published
 
 ### Alternative Flows
 
-**For Ongoing Projects**
+**For Ongoing Writing**
 ```
 Draft → Ready (loop back as needed)
 ```
@@ -103,7 +103,7 @@ Filter to **Ready** when preparing to:
 Filter to **Published** to see completed work.
 
 ### View All
-Switch to **All** for complete project overview.
+Switch to **All** for complete writing overview.
 
 ## Ordering Files
 
@@ -177,10 +177,10 @@ Each file exports as a separate document.
 ### Section Export
 Export all files in a section as one combined document (in file order).
 
-### Project Export
-Export the entire project (all files) as one document.
+### Writing Export
+Export the entire writing (all files) as one document.
 
-## Tips for Large Projects
+## Tips for Large Writing
 
 ### Break Files by Topic
 One topic per file is easier to manage than monolithic documents.

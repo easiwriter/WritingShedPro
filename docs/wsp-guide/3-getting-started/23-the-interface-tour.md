@@ -2,23 +2,23 @@
 
 This guide walks you through Writing Shed Pro's interface, helping you understand where everything is and how to navigate efficiently.
 
-## Main Screen: Project List
+## Main Screen: Writing List
 
-When you launch Writing Shed Pro, you see the **Project List**. This is your home base.
+When you launch Writing Shed Pro, you see the **Writing List**. This is your home base.
 
-### Project List Elements
-- **Navigation Bar**: Shows "Projects" title and action buttons
-- **Add Button (+)**: Create new projects
-- **Sort Button**: Change project ordering
-- **Project Cards**: Each project shows its name, type, and last modified date
+### Writing List Elements
+- **Navigation Bar**: Shows "Writing" title and action buttons
+- **Add Button (+)**: Create new writing
+- **Sort Button**: Change writing ordering
+- **Writing Cards**: Each piece of writing shows its name, type, and last modified date
 
-### Project Actions
-- **Tap** a project to open it
-- **Tap the ⋯ button** for project options (details, page setup, stylesheet, duplicate, export)
-- **Tap Edit** then select projects to delete or reorder
-## Inside a Project
+### Writing Actions
+- **Tap** a piece of writing to open it
+- **Tap the ⋯ button** for writing options (details, page setup, stylesheet, duplicate, export)
+- **Tap Edit** then select writing to delete or reorder
+## Inside a Writing
 
-Tapping a project opens its folder structure. The layout adapts to your device:
+Tapping a piece of writing opens its folder structure. The layout adapts to your device:
 
 ### iPhone Layout
 - **Single-column navigation**: Tap folders to drill down
@@ -28,20 +28,20 @@ Tapping a project opens its folder structure. The layout adapts to your device:
 
 The toolbar appears at the top of most screens and provides context-specific actions.
 
-### Project List Toolbar
+### Writing List Toolbar
 - **Settings (⚙)**: Open application settings
 - **Help (?)**: Open the user guide
-- **Add (+)**: Create a new project
-- **Sort**: Change project sort order
-- **Edit**: Enter edit mode for deleting or reordering projects
+- **Add (+)**: Create a new writing
+- **Sort**: Change writing sort order
+- **Edit**: Enter edit mode for deleting or reordering writing
 
-### Project View Toolbar
-- **Back arrow**: Return to project list
-- **Project name**: Tap to rename
-- **⋯ (ellipsis)**: Project options (details, page setup, stylesheet, duplicate, export)
+### Writing View Toolbar
+- **Back arrow**: Return to writing list
+- **Writing name**: Tap to rename
+- **⋯ (ellipsis)**: Writing options (details, page setup, stylesheet, duplicate, export)
 
 ### File List Toolbar
-- **Back arrow**: Return to project
+- **Back arrow**: Return to writing
 - **Add (+)**: Create new files
 - **Edit**: Enter edit mode for selecting, deleting, or changing file status
 - **Sort**: Change sort order (Name, Date Modified)
@@ -110,16 +110,16 @@ When you select text by double-tapping or dragging, a menu appears:
 
 ## Specialized Views
 
-### Poetry Projects
+### Poetry Writing
 - **Form Reference Panel**: Shows the rules for your selected poetry form
 - **Metrics Display**: Syllable counts and stress patterns per line
 
-### Fiction Projects
+### Fiction Writing
 - **Plot Outline**: Visual timeline of plot elements
 - **Scene Detail**: Edit scene content and metadata
 - **Character/Location Lists**: Manage story elements
 
-### Drama Projects
+### Drama Writing
 - **DML Editor**: Write scripts in Drama Markup Language
 - **Preview Mode**: See formatted output (film or stage format)
 
@@ -150,6 +150,6 @@ Text in the editor respects your system's Dynamic Type settings. Increase system
 ## See Also
 - [The Editor](../5-writing/41-the-editor.md)
 - [Keyboard Shortcuts](../12-reference/111-keyboard-shortcut-list.md)
-- [Creating Your First Project](22-creating-your-first-project.md)
+- [Creating Your First Writing](22-creating-your-first-project.md)
 
 ---

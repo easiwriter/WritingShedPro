@@ -2,12 +2,12 @@
 
 Welcome to Writing Shed Pro, a complete writing environment for prose writers, poets, fiction writers, and dramatists. It keeps the whole journey from first idea to finished submission in one place.
 
-Writing Shed Pro runs on iPhone, iPad, and Mac. Unlike a generic word processor, it understands projects, drafts, versions, collections, manuscripts, publications, and submissions. Your work stays organised around the way writers actually work.
+Writing Shed Pro runs on iPhone, iPad, and Mac. Unlike a generic word processor, it understands writing, drafts, versions, collections, manuscripts, publications, and submissions. Your work stays organised around the way writers actually work.
 
 ## What You Can Do
 
 ### Organise
-Keep drafts, research, notes, characters, locations, scenes, poems, and scripts together in named projects. Workflow statuses show what is in progress, ready, set aside, submitted, or published. iCloud keeps projects available across your devices.
+Keep drafts, research, notes, characters, locations, scenes, poems, and scripts together in named writing. Workflow statuses show what is in progress, ready, set aside, submitted, or published. iCloud keeps writing available across your devices.
 
 ### Write
 Draft and format in a focused rich-text editor. Use reusable stylesheets, comments, footnotes, images, search and replace, and file versions without moving your work between apps.
@@ -23,7 +23,7 @@ Export to PDF, Word, RTF, EPUB, or Markdown as appropriate, or print directly. R
 
 ## Choose the Route That Fits Your Writing
 
-- **Prose** — organise essays, articles, memoir, non-fiction, and other long-form work into files and sections. Start with [Large Prose Project](../2-tutorials/139-tutorial-large-prose-project.md).
+- **Prose** — organise essays, articles, memoir, non-fiction, and other long-form work into files and sections. Start with [Large Prose Writing](../2-tutorials/139-tutorial-large-prose-project.md).
 - **Poetry** — draft with syllable, stress, rhyme, and form tools; group poems into collections; build manuscripts; and track submissions. Start with [Your First Poem](../2-tutorials/131-tutorial-first-poem.md).
 - **Fiction** — plan characters, locations, plot elements, chapters, and scenes for novels, short fiction, or verse novels. Start with [Planning a Novel](../2-tutorials/133-tutorial-planning-novel.md) or [Short Fiction](../2-tutorials/134-tutorial-short-fiction.md).
 - **Drama** — plan and format stage plays or screenplays with script-aware tools. Start with [Your First Script](../2-tutorials/136-tutorial-first-script.md).
@@ -44,8 +44,8 @@ Export to PDF, Word, RTF, EPUB, or Markdown as appropriate, or print directly. R
 
 This guide is organized into sections that mirror your writing workflow:
 
-1. **Getting Started** covers installation and your first project
-2. **Projects** explains how to organize your work
+1. **Getting Started** covers installation and your first writing
+2. **Writing** explains how to organize your work
 3. **Writing** details the editor and formatting tools
 4. **Poetry/Fiction/Drama Features** describe specialized tools for each genre
 5. **Publishing** covers exporting and printing your work
@@ -62,6 +62,6 @@ See [Purchases and Access](../12-reference/117-purchases-and-access.md) for deta
 
 ## See Also
 - [Quick Start Guide](13-quick-start-guide.md) - Get writing in five minutes
-- [Creating Your First Project](../3-getting-started/22-creating-your-first-project.md)
+- [Creating Your First Writing](../3-getting-started/22-creating-your-first-project.md)
 
 ---

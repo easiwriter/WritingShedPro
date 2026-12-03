@@ -15,7 +15,7 @@ A List of Figures (also called Table of Figures) is a reference list showing eve
 
 ## Enabling List of Figures
 
-1. Navigate to your project's **Back Matter** folder
+1. Navigate to your writing's **Back Matter** folder
 2. Tap the **+** button or go to **Settings**
 3. Enable **Table of Figures** in the back matter items
 4. A "Table of Figures" file is created in your Back Matter folder

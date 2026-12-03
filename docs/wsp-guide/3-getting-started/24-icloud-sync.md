@@ -1,17 +1,17 @@
 # iCloud Sync
 
-Writing Shed Pro uses iCloud to keep your projects synchronized across all your Apple devices. This guide explains how sync works and how to troubleshoot issues.
+Writing Shed Pro uses iCloud to keep your writing synchronized across all your Apple devices. This guide explains how sync works and how to troubleshoot issues.
 
 ## How iCloud Sync Works
 
 When you enable iCloud:
-- All projects are stored in iCloud Drive
+- All writing is stored in iCloud Drive
 - Changes sync automatically, but not instantly
 - Your work is backed up continuously
 - Devices must be signed into the same Apple ID
 
 ### What Syncs
-- All projects and their contents
+- All writing and their contents
 - Folder structure
 - File content and formatting
 - Images embedded in documents
@@ -34,8 +34,8 @@ When you enable iCloud:
 ### First-Time Setup
 When you first open Writing Shed Pro with iCloud enabled:
 1. The app creates a container in iCloud Drive
-2. Existing projects (if any) upload to iCloud
-3. Projects from other devices appear automatically
+2. Existing writing (if any) upload to iCloud
+3. Writing from other devices appear automatically
 
 ## Syncing Multiple Devices
 
@@ -46,7 +46,7 @@ For seamless sync across devices:
 4. Enable Writing Shed Pro in iCloud settings on all devices
 
 ### Sync Speed
-Sync is automatic, but it is not instant. Small edits may appear on another device quickly, while larger projects, first-time setup, images, imports, or a device that has been offline can take several minutes to catch up.
+Sync is automatic, but it is not instant. Small edits may appear on another device quickly, while larger writing, first-time setup, images, imports, or a device that has been offline can take several minutes to catch up.
 
 - Local changes are saved instantly
 - Cloud sync often completes quickly, but can take several minutes
@@ -56,14 +56,14 @@ Sync is automatic, but it is not instant. Small edits may appear on another devi
 ## Working Offline
 
 Writing Shed Pro works fully offline:
-- All recent projects are available locally
+- All recent writing is available locally
 - You can read and edit without internet
 - Changes are queued for sync
 - When you reconnect, changes upload automatically
 
 ### Offline Indicators
 - A cloud icon may indicate pending sync
-- Check the project list for sync status
+- Check the writing list for sync status
 
 ## Conflict Resolution
 
@@ -80,22 +80,22 @@ If you edit the same file on two devices before sync completes:
 
 ## Managing iCloud Storage
 
-Projects count toward your iCloud storage quota.
+Writing count toward your iCloud storage quota.
 
 ### Check Usage
 1. Settings → [Your Name] → iCloud → Manage Account Storage
 2. Look for Writing Shed Pro
 
 ### Reducing Usage
-- Delete old projects you no longer need
-- Empty the Trash in each project
+- Delete old writing you no longer need
+- Empty the Trash in each piece of writing
 - Export and archive completed work
 
 ## Turning Off iCloud
 
 If you need to disable iCloud sync:
 
-**Warning**: This will remove Writing Shed Pro data from iCloud. Projects on other devices may no longer be accessible.
+**Warning**: This will remove Writing Shed Pro data from iCloud. Writing on other devices may no longer be accessible.
 
 1. Settings → [Your Name] → iCloud → Apps Using iCloud
 2. Toggle **Writing Shed Pro** Off
@@ -103,7 +103,7 @@ If you need to disable iCloud sync:
 
 ## Troubleshooting
 
-### Projects Not Appearing
+### Writing Not Appearing
 1. Verify you're signed into the correct Apple ID
 2. Check that iCloud Drive is enabled
 3. Check that Writing Shed Pro is enabled in iCloud settings
@@ -113,7 +113,7 @@ If you need to disable iCloud sync:
 
 ### Sync Seems Slow
 1. Check your internet connection speed
-2. Large projects with many images take longer
+2. Large writing with many images take longer
 3. Initial sync of a new device may take time
 4. Try switching from cellular to Wi-Fi
 
@@ -135,7 +135,7 @@ This message appears when there's a potential conflict:
 If data appears to be missing:
 1. Check iCloud.com in a web browser
 2. Look in iCloud Drive → Writing Shed Pro
-3. Check the Trash folder in your projects
+3. Check the Trash folder in your writing
 4. Restore from iCloud backup if necessary
 
 ## Privacy and Security

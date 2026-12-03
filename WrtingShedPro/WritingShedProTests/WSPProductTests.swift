@@ -53,6 +53,7 @@ final class WSPProductTests: XCTestCase {
     }
     
     func testProductForProjectType() {
+        XCTAssertEqual(WSPProduct.product(for: .blank), .fullAccess)
         XCTAssertEqual(WSPProduct.product(for: .prose), .proseWriter)
         XCTAssertEqual(WSPProduct.product(for: .poetry), .poetryWriter)
         XCTAssertEqual(WSPProduct.product(for: .fiction), .fictionWriter)

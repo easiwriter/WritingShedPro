@@ -1,6 +1,6 @@
 # Organizing Your Work
 
-A well-organized project makes writing easier and more productive. This guide focuses on **organization strategy**: workflow status, ordering, and manuscript assembly decisions.
+A well-organized writing makes writing easier and more productive. This guide focuses on **organization strategy**: workflow status, ordering, and manuscript assembly decisions.
 
 For step-by-step actions (creating, renaming, deleting, restoring, and detailed list operations), see [Folders and Files](34-folders-and-files.md).
 
@@ -71,11 +71,11 @@ Control how files appear in lists:
 
 For exact tap-by-tap sorting and drag-reorder steps, see [Folders and Files](34-folders-and-files.md).
 
-## Project Body Containers and Body Matter
+## Writing Body Containers and Body Matter
 
-Writing Shed Pro uses project-specific **body containers** to group content for manuscript assembly. Poetry Collections are one example, not the only one.
+Writing Shed Pro uses writing-specific **body containers** to group content for manuscript assembly. Poetry Collections are one example, not the only one.
 
-### Body Matter Units by Project
+### Body Matter Units by Writing
 
 - **Prose**: Sections
 - **Poetry**: Collections
@@ -90,18 +90,18 @@ These units are added to **Manuscript → Body Matter** and reordered. During ex
 
 - Group related pieces into coherent units
 - Build a deliberate reading order
-- Organize long projects into manageable structure
+- Organize long writing into manageable structure
 - Control manuscript assembly order for export and print
 
-See [Manuscript Structure](36-manuscript-structure.md) for full assembly behavior across project types, and [Poetry Collections](../11-advanced-features/104-collections.md) for Poetry-specific details.
+See [Manuscript Structure](36-manuscript-structure.md) for full assembly behavior across writing types, and [Poetry Collections](../11-advanced-features/104-collections.md) for Poetry-specific details.
 
 ## Searching
 
 Find files quickly with search:
 
-### Project Search
+### Writing Search
 
-1. From the project view, tap the search icon
+1. From the writing view, tap the search icon
 2. Type your search term
 3. Results show matching files
 
@@ -160,7 +160,7 @@ Use the file details field for notes, tags, or metadata.
 
 ## Cleanup and Maintenance
 
-Keep your project healthy:
+Keep your writing healthy:
 
 ### Regular Tasks
 
@@ -174,7 +174,7 @@ Keep your project healthy:
 - Delete truly obsolete files
 - Consolidate similar folders
 - Update file names for clarity
-- Archive completed projects
+- Archive completed writing
 
 ### Before Submitting
 
@@ -188,7 +188,7 @@ Keep your project healthy:
 - [Folders and Files](34-folders-and-files.md)
 - [Manuscript Structure](36-manuscript-structure.md)
 - [Collections](../11-advanced-features/104-collections.md)
-- [Project Types Overview](31-project-types-overview.md)
+- [Writing Types Overview](31-project-types-overview.md)
 - [Search and Replace](../11-advanced-features/101-search-and-replace.md)
 
 ---

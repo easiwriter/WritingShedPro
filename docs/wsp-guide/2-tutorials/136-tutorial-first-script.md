@@ -2,13 +2,13 @@
 
 This tutorial walks you through writing a short script in Writing Shed Pro using Drama Markup Language (DML). You'll learn the basic markup, preview formatted output, switch between film and stage formats, and organize scenes into acts.
 
-**Time**: 30–40 minutes  
-**Project Type**: Drama  
+**Time**: 30–40 minutes<br>
+**Writing Type**: Drama<br>
 **Difficulty**: Beginner
 
 ## What You'll Learn
 
-- Creating a Drama project
+- Creating a Drama writing
 - Writing with DML: scene headings, dialogue, parentheticals, stage directions, transitions
 - Previewing formatted output
 - Switching between Film and Stage format
@@ -19,15 +19,15 @@ This tutorial walks you through writing a short script in Writing Shed Pro using
 
 Drama Markup Language (DML) is Writing Shed Pro's simple markup for scripts. You write plain text with a few special characters, and it renders as a properly formatted screenplay or stage play. The same source works for both formats — only the output styling changes.
 
-## Step 1: Create a Drama Project
+## Step 1: Create a Drama Writing
 
-1. From the project list, tap **+**
+1. From the writing list, tap **+**
 2. Name it **"The Waiting Room"**
-3. Select **Drama** as the project type
+3. Select **Drama** as the writing type
 4. Optionally select a story structure (or leave as Freeform)
 5. Tap **Create**
 
-The project opens with Drama folders: Scenes, Acts, Plot Elements, Characters, Locations, and more.
+The writing opens with Drama folders: Scenes, Acts, Plot Elements, Characters, Locations, and more.
 
 ## Step 2: Create Your First Scene
 
@@ -36,7 +36,7 @@ The project opens with Drama folders: Scenes, Acts, Plot Elements, Characters, L
 3. Name it: **"Opening"**
 4. Tap **Create**
 
-The scene opens in the editor. Unlike other project types, Drama scenes use DML markup.
+The scene opens in the editor. Unlike other writing types, Drama scenes use DML markup.
 
 ## Step 3: Learn the DML Basics
 
@@ -113,7 +113,7 @@ Toggle back to source view to continue editing.
 The same DML produces different output depending on format:
 
 ### Switch Format
-1. Open **Project Settings** (⚙️)
+1. Open **Writing Settings** (⚙️)
 2. Find **Script Format**
 3. Switch from **Film** to **Stage** (or vice versa)
 4. Return to your scene and preview again
@@ -251,7 +251,7 @@ The PDF uses industry-standard formatting appropriate for the chosen format — 
 
 ## What You've Learned
 
-- Creating a Drama project for script writing
+- Creating a Drama writing for script writing
 - The six core DML markers: `#`, `@`, `=`, `>`, `~`, and character names
 - Previewing formatted output from DML source
 - Switching between Film and Stage format

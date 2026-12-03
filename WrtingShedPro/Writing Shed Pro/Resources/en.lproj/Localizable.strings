@@ -3,11 +3,11 @@
 "insertMenu.endnotes" = "Endnote";
 "projectEditableList.cancel" = "Cancel";
 "projectEditableList.moveToTrash" = "Move to Trash";
-"projectEditableList.moveToTrashTitle" = "Move Project(s) to Trash";
+"projectEditableList.moveToTrashTitle" = "Move Selected Writing to Trash";
 "projectEditableList.moveToTrashSingleWarning" = "Are you sure you want to move \"%@\" to the Trash? You can restore it later from the Trash bin.";
-"projectEditableList.moveToTrashMultipleWarning" = "Are you sure you want to move %d projects to the Trash? You can restore them later from the Trash bin.";
+"projectEditableList.moveToTrashMultipleWarning" = "Are you sure you want to move %d items to the Trash? You can restore them later from the Trash bin.";
 "projectDetail.moveToTrash" = "Move to Trash";
-"projectDetail.moveToTrashTitle" = "Move Project to Trash";
+"projectDetail.moveToTrashTitle" = "Move Writing to Trash";
 "projectDetail.moveToTrashConfirmMessage" = "Are you sure you want to move \"%@\" to the Trash? You can restore it later from the Trash bin.";
 
 /* About */
@@ -41,10 +41,16 @@
 /* Localization strings for Write! app */
 
 /* Project types */
+"projectType.blank" = "Blank";
 "projectType.prose" = "Prose";
 "projectType.poetry" = "Poetry";
 "projectType.fiction" = "Fiction";
 "projectType.drama" = "Drama";
+"projectType.blank.description" = "Just files and the editor, without manuscript, planning or publication tools.";
+"projectType.prose.description" = "Essays, articles and flexible long-form writing.";
+"projectType.poetry.description" = "Poems, collections, forms, rhyme and meter tools.";
+"projectType.fiction.description" = "Novels, short fiction, scenes and story planning.";
+"projectType.drama.description" = "Stage plays, screenplays and script formatting.";
 
 /* Fiction Classes (Feature 022) */
 "fictionClass.novel" = "Novel";
@@ -76,7 +82,7 @@
 "folder.body" = "Body";
 "folder.backMatter" = "Back Matter";
 "manuscript.body.comingSoon" = "Manuscript Assembly";
-"manuscript.body.comingSoonDescription" = "Content from your project will be assembled here for preview and export.";
+"manuscript.body.comingSoonDescription" = "Content from your writing will be assembled here for preview and export.";
 "manuscript.body.empty" = "No Body Content";
 "manuscript.body.emptyDescription" = "Add content to your source folder to see it assembled here.";
 "manuscript.body.sourceFolder" = "Source: %@";
@@ -479,46 +485,46 @@
 "fiction.scene.inheritedFromPlot.footer" = "Characters and location will be copied from the plot element.";
 
 /* ContentView */
-"contentView.title" = "Projects";
-"contentView.addProject" = "Add Project";
+"contentView.title" = "Writing";
+"contentView.addProject" = "Add Writing";
 "contentView.import" = "Import";
-"contentView.importAccessibility" = "Import a project";
+"contentView.importAccessibility" = "Import writing";
 "contentView.sort" = "Sort";
 "contentView.sortBy" = "Sort by";
 "contentView.sortByName" = "Name";
 "contentView.sortByDate" = "Creation Date";
 "contentView.sortByModified" = "Date Modified";
 "contentView.sortByUserOrder" = "User's Order";
-"contentView.sortAccessibility" = "Sort projects";
-"contentView.addProjectAccessibility" = "Add new project";
+"contentView.sortAccessibility" = "Sort writing";
+"contentView.addProjectAccessibility" = "Add new writing";
 "contentView.edit" = "Edit";
 "contentView.done" = "Done";
 "contentView.delete" = "Delete";
 "contentView.cancel" = "Cancel";
-"contentView.deleteTitle" = "Delete Projects";
-"contentView.deleteConfirmOne" = "Are you sure you want to delete \"%@\"? This will permanently delete the project and all its contents. This action cannot be undone.";
-"contentView.deleteConfirmMultiple" = "Are you sure you want to delete %d projects? This will permanently delete these projects and all their contents. This action cannot be undone.";
+"contentView.deleteTitle" = "Delete Writing";
+"contentView.deleteConfirmOne" = "Are you sure you want to delete \"%@\"? This will permanently delete the writing and all its contents. This action cannot be undone.";
+"contentView.deleteConfirmMultiple" = "Are you sure you want to delete %d items? This will permanently delete the selected writing and all its contents. This action cannot be undone.";
 
 /* AddProjectSheet */
-"addProject.title" = "New Project";
+"addProject.title" = "New Writing";
 "addProject.cancel" = "Cancel";
 "addProject.add" = "Add";
-"addProject.projectInfo" = "Project Information";
-"addProject.projectName" = "Project Name";
+"addProject.projectInfo" = "Writing Information";
+"addProject.projectName" = "Writing Name";
 "addProject.type" = "Type";
 "addProject.stylesheet" = "Stylesheet";
 "addProject.stylesheetPicker" = "Choose Stylesheet";
 "addProject.details" = "Details";
 "addProject.error" = "Error";
 "addProject.ok" = "OK";
-"addProject.duplicateName" = "A project with this name already exists.";
-"addProject.projectNameAccessibility" = "Enter project name";
-"addProject.typeAccessibility" = "Select project type";
+"addProject.duplicateName" = "Writing with this name already exists.";
+"addProject.projectNameAccessibility" = "Enter writing name";
+"addProject.typeAccessibility" = "Select writing type";
 "addProject.stylesheetAccessibility" = "Select stylesheet for text formatting";
-"addProject.detailsAccessibility" = "Enter project details";
+"addProject.detailsAccessibility" = "Enter writing details";
 
 /* ProjectDetailView */
-"projectDetail.projectInfo" = "Project Information:";
+"projectDetail.projectInfo" = "Writing Information:";
 "projectDetail.name" = "Name:";
 "projectDetail.author" = "Author:";
 "projectDetail.type" = "Type:";
@@ -530,31 +536,31 @@
 "projectDetail.useMonomyth.hint" = "Structure your story using the 12 stages of the monomyth";
 "projectDetail.details" = "Details";
 "projectDetail.notes" = "Notes";
-"projectDetail.notesAccessibility" = "Edit project notes";
+"projectDetail.notesAccessibility" = "Edit writing notes";
 "projectDetail.close" = "Close";
-"projectDetail.closeAccessibility" = "Close project information";
+"projectDetail.closeAccessibility" = "Close writing information";
 "projectDetail.done" = "Done";
 "projectDetail.doneAccessibility" = "Save changes and close";
 "projectDetail.delete" = "Delete";
 "projectDetail.cancel" = "Cancel";
-"projectDetail.deleteTitle" = "Delete Project";
+"projectDetail.deleteTitle" = "Delete Writing";
 "projectDetail.deleteMessage" = "Are you sure? This cannot be undone.";
-"projectDetail.deleteConfirmMessage" = "Are you sure you want to delete \"%@\"? This will permanently delete the project and all its contents. This action cannot be undone.";
+"projectDetail.deleteConfirmMessage" = "Are you sure you want to delete \"%@\"? This will permanently delete the writing and all its contents. This action cannot be undone.";
 "projectDetail.error" = "Error";
 "projectDetail.ok" = "OK";
 "projectDetail.browseFolders" = "Browse Folders";
-"projectDetail.browseFoldersAccessibility" = "Browse project folders";
-"projectDetail.infoAccessibility" = "Project information and settings";
-"projectDetail.menuAccessibility" = "Project options";
+"projectDetail.browseFoldersAccessibility" = "Browse writing folders";
+"projectDetail.infoAccessibility" = "Writing information and settings";
+"projectDetail.menuAccessibility" = "Writing options";
 
 /* ProjectItemView */
-"projectItem.untitledProject" = "Untitled Project";
-"projectItem.projectDetails" = "Show Project Details";
-"projectItem.exportProject" = "Export Project";
-"projectItem.duplicateProject" = "Duplicate Project";
+"projectItem.untitledProject" = "Untitled Writing";
+"projectItem.projectDetails" = "Show Writing Details";
+"projectItem.exportProject" = "Export Writing";
+"projectItem.duplicateProject" = "Duplicate Writing";
 "projectItem.duplicate" = "Duplicate (sync artifact)";
 "projectItem.pageSetup" = "Page Setup";
-"projectItem.projectOptions" = "Project options";
+"projectItem.projectOptions" = "Writing options";
 
 /* FolderListView */
 "folderList.foldersHeader" = "Folders";
@@ -844,10 +850,10 @@
 "fileList.deleteConfirmOne" = "Are you sure you want to delete \"%@\"? This will permanently delete the file. This action cannot be undone.";
 
 /* Validation errors */
-"validation.emptyProjectName" = "Project name cannot be empty.";
+"validation.emptyProjectName" = "Writing name cannot be empty.";
 "validation.emptyFileName" = "File name cannot be empty.";
 "validation.emptyFolderName" = "Folder name cannot be empty.";
-"validation.duplicateProjectName" = "A project with this name already exists.";
+"validation.duplicateProjectName" = "Writing with this name already exists.";
 
 /* Default folder names */
 "folder.all" = "All";
@@ -892,7 +898,7 @@
 /* Folder list - Additional */
 "folderList.deleteFolder.title" = "Delete Folder?";
 "folderList.deleteFolder.message" = "This will also delete all files and subfolders. This action cannot be undone.";
-"folderList.emptyProject" = "This project has no folders yet";
+"folderList.emptyProject" = "This writing has no folders yet";
 
 /* File list */
 "fileList.edit" = "Edit";
@@ -1015,15 +1021,15 @@
 "onboarding.skipForNow" = "Skip for Now";
 "onboarding.continue" = "Continue";
 "onboarding.next" = "Next";
-"onboarding.create" = "Create Project";
+"onboarding.create" = "Create Writing";
 "onboarding.error.title" = "Onboarding Error";
-"onboarding.welcome.heading" = "Start with a project";
-"onboarding.welcome.body" = "Writing Shed Pro stores your work in named projects. Each project is set up for a genre, with folders and tools suited to the way you write.";
+"onboarding.welcome.heading" = "Start Writing";
+"onboarding.welcome.body" = "Writing Shed Pro keeps related work together under a name you choose. Select a writing type to get folders and tools suited to the way you write.";
 "onboarding.welcome.guide.prefix" = "The User Guide includes tutorials and deeper help. You can open it at any time by tapping the ";
 "onboarding.welcome.guide.suffix" = " button.";
 "onboarding.capabilities.heading" = "Your writing, from first idea to submission";
 "onboarding.capabilities.introduction" = "Writing Shed Pro brings the whole writing process together instead of leaving your drafts, notes, manuscripts and submissions scattered between apps.";
-"onboarding.capabilities.organize.title" = "Organise every project";
+"onboarding.capabilities.organize.title" = "Keep your writing organised";
 "onboarding.capabilities.organize.body" = "Keep drafts, research, characters, scenes, poems and notes together in a structure made for your genre.";
 "onboarding.capabilities.write.title" = "Write and revise with confidence";
 "onboarding.capabilities.write.body" = "Use styles, versions and focused writing tools while your work is saved automatically.";
@@ -1036,37 +1042,58 @@
 "onboarding.capabilities.chooseGenre" = "Choose What You Write";
 "onboarding.genre.section" = "Choose a genre";
 "onboarding.fictionClass.section" = "Choose a fiction type";
-"onboarding.projectName.section" = "Name your first project";
-"onboarding.projectName.placeholder" = "Project name";
-"onboarding.projectName.footer" = "You can rename the project later.";
+"onboarding.projectName.section" = "Name your writing";
+"onboarding.projectName.placeholder" = "Writing name";
+"onboarding.projectName.footer" = "You can rename the writing later.";
 "onboarding.fileName.section" = "Name your first file";
 "onboarding.fileName.placeholder" = "File name";
 "onboarding.fileName.footer" = "This file will open in the editor after setup.";
+"onboarding.defaultProject.blank" = "My Writing";
 "onboarding.defaultProject.poetry" = "My Poetry Collection";
-"onboarding.defaultProject.prose" = "My Prose Project";
+"onboarding.defaultProject.prose" = "My Prose Writing";
 "onboarding.defaultProject.novel" = "My Novel";
 "onboarding.defaultProject.shortFiction" = "My Short Fiction";
 "onboarding.defaultProject.verseNovel" = "My Verse Novel";
 "onboarding.defaultProject.drama" = "My Play";
+"onboarding.defaultFile.blank" = "Untitled";
 "onboarding.defaultFile.poetry" = "Untitled Poem";
 "onboarding.defaultFile.prose" = "Untitled Prose";
 "onboarding.defaultFile.novel" = "Untitled Chapter";
 "onboarding.defaultFile.shortFiction" = "Untitled Scene";
 "onboarding.defaultFile.verseNovel" = "Untitled Episode";
 "onboarding.defaultFile.drama" = "Untitled Scene";
-"onboarding.error.projectLimit" = "You have reached the project limit for this genre.";
-"onboarding.error.fileLimit" = "You have reached the file limit for this project.";
+"onboarding.error.projectLimit" = "You have reached the writing limit for this genre.";
+"onboarding.error.fileLimit" = "You have reached the file limit for this writing.";
 "onboarding.error.destinationMissing" = "The %@ folder could not be found.";
+
+/* Blank writing */
+"blankWriting.filesUnavailable.title" = "Files Unavailable";
+"blankWriting.filesUnavailable.message" = "The Files area is still syncing. Try again in a moment.";
+"projectItem.convertBlankWriting" = "Convert Writing Type…";
+"blankConversion.title" = "Convert Writing Type";
+"blankConversion.explanation" = "Add the folders and tools for a specialized writing type while keeping all of your existing files.";
+"blankConversion.targetType" = "New Writing Type";
+"blankConversion.oneWayWarning" = "This conversion cannot be undone. Your files and their contents, versions, comments, footnotes and images will be preserved.";
+"blankConversion.convert" = "Convert";
+"blankConversion.error.title" = "Unable to Convert Writing";
+"blankConversion.error.notBlank" = "Only Blank writing can be converted.";
+"blankConversion.error.invalidTarget" = "Choose Prose, Poetry, Fiction or Drama.";
+"blankConversion.error.filesUnavailable" = "The Files area is still syncing. Try again before converting this writing.";
+"blankConversion.error.accessRequired" = "Converting Blank writing requires an active trial or Full Access.";
+"blankConversion.error.saveFailed" = "The writing could not be converted: %@";
+"blankConversion.upgrade.title" = "Conversion Requires Full Access";
+"blankConversion.upgrade.message" = "Your trial has ended. Full Access is required to convert this Blank writing to %@. Upgrade to %@ to continue.";
+"storyStructure.label" = "Story Structure";
 "onboarding.editorIntro.title" = "You are in the editor";
-"onboarding.editorIntro.body" = "This is your editor. Start writing here; your work is saved automatically and stored inside your project.";
+"onboarding.editorIntro.body" = "This is your editor. Start writing here; your work is saved automatically and stored inside your writing.";
 "onboarding.settings.restart" = "Restart Onboarding";
 "onboarding.restart.title" = "Restart Onboarding?";
-"onboarding.restart.message" = "This will show onboarding again and may create another project. It will not delete or reset any existing work.";
+"onboarding.restart.message" = "This will show onboarding again and may create another writing. It will not delete or reset any existing work.";
 "onboarding.restart.confirm" = "Restart";
 
 /* TipKit Tips */
 "tip.gettingStarted.title" = "Welcome to Writing Shed Pro";
-"tip.gettingStarted.message" = "Tap + to create your first project, or tap the ? button to explore the User Guide.";
+"tip.gettingStarted.message" = "Tap + to create your first writing, or tap the ? button to explore the User Guide.";
 "tip.gettingStarted.learnMore" = "Open User Guide";
 
 /* Formatting Toolbar */
@@ -1142,7 +1169,7 @@
 
 /* Duplicate Name Warning */
 "publications.duplicate.title" = "Duplicate Name";
-"publications.duplicate.message" = "A publication with this name already exists in this project. Would you like to use the original name or make it unique?";
+"publications.duplicate.message" = "A publication with this name already exists in this writing. Would you like to use the original name or make it unique?";
 "publications.duplicate.useOriginal" = "Use Original Name";
 "publications.duplicate.makeUnique" = "Make Unique";
 
@@ -1202,8 +1229,8 @@
 "submissions.files.count.short" = "%d file(s)";
 "submissions.files.remove.title" = "Remove File?";
 "submissions.files.remove.multiple.title" = "Remove %d Files?";
-"submissions.files.remove.message" = "This removes the file from the submission. The original project file will not be deleted.";
-"submissions.files.remove.multiple.message" = "This removes the selected files from the submission. The original project files will not be deleted.";
+"submissions.files.remove.message" = "This removes the file from the submission. The original writing file will not be deleted.";
+"submissions.files.remove.multiple.message" = "This removes the selected files from the submission. The original writing files will not be deleted.";
 "submissions.files.remove.error.title" = "Unable to Remove File";
 "submissions.untitled" = "Untitled Submission";
 "submissions.date.label" = "Submission Date";
@@ -1225,7 +1252,7 @@
 "submissions.created.title" = "Submission Created";
 "submissions.created.message" = "'%@' has been added to submissions.";
 "submissions.duplicate.title" = "Duplicate Submission";
-"submissions.duplicate.message" = "A submission named '%@' already exists in this project.";
+"submissions.duplicate.message" = "A submission named '%@' already exists in this writing.";
 "submissions.new.message" = "Enter a name for the new submission";
 "submission.untitled" = "Untitled";
 "submissions.setExpectedDate" = "Set expected response date";
@@ -1247,7 +1274,7 @@
 "submissions.delete.button" = "Delete Submission";
 "submissions.updated.on" = "Updated: %@";
 "submissions.version.label" = "Version %d";
-"submissions.no.files.project" = "No files in this project";
+"submissions.no.files.project" = "No files in this writing";
 "submissions.recordResponse" = "Record Response";
 "submissions.returnedOn.label" = "Response Received";
 "submissions.saveResponse" = "Save Response Date";
@@ -1304,10 +1331,10 @@
 "publicationHistory.menuTitle" = "Show Publication History";
 "publicationHistory.title" = "Publication History";
 "publicationHistory.emptyTitle" = "No Publication History";
-"publicationHistory.emptyMessage" = "No text files in this project have been submitted to a publication.";
-"publicationHistory.emptyAllProjectsMessage" = "No text files in any project have been submitted to a publication.";
+"publicationHistory.emptyMessage" = "No text files in this writing have been submitted to a publication.";
+"publicationHistory.emptyAllProjectsMessage" = "No text files in your writing have been submitted to a publication.";
 "publicationHistory.column.name" = "Name";
-"publicationHistory.column.project" = "Project";
+"publicationHistory.column.project" = "Writing";
 "publicationHistory.column.submittedDate" = "Date Submitted";
 "publicationHistory.column.publicationType" = "Publication Type";
 "publicationHistory.column.publicationName" = "Publication Name";
@@ -1315,7 +1342,7 @@
 "publicationHistory.status.waiting" = "Waiting";
 "publicationHistory.printErrorTitle" = "Unable to Print";
 "publicationHistory.printJobName" = "%@ Publication History";
-"publicationHistory.allProjects" = "All Projects";
+"publicationHistory.allProjects" = "All Writing";
 
 // MARK: - New IAP Structure
 "iap.new.title" = "Writing Shed Pro Access";
@@ -1340,7 +1367,7 @@
 "iap.trial.warning.expired.message" = "Your work is safe and remains readable. Unlock Full Access to keep creating, editing, importing, printing, and exporting.";
 "iap.fullAccess.unlock" = "Unlock Full Access";
 "iap.fullAccess.legacySubheading" = "Keep your existing purchases, or unlock all core writing features permanently with Full Access.";
-"iap.fullAccess.legacyMessage" = "Your existing purchases remain valid. Unlock Full Access to remove project and file limits and enable export and printing for all writing types. Manuscript Analyst requires a separate subscription.";
+"iap.fullAccess.legacyMessage" = "Your existing purchases remain valid. Unlock Full Access to remove writing and file limits and enable export and printing for all writing types. Manuscript Analyst requires a separate subscription.";
 "iap.fullAccess.unavailable" = "Full Access is currently unavailable from the App Store. Please try again later or restore an existing purchase.";
 "iap.fullAccess.notNow" = "Not Now";
 "iap.fullAccess.benefit.organize" = "Organise every writing type in one place";
@@ -1400,21 +1427,21 @@
 "contentView.manageStylesheets" = "Manage Stylesheets";
 "contentView.manageStylesheets.accessibility" = "Manage text and image stylesheets";
 "contentView.deleteAll" = "Delete All";
-"contentView.deleteAll.accessibility" = "Delete all projects (debug only)";
+"contentView.deleteAll.accessibility" = "Delete all writing (debug only)";
 "contentView.reimport" = "Re-import";
-"contentView.reimport.accessibility" = "Re-import legacy projects (debug only)";
+"contentView.reimport.accessibility" = "Re-import legacy writing (debug only)";
 "contentView.importError.title" = "Import Error";
-"contentView.deleteAll.confirmTitle" = "Delete All Projects?";
-"contentView.deleteAll.confirmMessage" = "This will permanently delete all %d project(s) and their contents. This action cannot be undone.";
+"contentView.deleteAll.confirmTitle" = "Delete All Writing?";
+"contentView.deleteAll.confirmMessage" = "This will permanently delete all %d items and their contents. This action cannot be undone.";
 "contentView.importError.accessDenied" = "Unable to access the selected file. Please try again.";
-"contentView.importError.accessCheckFailed" = "Writing Shed Pro could not verify whether this project is within your purchase limits. No project was imported. Please try again.";
+"contentView.importError.accessCheckFailed" = "Writing Shed Pro could not verify whether this writing is within your purchase limits. No writing was imported. Please try again.";
 "contentView.importError.emptyFile" = "The selected file is empty or corrupt.";
-"contentView.importError.failed" = "Failed to import project: %@";
+"contentView.importError.failed" = "Failed to import writing: %@";
 "contentView.importError.selectFailed" = "Failed to select file: %@";
-"contentView.importError.syncPreparing" = "The project was not imported because sync is currently updating the database. Try again when sync has finished.";
-"contentView.importError.syncFinalizing" = "The project was not imported because sync is finalizing database changes. Try again shortly, when Settings shows All synced.";
-"contentView.importError.syncChangedBeforeSave" = "Sync changed while the project was being prepared. No project was imported. Please wait a moment, then try again.";
-"contentView.importError.syncChangedDuringImport" = "Sync changed before the import could finish. Check the project list before retrying to avoid creating a duplicate.";
+"contentView.importError.syncPreparing" = "The writing was not imported because sync is currently updating the database. Try again when sync has finished.";
+"contentView.importError.syncFinalizing" = "The writing was not imported because sync is finalizing database changes. Try again shortly, when Settings shows All synced.";
+"contentView.importError.syncChangedBeforeSave" = "Sync changed while the writing was being prepared. No writing was imported. Please wait a moment, then try again.";
+"contentView.importError.syncChangedDuringImport" = "Sync changed before the import could finish. Check the writing list before retrying to avoid creating a duplicate.";
 
 /* Scrivener Project Import */
 "scrivener.import.title" = "Import Scrivener Project";
@@ -1434,9 +1461,9 @@
 "scrivener.import.moreWarnings" = "And %d more items.";
 "scrivener.import.compileNote" = "Scrivener documents excluded from Compile remain excluded from the Writing Shed Pro manuscript.";
 "scrivener.import.action" = "Import Project";
-"scrivener.import.mapping.prose" = "A standard Prose project is created. Original folders are preserved under Scrivener Binder; documents are available through Prose and top-level groups become Sections.";
+"scrivener.import.mapping.prose" = "Standard Prose writing is created. Original folders are preserved under Scrivener Binder; documents are available through Prose and top-level groups become Sections.";
 "scrivener.import.mapping.fiction" = "Binder folders are preserved. Top-level folders become chapters or books when the selected fiction structure uses them; documents become scenes.";
-"scrivener.import.mapping.poetry" = "A standard Poetry project is created. Binder folders are preserved under Scrivener Binder; poems are available through Poems and top-level groups become Collections.";
+"scrivener.import.mapping.poetry" = "Standard Poetry writing is created. Binder folders are preserved under Scrivener Binder; poems are available through Poems and top-level groups become Collections.";
 "scrivener.import.mapping.drama" = "Binder folders are preserved as folders and mapped to acts; documents become scenes.";
 "scrivener.untitled" = "Untitled";
 "scrivener.error.invalidProject" = "The selected item is not a valid Scrivener project package.";
@@ -1457,7 +1484,7 @@
 
 /* FileEditView - New Keys */
 "fileEdit.noPageSetup.title" = "No Page Setup";
-"fileEdit.noPageSetup.description" = "Configure page setup for this project to view pagination preview.";
+"fileEdit.noPageSetup.description" = "Configure page setup for this writing to view pagination preview.";
 "fileEdit.switchToEditMode.accessibility" = "Switch to Edit Mode";
 "fileEdit.switchToPaginationPreview.accessibility" = "Switch to Pagination Preview";
 "fileEdit.showInvisibles" = "Show Invisibles";
@@ -1516,7 +1543,7 @@
 "paginatedDocument.resetZoom.accessibility" = "Reset Zoom";
 "paginatedDocument.resetZoom.hint" = "Resets zoom to 100%";
 "paginatedDocument.noPageSetup.title" = "No Page Setup";
-"paginatedDocument.noPageSetup.description" = "Configure page setup in project settings to enable pagination view.";
+"paginatedDocument.noPageSetup.description" = "Configure page setup in writing settings to enable pagination view.";
 "paginatedDocument.calculatingPages" = "Calculating pages...";
 "paginatedDocument.print.accessibility" = "Print document";
 
@@ -1812,7 +1839,7 @@
 "styleSheetManagement.deleteAlert.title" = "Delete Stylesheet";
 "styleSheetManagement.deleteAlert.message" = "Are you sure you want to delete '%@'? This action cannot be undone.";
 "styleSheetManagement.deleteInUse.title" = "Stylesheet Is in Use";
-"styleSheetManagement.deleteInUse.message" = "'%@' is currently used by: %@. Change those projects to another stylesheet before deleting it.";
+"styleSheetManagement.deleteInUse.message" = "'%@' is currently used by: %@. Change those writing to another stylesheet before deleting it.";
 "styleSheetManagement.repairListStyles" = "Repair Required List Styles";
 "styleSheetManagement.repairListStyles.accessibility" = "Repair required list styles";
 "styleSheetManagement.repairListStyles.resultTitle" = "List Style Repair";
@@ -1895,7 +1922,7 @@
 "trashView.files.header" = "Files";
 "trashView.restoreScene" = "Restore";
 "trashView.restoreScenes.title" = "Restore %d Scene(s)?";
-"trashView.restoreScenes.message" = "Scenes will be restored to your project.";
+"trashView.restoreScenes.message" = "Scenes will be restored to your writing.";
 "trashView.deleteScenes.title" = "Permanently Delete %d Scene(s)?";
 "trashView.deleteScenes.message" = "This action cannot be undone.";
 
@@ -1979,13 +2006,13 @@
 "folderEditableList.deleteMultipleWarning" = "Are you sure you want to delete %d folders? This will also delete all files and subfolders. This action cannot be undone.";
 
 /* ProjectEditableList */
-"projectEditableList.deleteTitle" = "Delete Project?";
+"projectEditableList.deleteTitle" = "Delete Writing?";
 "projectEditableList.delete" = "Delete";
 "projectEditableList.deleteForever" = "Delete Forever";
-"projectEditableList.deleteMessage" = "Delete moves the project to Trash where it can be restored. Delete Forever permanently removes the project.";
-"projectEditableList.deleteForeverTitle" = "Delete Project Forever?";
+"projectEditableList.deleteMessage" = "Delete moves the writing to Trash where it can be restored. Delete Forever permanently removes the writing.";
+"projectEditableList.deleteForeverTitle" = "Delete Writing Forever?";
 "projectEditableList.deleteForeverSingleWarning" = "\"%@\" will be permanently deleted. This cannot be undone.";
-"projectEditableList.deleteForeverMultipleWarning" = "%d projects will be permanently deleted. This cannot be undone.";
+"projectEditableList.deleteForeverMultipleWarning" = "%d items will be permanently deleted. This cannot be undone.";
 
 /* CommentDetailView */
 "commentDetail.save" = "Save";
@@ -2068,14 +2095,14 @@
 "fileList.share" = "Share";
 
 /* Project Trash Bin - New Keys */
-"projectTrash.title" = "Project Trash";
-"projectTrash.empty" = "No deleted projects";
+"projectTrash.title" = "Deleted Writing";
+"projectTrash.empty" = "There is no deleted writing";
 "projectTrash.putBack" = "Put Back";
 "projectTrash.deleteForever" = "Delete Forever";
-"projectTrash.putBackConfirm" = "Restore this project to the project list?";
-"projectTrash.deleteForeverConfirm" = "Permanently delete this project? This action cannot be undone.";
+"projectTrash.putBackConfirm" = "Restore this writing to My Writing?";
+"projectTrash.deleteForeverConfirm" = "Permanently delete this writing? This action cannot be undone.";
 "projectTrash.deleteDeferred.title" = "Sync Finishing";
-"projectTrash.deleteDeferred.message" = "This device is still finishing a sync pass, so the project was not deleted here. Try again in a moment, or wait for the deletion from another device to arrive.";
+"projectTrash.deleteDeferred.message" = "This device is still finishing a sync pass, so the writing was not deleted here. Try again in a moment, or wait for the deletion from another device to arrive.";
 
 /* FormattingToolbar */
 "formattingToolbar.comingSoon.title" = "Coming Soon";
@@ -2118,7 +2145,7 @@
 "moveDestination.noFolders.message" = "All folders are either the current folder or not valid destinations.";
 
 /* ProjectDetailView (additional keys) */
-"projectDetail.name.placeholder" = "Project Name";
+"projectDetail.name.placeholder" = "Writing Name";
 "projectDetail.author.placeholder" = "Author Name";
 "projectDetail.stylesheet.picker" = "Stylesheet";
 
@@ -2158,11 +2185,11 @@
 "export.folder.dialog.message" = "Export all %d file(s) combined as one document";
 
 // MARK: - Copy to Project
-"export.copyToProject" = "Copy to Project…";
-"copyToProject.title" = "Copy to Project";
+"export.copyToProject" = "Copy to Writing…";
+"copyToProject.title" = "Copy to Writing";
 "copyToProject.section.header" = "Copy %d file(s) to:";
-"copyToProject.noProjects.title" = "No Projects Available";
-"copyToProject.noProjects.message" = "There are no other %@ projects to copy to. Create another project of the same type first.";
+"copyToProject.noProjects.title" = "No Writing Available";
+"copyToProject.noProjects.message" = "There is no other %@ writing to copy to. Create more writing of the same type first.";
 "copyToProject.success.title" = "Files Copied";
 "copyToProject.success.single" = "%d file copied";
 "copyToProject.success.multiple" = "%d files copied";
@@ -2179,7 +2206,7 @@
 
 /* Navigation */
 "navigation.back" = "Back";
-"navigation.backLongPressHint" = "Long press to return to project list";
+"navigation.backLongPressHint" = "Long press to return to writing list";
 
 /* Folder Move Destination Picker */
 "folderMoveDestination.moveFolder" = "Move Folder";
@@ -2360,7 +2387,7 @@
 
 // Add Project / Project Detail - Story Structure
 "addProject.storyStructure" = "Story Structure";
-"addProject.storyStructureAccessibility" = "Select the story structure for your project";
+"addProject.storyStructureAccessibility" = "Select the story structure for your writing";
 
 
 // Editor Scene Details
@@ -2386,7 +2413,7 @@
 "headerfooter.target.centre" = "Centre Field";
 "headerfooter.target.right" = "Right Field";
 "headerFooter.notEnabled.title" = "Headers & Footers Not Enabled";
-"headerFooter.notEnabled.message" = "Enable headers or footers in Page Setup in your project's settings before editing their content.";
+"headerFooter.notEnabled.message" = "Enable headers or footers in Page Setup in your writing's settings before editing their content.";
 
 /* Front Matter Settings */
 "frontMatter.settings.title" = "Front Matter";
@@ -2492,6 +2519,11 @@
 "whatsNew.update.title" = "Writing Shed Pro Updated";
 "whatsNew.update.message" = "Writing Shed Pro has been updated to version %@.";
 "whatsNew.update.view" = "What’s New";
+
+/* Writing terminology update */
+"writingTerminology.title" = "Projects are now Writing";
+"writingTerminology.message" = "We’ve made Writing Shed Pro feel a little more natural. Nothing has been removed or moved—your folders, files, settings and existing work remain exactly where you left them. Only the name has changed.";
+"writingTerminology.continue" = "Continue to My Writing";
 
 /* Missing static localization keys from code usage */
 "accessibility.cancel" = "Cancel";
@@ -2728,7 +2760,7 @@
 "glossaryList.sort.referenceCount" = "Most Used";
 "glossaryList.addTerm" = "Add Term";
 "glossaryList.empty.title" = "No Glossary Terms";
-"glossaryList.empty.description" = "Add terms to build your project glossary.";
+"glossaryList.empty.description" = "Add terms to build your writing glossary.";
 "glossaryList.summary.total" = "Total Terms";
 "glossaryList.summary.unreferenced" = "Unreferenced";
 "glossaryList.edit" = "Edit";
@@ -3188,7 +3220,7 @@
 "sync.status.lastSynced" = "Last synced %@";
 "sync.recovery.blocked.banner" = "Sync blocked. CloudKit rejected the last export. Go to Settings → Sync Troubleshooting → Contact Support before making more changes.";
 "project.deleteForever.saveFailed.title" = "Delete Failed";
-"project.deleteForever.saveFailed.message" = "The project was not permanently deleted because the local save failed: %@";
+"project.deleteForever.saveFailed.message" = "The writing was not permanently deleted because the local save failed: %@";
 
 // MARK: - Menu Bar
 "menu.help.userGuide" = "Writing Shed Pro User Guide";
@@ -3197,7 +3229,7 @@
 "analyst.error.subscriptionInactive" = "Manuscript Analyst subscription required. Start your free trial in Settings.";
 "analyst.error.localStoreKitUnsupported" = "Local Xcode StoreKit transactions cannot be verified by the Manuscript Analyst server. Test the subscription with an Apple Sandbox account or TestFlight.";
 "analyst.error.appUpdateRequired" = "Update Writing Shed Pro from the App Store before using Manuscript Analyst.";
-"analyst.error.projectNotFound" = "Could not find the project for this file.";
+"analyst.error.projectNotFound" = "Could not find the writing for this file.";
 "analyst.error.noContent" = "No content to analyze. Add text to your file first.";
 "analyst.error.invalidEndpoint" = "Analysis service is misconfigured.";
 "analyst.error.invalidResponse" = "Received invalid response from analysis service.";

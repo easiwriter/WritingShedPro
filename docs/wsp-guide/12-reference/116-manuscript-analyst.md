@@ -38,7 +38,7 @@ The Second Reading ends with an overall assessment of the piece's distinctive qu
 
 ### Adapting to the Writing Type
 
-The Analyst changes its emphasis to suit the project:
+The Analyst changes its emphasis to suit the writing:
 
 - **Poetry**: voice, imagery, diction, line breaks, rhythm, sound, form, restraint, and emotional coherence
 - **Prose**: clarity, organisation, transitions, exposition, voice, and reader engagement

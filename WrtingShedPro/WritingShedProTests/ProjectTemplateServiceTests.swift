@@ -22,6 +22,20 @@ final class ProjectTemplateServiceTests: XCTestCase {
     }
     
     // MARK: - Test Flat Folder Structure
+
+    func testCreateDefaultFoldersForBlankWriting() throws {
+        let project = Project(name: "Test Blank", type: .blank)
+        modelContext.insert(project)
+
+        ProjectTemplateService.createDefaultFolders(for: project, in: modelContext)
+
+        let rootFolders = (project.folders ?? []).filter { $0.parentFolder == nil }
+        XCTAssertEqual(rootFolders.map(\.name), ["Files"])
+        let filesFolder = try XCTUnwrap(rootFolders.first)
+        XCTAssertTrue(FolderCapabilityService.canAddFile(to: filesFolder))
+        XCTAssertFalse(FolderCapabilityService.canAddSubfolder(to: filesFolder))
+        XCTAssertFalse(FolderCapabilityService.isContentFolder(filesFolder))
+    }
     
     func testCreateDefaultFoldersForPoetryProject() throws {
         // Given a poetry project

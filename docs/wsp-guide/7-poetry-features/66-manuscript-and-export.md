@@ -1,6 +1,6 @@
 # Manuscript and Export (Poetry)
 
-This guide covers how Writing Shed Pro assembles Poetry project content into a manuscript for export.
+This guide covers how Writing Shed Pro assembles Poetry writing content into a manuscript for export.
 
 ## How Poetry Manuscripts Are Assembled
 
@@ -24,7 +24,7 @@ The manuscript follows this order exactly.
 By default, all poems are included. You can exclude individual poems:
 1. Open the poem's context menu
 2. Toggle **Include in Manuscript** off
-3. The poem stays in your project but is skipped during assembly
+3. The poem stays in your writing but is skipped during assembly
 
 This is useful for unfinished work, experiments, or poems earmarked for a different collection.
 
@@ -109,7 +109,7 @@ For submissions and chapbooks, use **Page Break** as the section break style. Mo
 Arrange your poems thoughtfully before exporting. The sequence of poems in a collection or manuscript is a creative decision — it shapes how readers experience your work.
 
 ### Exclude Experiments
-Use the **Include in Manuscript** toggle to keep exploratory drafts in your project without cluttering the export.
+Use the **Include in Manuscript** toggle to keep exploratory drafts in your writing without cluttering the export.
 
 ### Check Line Breaks in PDF
 Always preview the PDF to ensure long lines wrap as intended. Adjust page margins if lines are breaking awkwardly.

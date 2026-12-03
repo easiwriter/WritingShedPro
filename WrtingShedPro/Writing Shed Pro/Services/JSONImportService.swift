@@ -28,7 +28,7 @@ public enum ImportError: Error, LocalizedError {
         case .invalidData:
             return "The selected file contains invalid import data."
         case .decodingFailed:
-            return "The selected file could not be decoded as a Writing Shed Pro project."
+            return "The selected file could not be decoded as Writing Shed Pro writing."
         case .fileNotFound:
             return "The selected file could not be found."
         case .projectLimit:
@@ -41,7 +41,7 @@ public enum ImportError: Error, LocalizedError {
                 comment: "Unable to verify project import access"
             )
         case .unknownError:
-            return "The project could not be imported."
+            return "The writing could not be imported."
         }
     }
 }
@@ -2311,6 +2311,8 @@ class JSONImportService {
     /// Get the content folder name for a project type
     private func contentFolderName(for projectType: ProjectType) -> String {
         switch projectType {
+        case .blank:
+            return "Files"
         case .poetry:
             return "Poems"
         case .fiction:
@@ -2328,6 +2330,8 @@ class JSONImportService {
         let folderNames: [String]
         
         switch project.type {
+        case .blank:
+            folderNames = ["Files"]
         case .prose:
             folderNames = [
                 "Manuscript",

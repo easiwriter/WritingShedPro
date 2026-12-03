@@ -2,10 +2,10 @@
 
 This tutorial covers the complete submission workflow in Writing Shed Pro — from setting up publications to tracking responses. You'll learn to manage submissions, set notification reminders, and handle simultaneous submissions.
 
-**Time**: 20–30 minutes  
-**Project Type**: Poetry (works similarly for Fiction and Drama)  
-**Difficulty**: Intermediate  
-**Prerequisites**: A project with finished work ready to submit
+**Time**: 20–30 minutes<br>
+**Writing Type**: Poetry (works similarly for Fiction and Drama)<br>
+**Difficulty**: Intermediate<br>
+**Prerequisites**: A piece of writing with finished work ready to submit
 
 ## What You'll Learn
 
@@ -150,10 +150,10 @@ If a publication accepts work that you also submitted elsewhere:
 
 ## Step 7: View Your Submission History
 
-To see all publication submissions for the project at a glance:
+To see all publication submissions for the writing at a glance:
 
-1. Return to the project list
-2. Open the project's **Details** menu (the ellipsis button)
+1. Return to the writing list
+2. Open the writing's **Details** menu (the ellipsis button)
 3. Choose **Show Publication History**
 4. Review the table, which shows:
    - Text file name

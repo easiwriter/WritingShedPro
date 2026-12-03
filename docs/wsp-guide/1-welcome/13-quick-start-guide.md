@@ -1,29 +1,32 @@
 # Quick Start Guide
 
-Get writing in Writing Shed Pro in just five minutes. This guide creates your first project and file, then shows where the rest of the workflow leads.
+Get writing in Writing Shed Pro in just five minutes. This guide creates your first writing and file, then shows where the rest of the workflow leads.
 
 [Watch the video](wspvideo:quick-start-guide)
 
-## Step 1: Create a Project
+## Step 1: Create a Writing
 
-When you first open Writing Shed Pro, you'll see an empty project list.
+When you first open Writing Shed Pro, you'll see an empty writing list.
 
 1. Tap the **+** button in the toolbar
-2. Enter a name for your project (e.g., "My First Project")
-3. Choose a project type:
+2. Enter a name for your writing (e.g., "My First Writing")
+3. Choose a writing type:
+   - **Blank** for a simple list of files and the editor, without manuscript or publication tools
    - **Prose** for general writing
    - **Poetry** for poems and verse
    - **Fiction** for stories and novels — then choose **Novel**, **Short Fiction**, or **Verse Novel**
    - **Drama** for scripts and plays
-4. Optionally select a **story structure** for Fiction and Drama projects (Freeform, Three-Act, Monomyth, or Hero's Inner Journey). See [Fiction Mode Overview](../8-fiction-features/71-fiction-mode-overview.md) for details.
+4. Optionally select a **story structure** for Fiction and Drama writing (Freeform, Three-Act, Monomyth, or Hero's Inner Journey). See [Fiction Mode Overview](../8-fiction-features/71-fiction-mode-overview.md) for details.
 5. Choose a **stylesheet** to control formatting when you export or print. See [Stylesheet Editor](../11-advanced-features/102-stylesheet-editor.md) for details.
 6. Tap **Create**
 
-Your new project appears in the list. Tap it to open.
+Your new writing appears in the list. Tap it to open.
+
+If you begin with Blank, you can later choose **Convert Writing Type…** from its options menu to add the structure and tools for Prose, Poetry, Fiction, or Drama. Conversion preserves your files and is one way only.
 
 ## Step 2: Understand Workflow Status
 
-Every file in your project has a workflow status that organises it automatically:
+Files in Prose, Poetry, Fiction, and Drama writing have a workflow status that organises them automatically:
 
 - **Draft** – Works in progress
 - **Ready** – Completed and polished
@@ -31,14 +34,14 @@ Every file in your project has a workflow status that organises it automatically
 - **Published** – Accepted or published work
 - **Trash** – Deleted items (can be restored)
 
-Poetry and short fiction projects also include:
+Blank writing skips workflow status and opens directly to its files. Poetry and short fiction writing also include:
 - **Collections** – Group related files together
 - **Publications** – Magazines, competitions, publishers, agents, and other destinations you submit to
 - **Submissions** – Track what you've sent where
 
 ## Step 3: Create Your First File
 
-1. Open your project
+1. Open your writing
 2. Tap the **+** button
 3. Enter a title for your file
 4. Tap **Create**
@@ -80,7 +83,7 @@ To see your save history, look at file versions in the file details view. The ve
 
 ## Step 6: Organize Your Work
 
-As you write more, keep things organized using workflow status:
+As you write more in Prose, Poetry, Fiction, or Drama, keep things organized using workflow status. Blank writing always keeps its files together in one simple list.
 
 ### Workflow Status
 Every file has a status that tracks where it is in your writing process:
@@ -108,13 +111,14 @@ Writing Shed Pro is designed to keep the stages after drafting connected to the 
 4. **Export or print** — produce the format requested by a reader, editor, competition, or publisher.
 5. **Submit and track** — record the destination, deadline, date sent, and files included in each submission.
 
-Nothing is moved out of the project to complete these stages, so the manuscript and its submission history remain connected.
+Nothing is moved out of the writing to complete these stages, so the manuscript and its submission history remain connected.
 
 ## What's Next?
 
 Choose the route that matches your work:
 
-- **Prose** — [Large Prose Project](../2-tutorials/139-tutorial-large-prose-project.md)
+- **Blank** — keep creating files and use the editor without a manuscript workflow
+- **Prose** — [Large Prose Writing](../2-tutorials/139-tutorial-large-prose-project.md)
 - **Poetry** — [Your First Poem](../2-tutorials/131-tutorial-first-poem.md) or [Create a Poetry Chapbook](../2-tutorials/132-tutorial-poetry-chapbook.md)
 - **Fiction** — [Planning a Novel](../2-tutorials/133-tutorial-planning-novel.md), [Short Fiction](../2-tutorials/134-tutorial-short-fiction.md), or [Verse Novel](../2-tutorials/135-tutorial-verse-novel.md)
 - **Drama** — [Your First Script](../2-tutorials/136-tutorial-first-script.md)
@@ -126,14 +130,15 @@ For a general tour, see [The Interface Tour](../3-getting-started/23-the-interfa
 
 The purchase system depends on the version of Writing Shed Pro that you originally obtained:
 
-- **Before version 19**: the legacy system lets you create one project of each type with one file per project. One-time module purchases or the All-in Bundle remove those limits.
-- **Version 19 and later**: a one-time 10-Day Free Trial provides all core writing features. After it expires, your work remains readable, but Full Access is required to create or change content, import, print, or export.
+- **Blank writing**: one Blank writing with unlimited files remains free to create and edit. Full Access adds more Blank writing plus advanced export and printing.
+- **Before version 19**: legacy purchases continue to provide their original access.
+- **Version 19 and later**: a one-time 10-Day Free Trial provides all core writing features. After it expires, specialized writing remains readable and Full Access is required to create or change it.
 
 See [Purchases and Access](../12-reference/117-purchases-and-access.md) for full details.
 
 ## See Also
 - [Introduction](11-introduction.md)
-- [Creating Your First Project](../3-getting-started/22-creating-your-first-project.md)
+- [Creating Your First Writing](../3-getting-started/22-creating-your-first-project.md)
 - [The Editor](../5-writing/41-the-editor.md)
 - [Purchases and Access](../12-reference/117-purchases-and-access.md)
 

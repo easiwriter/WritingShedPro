@@ -9,6 +9,8 @@ import Foundation
 
 enum AppUpdateDetector {
     private static let lastLaunchedVersionKey = "lastLaunchedMarketingVersion"
+    private static let writingTerminologyNoticeEligibilityKey = "writingTerminologyNoticeEligibility"
+    private static let hasPresentedWritingTerminologyNoticeKey = "hasPresentedWritingTerminologyNotice"
 
     static var currentVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
@@ -28,6 +30,29 @@ enum AppUpdateDetector {
 
     static func markPresented(version: String, defaults: UserDefaults = .standard) {
         defaults.set(version, forKey: lastLaunchedVersionKey)
+    }
+
+    static func shouldPresentWritingTerminologyNotice(
+        hasExistingWriting: Bool,
+        defaults: UserDefaults = .standard
+    ) -> Bool {
+        guard !defaults.bool(forKey: hasPresentedWritingTerminologyNoticeKey) else {
+            return false
+        }
+
+        if defaults.object(forKey: writingTerminologyNoticeEligibilityKey) == nil {
+            let hasLaunchedPreviousVersion = defaults.string(forKey: lastLaunchedVersionKey) != nil
+            defaults.set(
+                hasLaunchedPreviousVersion || hasExistingWriting,
+                forKey: writingTerminologyNoticeEligibilityKey
+            )
+        }
+
+        return defaults.bool(forKey: writingTerminologyNoticeEligibilityKey)
+    }
+
+    static func markWritingTerminologyNoticePresented(defaults: UserDefaults = .standard) {
+        defaults.set(true, forKey: hasPresentedWritingTerminologyNoticeKey)
     }
 }
 

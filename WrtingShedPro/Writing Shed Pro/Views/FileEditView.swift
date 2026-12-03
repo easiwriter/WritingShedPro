@@ -2136,7 +2136,9 @@ struct FileEditView: View {
     /// Back matter files and TOC files are read-only
     /// Also read-only when previewing in alternate format (to prevent accidental edits to preview content)
     private var isFileEditable: Bool {
-        guard EntitlementManager.shared.canModifyContent else {
+        let projectType = file.project?.type ?? file.parentFolder?.resolvedProject?.type
+        guard projectType.map({ EntitlementManager.shared.canModifyContent(for: $0) })
+            ?? EntitlementManager.shared.canModifyContent else {
             return false
         }
 
@@ -2154,7 +2156,8 @@ struct FileEditView: View {
     private func presentExpiredTrialPromptIfNeeded() {
         guard EntitlementManager.shared.isCoreReadOnly,
               upgradePromptReason == nil,
-              let projectType = file.project?.type else { return }
+              let projectType = file.project?.type,
+              projectType != .blank else { return }
         upgradePromptReason = .fileLimit(projectType: projectType)
     }
 
@@ -2273,7 +2276,7 @@ struct FileEditView: View {
                 presentExpiredTrialPromptIfNeeded()
             }
             .onChange(of: EntitlementManager.shared.canModifyContent) { wasEditable, isEditable in
-                guard wasEditable, !isEditable else { return }
+                guard wasEditable, !isEditable, file.project?.type != .blank else { return }
                 flushPendingEditorChanges(reason: "editor-access-expired-flush")
                 textViewCoordinator.textView?.resignFirstResponder()
                 presentExpiredTrialPromptIfNeeded()
@@ -7376,7 +7379,7 @@ struct FileEditView: View {
             #if DEBUG
             print("❌ Could not find project for file")
             #endif
-            printErrorMessage = "Unable to find project"
+            printErrorMessage = "Unable to find writing"
             showPrintError = true
             return
         }

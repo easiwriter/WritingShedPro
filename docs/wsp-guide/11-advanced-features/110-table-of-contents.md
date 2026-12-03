@@ -13,7 +13,7 @@ A Table of Contents provides readers with a navigational overview of your manusc
 
 ## How the TOC Works
 
-The Table of Contents is generated based on your project structure:
+The Table of Contents is generated based on your writing structure:
 
 1. **Front Matter** folder contents (if included)
 2. **Manuscript** folder structure:
@@ -90,7 +90,7 @@ Writing Shed Pro supports two approaches:
 - Generated from your folder/file structure
 - Updates automatically when you reorganize
 - Page numbers recalculate with each export
-- **Recommended** for most projects
+- **Recommended** for most writing
 
 ### Manual TOC
 

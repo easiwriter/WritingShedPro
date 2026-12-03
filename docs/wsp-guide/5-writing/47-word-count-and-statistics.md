@@ -28,16 +28,16 @@ Body Matter totals now appear directly in manuscript navigation:
 
 This gives you quick progress visibility without opening each item.
 
-## Project-Level Counts
+## Writing-Level Counts
 
-For a broader project view:
+For a broader writing view:
 
-1. Open project settings
+1. Open writing settings
 2. Select **Statistics**
 3. See totals across all files
 
-### Project Statistics Include
-- Total words in project
+### Writing Statistics Include
+- Total words in writing
 - Total files
 - Words per folder
 - Growth over time (if tracked)
@@ -104,6 +104,6 @@ When you need to report statistics:
 ## See Also
 - [The Editor](41-the-editor.md)
 - [Syllable Counting](../7-poetry-features/62-syllable-counting.md)
-- [Project Settings](../4-projects/33-project-settings.md)
+- [Writing Settings](../4-projects/33-project-settings.md)
 
 ---

@@ -898,6 +898,8 @@ class MigrationService {
     
     private static func populateBodyMatter(project: Project, context: ModelContext) {
         switch project.type {
+        case .blank:
+            return
         case .poetry:
             // Poetry: set all PoetryCollections as body matter
             let collections = (project.poetryCollections ?? [])

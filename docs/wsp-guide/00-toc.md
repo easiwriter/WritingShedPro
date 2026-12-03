@@ -14,19 +14,19 @@
 - [Writing Your First Script](2-tutorials/136-tutorial-first-script.md)
 - [Submitting Your Work](2-tutorials/137-tutorial-submitting-work.md)
 - [Formatting a Professional Manuscript](2-tutorials/138-tutorial-professional-manuscript.md)
-- [Organizing a Large Prose Project](2-tutorials/139-tutorial-large-prose-project.md)
+- [Organizing a Large Prose Writing](2-tutorials/139-tutorial-large-prose-project.md)
 
 ## 3. Getting Started
 - [Installation](3-getting-started/21-installation.md)
-- [Creating Your First Project](3-getting-started/22-creating-your-first-project.md)
+- [Creating Your First Writing](3-getting-started/22-creating-your-first-project.md)
 - [The Interface Tour](3-getting-started/23-the-interface-tour.md)
 - [iCloud Sync](3-getting-started/24-icloud-sync.md)
 - [Application Settings](3-getting-started/25-application-settings.md)
 
-## 4. Projects
-- [Project Types](4-projects/31-project-types-overview.md)
-- [Creating Projects](4-projects/32-creating-projects.md)
-- [Project Settings](4-projects/33-project-settings.md)
+## 4. Writing
+- [Writing Types](4-projects/31-project-types-overview.md)
+- [Creating Writing](4-projects/32-creating-projects.md)
+- [Writing Settings](4-projects/33-project-settings.md)
 - [Folders and Files](4-projects/34-folders-and-files.md)
 - [Organizing Your Work](4-projects/35-organizing-your-work.md)
 - [Manuscript Structure](4-projects/36-manuscript-structure.md)

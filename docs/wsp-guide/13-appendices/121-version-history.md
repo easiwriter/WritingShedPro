@@ -10,7 +10,7 @@ A record of Writing Shed Pro releases and their major changes.
 The initial public release of Writing Shed Pro.
 
 **Features**:
-- Four project types: Prose, Poetry, Fiction, Drama
+- Four writing types: Prose, Poetry, Fiction, Drama
 - iCloud sync across devices
 - iOS/iPadOS 17+ and macOS 14+ support
 - Full-featured text editor

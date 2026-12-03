@@ -4,11 +4,11 @@ Page Setup controls how your documents appear when exported or printed. Configur
 
 ## Accessing Page Setup
 
-1. Open your project
-2. Go to **Project Settings**
+1. Open your writing
+2. Go to **Writing Settings**
 3. Select **Page Setup**
 
-Page setup applies to the entire project.
+Page setup applies to the entire writing.
 
 ## Paper Size
 

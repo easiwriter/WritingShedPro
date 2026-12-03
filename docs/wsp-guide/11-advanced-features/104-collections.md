@@ -1,6 +1,6 @@
 # Poetry Collections
 
-Poetry Collections let you group related poems together as first-class entities in your Poetry project. Each collection has its own name, synopsis, and list of linked poems, and can be included in your manuscript's body matter for export.
+Poetry Collections let you group related poems together as first-class entities in your Poetry writing. Each collection has its own name, synopsis, and list of linked poems, and can be included in your manuscript's body matter for export.
 
 ## What Are Poetry Collections?
 
@@ -20,9 +20,9 @@ A Poetry Collection is a dedicated grouping of poems for a specific purpose:
 
 ## Where Collections Appear
 
-Collections are available **only in Poetry projects**. Access them through the dedicated **Collections** folder in the project sidebar.
+Collections are available **only in Poetry writing**. Access them through the dedicated **Collections** folder in the writing sidebar.
 
-**Note**: Fiction and Drama projects use chapters, books, or acts to organize their content. The Collections folder is not available in those project types.
+**Note**: Fiction and Drama writing use chapters, books, or acts to organize their content. The Collections folder is not available in those writing types.
 
 ## Creating a Collection
 
@@ -162,7 +162,7 @@ Collect all poems about nature, all sonnets, all work from a particular period, 
 If you're upgrading from version 1.0, your existing collections are automatically migrated to the new Poetry Collection model. The migration:
 - Converts old submission-based collections to dedicated PoetryCollection entities
 - Preserves all poem links
-- Removes the Collections folder from non-Poetry projects (Fiction, Short Fiction)
+- Removes the Collections folder from non-Poetry writing (Fiction, Short Fiction)
 
 ## Troubleshooting
 
@@ -172,8 +172,8 @@ If you're upgrading from version 1.0, your existing collections are automaticall
 - Restore from Trash if needed
 
 ### Can't Find Collections Folder
-- Collections are only available in Poetry projects
-- If you're in a Fiction or Drama project, use chapters, books, or acts instead
+- Collections are only available in Poetry writing
+- If you're in a Fiction or Drama writing, use chapters, books, or acts instead
 
 ### Can't Add to Collection
 - Ensure the poem exists in the Poems folder

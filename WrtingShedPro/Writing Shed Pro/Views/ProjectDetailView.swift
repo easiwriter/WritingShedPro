@@ -12,8 +12,13 @@ struct ProjectDetailView: View {
     @State private var editedName = ""
 
     var body: some View {
-        // Main content: FolderListView
-        FolderListView(project: project)
+        Group {
+            if project.type == .blank {
+                BlankWritingView(project: project)
+            } else {
+                FolderListView(project: project)
+            }
+        }
         .sheet(isPresented: $showProjectInfo) {
             ProjectInfoSheet(
                 project: project,
@@ -47,7 +52,7 @@ struct ProjectDetailView: View {
     }
 
     private func deleteProject() {
-        guard EntitlementManager.shared.canModifyContent else { return }
+        guard EntitlementManager.shared.canModifyContent(for: project.type) else { return }
         let reason = "project-detail-trash"
         guard let ensemblesContainer = Write_App.activeEnsemblesContainer,
               !EnsemblesSaveGate.canSaveNow(reason: reason) else {
@@ -190,7 +195,7 @@ struct ProjectInfoSheet: View {
                 HStack {
                     Text(NSLocalizedString("projectDetail.type", comment: "Field label for project type"))
                     Spacer()
-                    Text((project.type).rawValue.capitalized)
+                    Text(project.type.localizedName)
                 }
 
                 fictionClassPicker
@@ -403,7 +408,7 @@ struct ProjectInfoSheet: View {
     // MARK: - Helper Methods
 
     private func saveAndClose() {
-        guard EntitlementManager.shared.canModifyContent else { return }
+        guard EntitlementManager.shared.canModifyContent(for: project.type) else { return }
         let trimmedName: String = editedName.trimmingCharacters(in: .whitespaces)
 
         if trimmedName.isEmpty {
@@ -472,7 +477,7 @@ struct ProjectInfoSheet: View {
     }
 
     private func validateAndUpdateName(_ newName: String) {
-        guard EntitlementManager.shared.canModifyContent else { return }
+        guard EntitlementManager.shared.canModifyContent(for: project.type) else { return }
         // Validate name
         do {
             try NameValidator.validateProjectName(newName)
@@ -484,5 +489,37 @@ struct ProjectInfoSheet: View {
 
         // Update name if valid
         project.name = newName
+    }
+}
+
+private struct BlankWritingView: View {
+    let project: Project
+    @Query private var filesFolders: [Folder]
+
+    init(project: Project) {
+        self.project = project
+        let projectID = project.id
+        _filesFolders = Query(
+            filter: #Predicate<Folder> { folder in
+                folder.project?.id == projectID && folder.name == "Files"
+            }
+        )
+    }
+
+    var body: some View {
+        if let filesFolder = filesFolders.first {
+            FolderFilesView(folder: filesFolder)
+        } else {
+            ContentUnavailableView(
+                NSLocalizedString("blankWriting.filesUnavailable.title", comment: "Blank writing files unavailable"),
+                systemImage: "folder.badge.questionmark",
+                description: Text(
+                    NSLocalizedString(
+                        "blankWriting.filesUnavailable.message",
+                        comment: "Blank writing files unavailable explanation"
+                    )
+                )
+            )
+        }
     }
 }
