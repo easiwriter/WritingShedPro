@@ -657,6 +657,20 @@ struct LegacyFormattedTextEditor: UIViewRepresentable {
         let tapGesture = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handleTap(_:)))
         tapGesture.delegate = context.coordinator
         textView.addGestureRecognizer(tapGesture)
+
+        #if !targetEnvironment(macCatalyst)
+        let selectionDragMonitor = UILongPressGestureRecognizer(
+            target: context.coordinator,
+            action: #selector(Coordinator.handleSelectionDragMonitor(_:))
+        )
+        selectionDragMonitor.cancelsTouchesInView = false
+        selectionDragMonitor.delegate = context.coordinator
+        textView.addGestureRecognizer(selectionDragMonitor)
+
+        let selectionEditMenuInteraction = UIEditMenuInteraction(delegate: nil)
+        textView.addInteraction(selectionEditMenuInteraction)
+        context.coordinator.selectionEditMenuInteraction = selectionEditMenuInteraction
+        #endif
         
         // Add pinch gesture recognizer for zoom (with reduced speed)
         let pinchGesture = UIPinchGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handlePinch(_:)))
@@ -688,22 +702,19 @@ struct LegacyFormattedTextEditor: UIViewRepresentable {
         textView.addGestureRecognizer(panGesture)
         
         // Configure for rich text
-        // On iPad/Catalyst, disable system editing attributes to prevent the formatting menu
-        // and extra text-services work. WSP applies rich text through its own toolbar.
+        // Keep native iOS and iPadOS edit-menu formatting available.
         #if targetEnvironment(macCatalyst)
         textView.allowsEditingTextAttributes = false
-        #elseif os(iOS)
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            textView.allowsEditingTextAttributes = false
-        } else {
-            textView.allowsEditingTextAttributes = true
-        }
         #else
         textView.allowsEditingTextAttributes = true
         #endif
         
-        // Disable system formatting menu (we have our own toolbar)
+        // Match the native insertion menu on iPhone and iPad.
+        #if targetEnvironment(macCatalyst)
         textView.shouldHideSystemFormattingMenu = true
+        #else
+        textView.shouldHideSystemFormattingMenu = false
+        #endif
         
         // TODO: Suppress drag handles on images/attachments
         // The drag handles (lollipop handles) appear when tapping on images in iOS
@@ -1203,6 +1214,7 @@ struct LegacyFormattedTextEditor: UIViewRepresentable {
         var pendingInsertionAttributes: [NSAttributedString.Key: Any]?
         var lastUserTextChangeTime: Date?
         var isLiveTypingSimpleInsertion = false
+        var selectionEditMenuInteraction: UIEditMenuInteraction?
         fileprivate static let simpleTypingIdleDelay: TimeInterval = 1.5
         private var pendingSimpleTypingSelectionWorkItem: DispatchWorkItem?
         #if targetEnvironment(macCatalyst)
@@ -2352,6 +2364,39 @@ struct LegacyFormattedTextEditor: UIViewRepresentable {
             #endif
         }
 
+        @objc func handleSelectionDragMonitor(_ gesture: UILongPressGestureRecognizer) {
+            guard let textView = gesture.view as? UITextView else { return }
+
+            switch gesture.state {
+            case .began:
+                textView.panGestureRecognizer.isEnabled = false
+            case .ended:
+                textView.panGestureRecognizer.isEnabled = true
+                presentSelectionEditMenu(in: textView, at: gesture.location(in: textView))
+            case .cancelled:
+                textView.panGestureRecognizer.isEnabled = true
+            default:
+                break
+            }
+        }
+
+        private func presentSelectionEditMenu(in textView: UITextView, at sourcePoint: CGPoint) {
+            DispatchQueue.main.async { [weak self, weak textView] in
+                guard let self, let textView else { return }
+                guard textView.window != nil else { return }
+                guard let selectionEditMenuInteraction else {
+                    assertionFailure("Selection edit menu interaction is not configured")
+                    return
+                }
+
+                let configuration = UIEditMenuConfiguration(
+                    identifier: nil,
+                    sourcePoint: sourcePoint
+                )
+                selectionEditMenuInteraction.presentEditMenu(with: configuration)
+            }
+        }
+
         
         @objc func handlePan(_ gesture: UIPanGestureRecognizer) {
             guard let textView = gesture.view as? UITextView else { return }
@@ -2418,6 +2463,10 @@ struct LegacyFormattedTextEditor: UIViewRepresentable {
         // MARK: - UIGestureRecognizerDelegate
         
         func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+            if gestureRecognizer is UILongPressGestureRecognizer {
+                return !(otherGestureRecognizer is UIPanGestureRecognizer)
+            }
+
             // Allow our tap gesture to work alongside the text view's built-in gestures
             return true
         }
@@ -2973,6 +3022,11 @@ private class CustomTextView: UITextView, UIGestureRecognizerDelegate {
         #selector(UIResponderStandardEditActions.cut(_:)),
         #selector(UIResponderStandardEditActions.copy(_:)),
         #selector(UIResponderStandardEditActions.paste(_:)),
+        #selector(UIResponderStandardEditActions.select(_:)),
+        #selector(UIResponderStandardEditActions.selectAll(_:)),
+        #selector(UIResponderStandardEditActions.toggleBoldface(_:)),
+        #selector(UIResponderStandardEditActions.toggleItalics(_:)),
+        #selector(UIResponderStandardEditActions.toggleUnderline(_:)),
         Selector(("_lookup:")),  // Look Up action - internal Apple selector
         Selector(("_promptForReplace:")),  // Spelling replacement action
         Selector(("replace:")),  // Replace selected text action
