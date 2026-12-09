@@ -34,9 +34,9 @@ Extracted from the in-app user guide. For use by support agents answering user q
 
 ---
 
-## 2. PROJECT TYPES
+## 2. WRITING TYPES
 
-Four project types. **Cannot be changed after creation** — user must copy content to a new project of a different type.
+Writing Shed Pro supports Prose, Poetry, Fiction, Drama, Blank Writing, and Journals. Prose, Poetry, Fiction, and Drama projects **cannot be changed after creation** — the user must copy content to a new project of a different type.
 
 | Type | Purpose | Special Tools |
 |------|---------|---------------|
@@ -44,6 +44,8 @@ Four project types. **Cannot be changed after creation** — user must copy cont
 | **Poetry** | Poems, verse | Syllable counting, rhyme detection, stress analysis, 30+ form templates, verse highlighting, collections |
 | **Fiction** | Novel, Short Fiction, Verse Novel | Chapters/Books/Stories, Scenes/Episodes, Plot Elements, Characters, Locations, Story Structures |
 | **Drama** | Screenplays, stage plays | DML (Drama Markup Language), Film/Stage format toggle, Acts/Scenes, Story Structures |
+| **Blank Writing** | Simple, unstructured writing | One flat Files folder; can be converted once to Prose, Poetry, Fiction, or Drama |
+| **Journal** | Diaries, daily notes, and dated personal records | Year-bound entries, Timeline, Calendar, statistics, Day One import, whole-Journal export and backup |
 
 ### Fiction Sub-types
 - **Novel**: Chapters → Scenes
@@ -54,6 +56,42 @@ Four project types. **Cannot be changed after creation** — user must copy cont
 - **Freeform**: No predefined stages
 - **Three-Act Structure**: Setup, Confrontation, Resolution
 - **Monomyth (Vogler)**: 12 stages (Ordinary World, Call to Adventure, etc.)
+
+### Journals
+- **Purpose**: Date-based diaries, daily notes, travel logs, reading logs, work logs, and personal records.
+- **Year-bound**: Each Journal belongs to one year. Entries, Calendar navigation, Timeline, statistics, preview, print, and export stay within that year.
+- **Create**: Choose **Add Writing** > **Journal**, enter a name, select the year, and choose a stylesheet.
+- **Structure**: A Journal contains entries directly. It does not contain folders, files, manuscript sections, research areas, versions, submissions, or publications.
+- **Entry identity**: Entries use their date and time instead of filenames. More than one entry can exist on the same day.
+- **New entry**: Open the Journal, select **Calendar**, choose a date, then choose **New Entry**.
+- **Move entry**: Use the entry's calendar control to select another date in the same Journal year. Moving an entry preserves its time.
+- **Editing**: Entries support rich text, paragraph and character styles, lists, images and image properties, undo/redo, entry search and replace, spelling, zoom, and invisible characters.
+- **Not supported in entries**: Versions, footnotes, comments, submissions, publication tracking, workflow status, line numbers, or renaming.
+- **Timeline**: Lists active entries newest first with date, time, text preview, and up to three image previews. Timeline search and replace works across the whole Journal.
+- **Calendar**: Shows one month at a time, marks dates with entries, and stays within the Journal year.
+- **Statistics**: Shows total entries, days containing entries, current-month entries and words, year entries and words, and lifetime Journal words.
+- **Page setup**: Supports paper, margins, headers, footers, and page breaks between entries. Timeline Page Preview and Print use the same assembled content.
+- **Writing-list menu**: Includes Journal Details, Page Setup, whole-Journal Search and Replace, whole-Journal spelling, Select Stylesheet, and Export Journal.
+- **Deletion**: Uses the shared **Deleted Writing** workflow for restore and permanent deletion.
+- **Access**: Creation, import, and editing require an active trial, qualifying legacy access, or Full Access. Existing Journals remain readable after access expires.
+
+### Importing Journals from Day One
+1. Open **Settings**.
+2. Choose **Import Writing**.
+3. Select a Day One JSON export ZIP, expanded export folder, or JSON file.
+- Import preserves entry text, original local dates and times, ordering, supported Markdown formatting, and available photos.
+- An export containing multiple years creates one Journal per represented year.
+- Reimporting skips entries already identified by their Day One UUID and does not overwrite entries edited in Writing Shed Pro.
+- Weather, location, tags, favourites, activity, video, audio, and other unsupported metadata are not imported.
+
+### Journal Export and Backup
+- Choose **Export Journal** from the Journal's Writing-list menu.
+- Export the complete Journal or a selected date range as DOCX.
+- Page Preview and Print provide the PDF/print workflow.
+- Export retains rich text and images and uses the Journal stylesheet and page setup.
+- A WSP Journal backup preserves Journal data for restoration in Writing Shed Pro.
+- Use **Settings** > **Import Writing** to restore a WSP Journal backup.
+- Journal requires Writing Shed Pro 23.0 or later. Update every device to version 23 or later before relying on Journal synchronization.
 
 ---
 

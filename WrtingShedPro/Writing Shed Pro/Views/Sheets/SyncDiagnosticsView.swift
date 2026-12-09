@@ -157,9 +157,9 @@ struct SyncDiagnosticsView: View {
 
             if Write_App.isLocalRecoveryModeEnabled {
                 Button {
-                    prepareV4SourceAttach()
+                    prepareV5SourceAttach()
                 } label: {
-                    Label("Prepare Verified V4 Source Attach", systemImage: "checkmark.shield")
+                    Label("Prepare Verified V5 Source Attach", systemImage: "checkmark.shield")
                 }
                 .disabled(Write_App.activeEnsemblesContainer != nil || projectCount == 0)
 
@@ -510,10 +510,10 @@ struct SyncDiagnosticsView: View {
     }
 
     @MainActor
-    private func prepareV4SourceAttach() {
+    private func prepareV5SourceAttach() {
         guard Write_App.isLocalRecoveryModeEnabled,
               Write_App.activeEnsemblesContainer == nil else {
-            syncStatusMessage = "V4 source preparation requires isolated Local Recovery Mode."
+            syncStatusMessage = "V5 source preparation requires isolated Local Recovery Mode."
             return
         }
 
@@ -532,13 +532,13 @@ struct SyncDiagnosticsView: View {
               let files = counts["files"], files > 0,
               let versions = counts["versions"], versions > 0,
               versions * 10 >= files else {
-            syncStatusMessage = "V4 source preparation blocked: this store is empty or partial."
-            Write_App.logErrorToFile("🛑 [Ensembles] Refused to arm V4 source attach for counts=\(counts)")
+            syncStatusMessage = "V5 source preparation blocked: this store is empty or partial."
+            Write_App.logErrorToFile("🛑 [Ensembles] Refused to arm V5 source attach for counts=\(counts)")
             return
         }
 
-        guard createLocalSafetyBackup(reason: "prepare-v4-source-attach") != nil else {
-            syncStatusMessage = "V4 source preparation blocked: safety backup failed."
+        guard createLocalSafetyBackup(reason: "prepare-v5-source-attach") != nil else {
+            syncStatusMessage = "V5 source preparation blocked: safety backup failed."
             return
         }
 
@@ -546,8 +546,8 @@ struct SyncDiagnosticsView: View {
         UserDefaults.standard.set(true, forKey: Write_App.sourceReseedPendingKey)
         UserDefaults.standard.removeObject(forKey: Write_App.localRecoveryModeOnNextLaunchKey)
         localRecoveryModeQueued = false
-        syncStatusMessage = "Verified V4 source armed with \(projects) projects, \(folders) folders, \(files) files and \(versions) versions. Quit and relaunch to attach."
-        Write_App.logToFile("✅ [Ensembles] Armed exact V4 source fingerprint counts=\(counts); next launch may attach only this store")
+        syncStatusMessage = "Verified V5 source armed with \(projects) projects, \(folders) folders, \(files) files and \(versions) versions. Quit and relaunch to attach."
+        Write_App.logToFile("✅ [Ensembles] Armed exact V5 source fingerprint counts=\(counts); next launch may attach only this store")
     }
 
     @discardableResult

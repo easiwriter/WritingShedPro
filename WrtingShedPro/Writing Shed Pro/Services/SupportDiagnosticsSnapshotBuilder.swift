@@ -46,6 +46,28 @@ enum SupportDiagnosticsSnapshotBuilder {
                 }
                 return (lhs.name ?? "") < (rhs.name ?? "")
             }
+        let storeJournals = ((try? freshContext.fetch(FetchDescriptor<Journal>())) ?? [])
+            .sorted { lhs, rhs in
+                if lhs.year != rhs.year {
+                    return (lhs.year ?? 0) < (rhs.year ?? 0)
+                }
+                return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
+            }
+
+        lines.append("")
+        lines.append("Journal Inventory")
+        lines.append("Source: Fresh ModelContext (store snapshot)")
+        if storeJournals.isEmpty {
+            lines.append("- none")
+        }
+        for journal in storeJournals {
+            let created = formatter.string(from: journal.creationDate)
+            let modified = formatter.string(from: journal.modifiedDate)
+            let deleted = journal.deletedDate.map { formatter.string(from: $0) } ?? "nil"
+            let entries = journal.entries ?? []
+            let activeEntryCount = entries.filter { !$0.isTrashed }.count
+            lines.append("- name=\(journal.name) | id=\(journal.id.uuidString) | year=\(journal.year.map(String.init) ?? "nil") | trashed=\(journal.isTrashed) | entries=\(entries.count) | activeEntries=\(activeEntryCount) | created=\(created) | modified=\(modified) | deleted=\(deleted) | fingerprint=\(stableJournalFingerprint(for: journal))")
+        }
 
         lines.append("")
         lines.append("Project Inventory")
@@ -138,6 +160,8 @@ enum SupportDiagnosticsSnapshotBuilder {
 
         lines.append("")
         lines.append("Entity Counts (store):")
+        lines.append("- Journal: \((try? freshContext.fetchCount(FetchDescriptor<Journal>())) ?? -1)")
+        lines.append("- JournalEntry: \((try? freshContext.fetchCount(FetchDescriptor<JournalEntry>())) ?? -1)")
         lines.append("- Project: \((try? freshContext.fetchCount(FetchDescriptor<Project>())) ?? -1)")
         lines.append("- Publication: \((try? freshContext.fetchCount(FetchDescriptor<Publication>())) ?? -1)")
         lines.append("- Folder: \((try? freshContext.fetchCount(FetchDescriptor<Folder>())) ?? -1)")
@@ -443,6 +467,27 @@ enum SupportDiagnosticsSnapshotBuilder {
         let canonical = parts.joined(separator: "|")
 
         let digest = SHA256.hash(data: Data(canonical.utf8))
+        return digest.prefix(8).map { String(format: "%02x", $0) }.joined()
+    }
+
+    private static func stableJournalFingerprint(for journal: Journal) -> String {
+        var parts = [
+            journal.id.uuidString,
+            journal.name,
+            journal.year.map(String.init) ?? "nil",
+            String(journal.isTrashed)
+        ]
+        let entries = (journal.entries ?? []).sorted { $0.id.uuidString < $1.id.uuidString }
+        for entry in entries {
+            parts.append(entry.id.uuidString)
+            parts.append(String(entry.effectiveDate.timeIntervalSinceReferenceDate))
+            parts.append(String(entry.modifiedDate.timeIntervalSinceReferenceDate))
+            parts.append(String(entry.content.utf8.count))
+            parts.append(String(entry.effectiveFormattedContent?.count ?? 0))
+            parts.append(String(entry.isTrashed))
+        }
+
+        let digest = SHA256.hash(data: Data(parts.joined(separator: "|").utf8))
         return digest.prefix(8).map { String(format: "%02x", $0) }.joined()
     }
 

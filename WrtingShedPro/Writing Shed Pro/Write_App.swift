@@ -43,13 +43,13 @@ struct Write_App: App {
     static let detachLocalEnsemblesBeforeResetOnNextLaunchKey = "detachLocalEnsemblesBeforeResetOnNextLaunch"
     static let excludeLocalDataOnNextEnsemblesAttachKey = "excludeLocalDataOnNextEnsemblesAttach"
     static let sourceReseedPendingKey = "sourceReseedPending"
-    static let verifiedSourceCountsKey = "WritingShedProConfigurationV4VerifiedSourceCounts"
-    static let v3BaselinePublishedKey = "WritingShedProConfigurationV4BaselinePublished"
+    static let verifiedSourceCountsKey = "WritingShedProConfigurationV5VerifiedSourceCounts"
+    static let v3BaselinePublishedKey = "WritingShedProConfigurationV5BaselinePublished"
     private static let modelConfigurationName = "WritingShedProConfigurationV2"
     #if DEBUG
-    static let ensembleIdentifier = "WritingShedProConfigurationV4Debug"
+    static let ensembleIdentifier = "WritingShedProConfigurationV5Debug"
     #else
-    static let ensembleIdentifier = "WritingShedProConfigurationV4"
+    static let ensembleIdentifier = "WritingShedProConfigurationV5"
     #endif
 
     static let isLocalRecoveryModeEnabled: Bool = {
@@ -417,7 +417,7 @@ struct Write_App: App {
             if isPartial || (requiresVerifiedSource && !matchesVerifiedSource) {
                 Write_App.storeUnregisteredBlockedThisLaunch = true
                 Write_App.initialEnsemblesImportUnavailable = true
-                Write_App.logErrorToFile("🛑 [Ensembles] Pre-attach store verification blocked V4 attachment; preserving local store without sync")
+                Write_App.logErrorToFile("🛑 [Ensembles] Pre-attach store verification blocked V5 attachment; preserving local store without sync")
                 return nil
             }
 
@@ -777,7 +777,7 @@ struct Write_App: App {
         if UserDefaults.standard.bool(forKey: sourceReseedPendingKey) {
             UserDefaults.standard.removeObject(forKey: sourceReseedPendingKey)
             UserDefaults.standard.removeObject(forKey: verifiedSourceCountsKey)
-            logToFile("✅ [Ensembles] Cleared one-time verified source fingerprint after successful V4 sync")
+            logToFile("✅ [Ensembles] Cleared one-time verified source fingerprint after successful V5 sync")
         }
         logToFile("✅ [Ensembles] First successful sync completed this launch (reason=\(reason))")
         NotificationCenter.default.post(name: .writingShedProSyncDidUpdateLocalData, object: nil)
