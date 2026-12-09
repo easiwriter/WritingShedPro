@@ -56,6 +56,13 @@ struct ProjectSortService {
         let projects = (try? context.fetch(descriptor)) ?? []
         return nextUserOrder(for: projects)
     }
+
+    static func nextWritingUserOrder(in context: ModelContext) -> Int? {
+        let projects = (try? context.fetch(FetchDescriptor<Project>())) ?? []
+        let journals = (try? context.fetch(FetchDescriptor<Journal>())) ?? []
+        let existingOrders = projects.compactMap(\.userOrder) + journals.compactMap(\.userOrder)
+        return existingOrders.max().map { $0 + 1 }
+    }
     
     /// Updates userOrder for projects based on their new positions after drag-and-drop
     static func updateUserOrder(for projects: [Project], movedFromOffsets: IndexSet, toOffset: Int) -> [Project] {

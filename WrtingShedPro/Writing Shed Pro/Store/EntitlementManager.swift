@@ -169,6 +169,13 @@ enum EntitlementPolicy {
         existingCount < 1 || coreAccessState.allowsCoreMutations
     }
 
+    static func canCreateJournal(
+        existingCount _: Int,
+        coreAccessState: CoreAccessState
+    ) -> Bool {
+        coreAccessState.allowsCoreMutations
+    }
+
     static func canConvertBlankWriting(coreAccessState: CoreAccessState) -> Bool {
         coreAccessState.allowsCoreMutations
     }
@@ -852,6 +859,28 @@ final class EntitlementManager {
             isLegacyProductUnlocked: isProjectTypeUnlocked(type)
         )
     }
+
+    func canCreateJournal(existingCount: Int) -> Bool {
+        EntitlementPolicy.canCreateJournal(
+            existingCount: existingCount,
+            coreAccessState: coreAccessState
+        )
+    }
+
+    func canModifyJournal() -> Bool {
+        coreAccessState.allowsCoreMutations
+    }
+
+    func canExportJournal() -> Bool {
+        if purchaseModel == .trialAndFullAccess {
+            return coreAccessState.allowsCoreMutations
+        }
+        return coreAccessState == .fullAccess
+    }
+
+    func canPrintJournal() -> Bool {
+        canExportJournal()
+    }
     
     /// Check if user can create a new file in the given project
     /// - Parameters:
@@ -954,6 +983,7 @@ final class EntitlementManager {
 /// Context for showing upgrade prompts - describes what action was blocked
 enum UpgradePromptReason {
     case projectLimit(projectType: ProjectType)
+    case journalLimit
     case fileLimit(projectType: ProjectType)
     case exportBlocked(projectType: ProjectType)
     case printBlocked(projectType: ProjectType)
@@ -963,6 +993,7 @@ enum UpgradePromptReason {
     var projectType: ProjectType {
         switch self {
         case .projectLimit(let type): return type
+        case .journalLimit: return .blank
         case .fileLimit(let type): return type
         case .exportBlocked(let type): return type
         case .printBlocked(let type): return type
@@ -980,6 +1011,8 @@ enum UpgradePromptReason {
         switch self {
         case .projectLimit:
             return "Writing Limit Reached"
+        case .journalLimit:
+            return NSLocalizedString("journal.upgrade.title", comment: "Journal limit upgrade title")
         case .fileLimit:
             return "File Limit Reached"
         case .exportBlocked:
@@ -1000,6 +1033,11 @@ enum UpgradePromptReason {
         switch self {
         case .projectLimit(let type):
             return "Free accounts can create one \(type.rawValue) writing item. Upgrade to \(moduleName) for unlimited writing."
+        case .journalLimit:
+            return String(
+                format: NSLocalizedString("journal.upgrade.message", comment: "Journal limit upgrade message"),
+                moduleName
+            )
         case .fileLimit(let type):
             return "Free accounts can create one file per \(type.rawValue) writing item. Upgrade to \(moduleName) for unlimited files."
         case .exportBlocked:

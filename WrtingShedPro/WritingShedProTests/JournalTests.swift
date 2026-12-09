@@ -1,0 +1,253 @@
+import XCTest
+import UIKit
+@testable import Writing_Shed_Pro
+
+@MainActor
+final class JournalTests: XCTestCase {
+    func testJournalEntriesSortByDayThenCreationTime() {
+        let calendar = Calendar(identifier: .gregorian)
+        let firstDay = calendar.date(from: DateComponents(year: 2026, month: 12, day: 1))!
+        let secondDay = calendar.date(from: DateComponents(year: 2026, month: 12, day: 2))!
+        let journal = Journal(name: "Test")
+
+        let secondEntry = JournalEntry(
+            entryDate: secondDay,
+            createdDate: secondDay.addingTimeInterval(60),
+            journal: journal
+        )
+        let laterFirstDayEntry = JournalEntry(
+            entryDate: firstDay,
+            createdDate: firstDay.addingTimeInterval(120),
+            journal: journal
+        )
+        let earlierFirstDayEntry = JournalEntry(
+            entryDate: firstDay,
+            createdDate: firstDay.addingTimeInterval(60),
+            journal: journal
+        )
+        journal.entries = [secondEntry, laterFirstDayEntry, earlierFirstDayEntry]
+
+        let entries = JournalExportService.entries(
+            in: journal,
+            from: nil,
+            through: nil,
+            calendar: calendar
+        )
+
+        XCTAssertEqual(entries.map(\.id), [
+            earlierFirstDayEntry.id,
+            laterFirstDayEntry.id,
+            secondEntry.id
+        ])
+    }
+
+    func testJournalExportDateRangeIsInclusive() {
+        let calendar = Calendar(identifier: .gregorian)
+        let firstDay = calendar.date(from: DateComponents(year: 2026, month: 12, day: 1))!
+        let secondDay = calendar.date(from: DateComponents(year: 2026, month: 12, day: 2))!
+        let journal = Journal(name: "Test")
+        journal.entries = [
+            JournalEntry(entryDate: firstDay, journal: journal),
+            JournalEntry(entryDate: secondDay, journal: journal)
+        ]
+
+        let entries = JournalExportService.entries(
+            in: journal,
+            from: secondDay,
+            through: secondDay,
+            calendar: calendar
+        )
+
+        XCTAssertEqual(entries.count, 1)
+        XCTAssertTrue(calendar.isDate(entries[0].effectiveDate, inSameDayAs: secondDay))
+    }
+
+    func testAttributedContentUpdatesSearchablePlainText() {
+        let entry = JournalEntry()
+        entry.attributedContent = NSAttributedString(string: "Journal text")
+
+        XCTAssertEqual(entry.content, "Journal text")
+        XCTAssertNotNil(entry.formattedContentSyncData)
+        XCTAssertNotNil(entry.formattedContentSourceTextHash)
+    }
+
+    func testLegacyMidnightEntryDisplaysCreationTimeOnEntryDay() {
+        let calendar = Calendar.current
+        let entryDate = calendar.date(from: DateComponents(year: 2026, month: 12, day: 4))!
+        let createdDate = calendar.date(
+            from: DateComponents(year: 2026, month: 12, day: 4, hour: 11, minute: 37)
+        )!
+        let entry = JournalEntry(entryDate: entryDate, createdDate: createdDate)
+
+        XCTAssertEqual(
+            calendar.dateComponents([.year, .month, .day, .hour, .minute], from: entry.displayDate),
+            DateComponents(year: 2026, month: 12, day: 4, hour: 11, minute: 37)
+        )
+    }
+
+    func testEntryDisplayDatePreservesExplicitTime() {
+        let calendar = Calendar.current
+        let entryDate = calendar.date(
+            from: DateComponents(year: 2026, month: 12, day: 4, hour: 8, minute: 45)
+        )!
+        let entry = JournalEntry(entryDate: entryDate)
+
+        XCTAssertEqual(entry.displayDate, entryDate)
+    }
+
+    func testDayOneImportNameRemovesExportDatePrefix() {
+        let name = DayOneImportService.importedJournalName(
+            from: URL(fileURLWithPath: "/tmp/2026-12-4-Journal 2026.zip"),
+            sourceName: ""
+        )
+
+        XCTAssertEqual(name, "Journal 2026")
+    }
+
+    func testDayOneImportPrefersSourceJournalName() {
+        let name = DayOneImportService.importedJournalName(
+            from: URL(fileURLWithPath: "/tmp/2026-12-4-Export.zip"),
+            sourceName: "Personal Journal"
+        )
+
+        XCTAssertEqual(name, "Personal Journal")
+    }
+
+    func testDayOnePhotoReferencePrefersMD5ArchiveName() {
+        let name = DayOneImportService.preferredPhotoName(
+            from: [
+                "filename": "IMG_3253.jpg",
+                "identifier": "F2ED72DD27BB4097939550A116E0B351",
+                "md5": "9cf6863acaace6509461c9de1e8217a9"
+            ]
+        )
+
+        XCTAssertEqual(name, "9cf6863acaace6509461c9de1e8217a9")
+    }
+
+    func testJournalAssemblyAddsPageBreakBetweenEntries() throws {
+        let calendar = Calendar.current
+        let journal = Journal(name: "Test", year: 2026)
+        let pageSetup = PageSetup()
+        pageSetup.hasPageBreakBetweenFiles = true
+        journal.pageSetup = pageSetup
+        journal.entries = [
+            JournalEntry(
+                entryDate: calendar.date(
+                    from: DateComponents(year: 2026, month: 1, day: 1, hour: 9)
+                )!,
+                content: "First",
+                journal: journal
+            ),
+            JournalEntry(
+                entryDate: calendar.date(
+                    from: DateComponents(year: 2026, month: 1, day: 2, hour: 10)
+                )!,
+                content: "Second",
+                journal: journal
+            )
+        ]
+
+        let assembled = try JournalExportService.assembledContent(
+            for: journal,
+            from: nil,
+            through: nil
+        )
+
+        XCTAssertTrue(assembled.string.contains("\u{000C}"))
+    }
+
+    func testJournalAssemblyRetainsImageAttachments() throws {
+        let journal = Journal(name: "Test", year: 2026)
+        let entry = JournalEntry(
+            entryDate: Calendar.current.date(
+                from: DateComponents(year: 2026, month: 1, day: 1, hour: 9)
+            )!,
+            journal: journal
+        )
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 2, height: 2)).image { context in
+            UIColor.blue.setFill()
+            context.fill(CGRect(origin: .zero, size: CGSize(width: 2, height: 2)))
+        }
+        let attachment = try XCTUnwrap(
+            image.pngData().flatMap { ImageAttachment.from(imageData: $0) }
+        )
+        let content = NSMutableAttributedString(string: "Before\n")
+        content.append(NSAttributedString(attachment: attachment))
+        content.append(NSAttributedString(string: "\nAfter"))
+        entry.attributedContent = content
+        journal.entries = [entry]
+
+        let assembled = try JournalExportService.assembledContent(
+            for: journal,
+            from: nil,
+            through: nil
+        )
+        var imageCount = 0
+        assembled.enumerateAttribute(
+            .attachment,
+            in: NSRange(location: 0, length: assembled.length)
+        ) { value, _, _ in
+            if value is ImageAttachment {
+                imageCount += 1
+            }
+        }
+
+        XCTAssertEqual(imageCount, 1)
+    }
+
+    func testLegacyJournalResolvesYearWithMostEntries() {
+        let calendar = Calendar(identifier: .gregorian)
+        let journal = Journal(name: "Legacy", year: 2026)
+        journal.year = nil
+        journal.entries = [
+            JournalEntry(
+                entryDate: calendar.date(from: DateComponents(year: 2024, month: 1, day: 1))!,
+                journal: journal
+            ),
+            JournalEntry(
+                entryDate: calendar.date(from: DateComponents(year: 2025, month: 1, day: 1))!,
+                journal: journal
+            ),
+            JournalEntry(
+                entryDate: calendar.date(from: DateComponents(year: 2025, month: 2, day: 1))!,
+                journal: journal
+            )
+        ]
+
+        XCTAssertEqual(journal.resolvedYear(calendar: calendar), 2025)
+    }
+
+    func testJournalEntriesAreRestrictedToJournalYear() {
+        let calendar = Calendar(identifier: .gregorian)
+        let journal = Journal(name: "2025 Journal", year: 2025)
+        journal.entries = [
+            JournalEntry(
+                entryDate: calendar.date(from: DateComponents(year: 2024, month: 12, day: 31))!,
+                journal: journal
+            ),
+            JournalEntry(
+                entryDate: calendar.date(from: DateComponents(year: 2025, month: 1, day: 1))!,
+                journal: journal
+            )
+        ]
+
+        let entries = journal.activeEntries(inYear: nil, calendar: calendar)
+
+        XCTAssertEqual(entries.count, 1)
+        XCTAssertEqual(calendar.component(.year, from: entries[0].effectiveDate), 2025)
+    }
+
+    func testJournalDateMappingClampsLeapDay() {
+        let calendar = Calendar(identifier: .gregorian)
+        let journal = Journal(name: "2025 Journal", year: 2025)
+        let leapDay = calendar.date(from: DateComponents(year: 2024, month: 2, day: 29))!
+
+        let mapped = journal.dateInYear(matching: leapDay, calendar: calendar)
+
+        XCTAssertEqual(
+            calendar.dateComponents([.year, .month, .day], from: mapped),
+            DateComponents(year: 2025, month: 2, day: 28)
+        )
+    }
+}

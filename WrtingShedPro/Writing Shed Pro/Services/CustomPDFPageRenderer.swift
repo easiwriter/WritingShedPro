@@ -377,6 +377,9 @@ class CustomPDFPageRenderer: UIPrintPageRenderer {
             let projectName = project.name ?? ""
             result = result.replacingOccurrences(of: "{{Project Name}}", with: projectName)
         }
+        if result.contains("{{Writing Name}}") {
+            result = result.replacingOccurrences(of: "{{Writing Name}}", with: project.name ?? "")
+        }
 
         // {{Author}} - Project author
         if result.contains("{{Author}}") {

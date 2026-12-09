@@ -91,7 +91,6 @@ struct ProjectInfoSheet: View {
     let project: Project
     @Environment(\.modelContext) var modelContext
     @Query private var allProjects: [Project]
-    @Query(sort: \StyleSheet.name) private var allStyleSheets: [StyleSheet]
     @Binding var isPresented: Bool
     @Binding var showDeleteConfirmation: Bool
     @Binding var errorMessage: String
@@ -102,18 +101,9 @@ struct ProjectInfoSheet: View {
     @State private var originalAuthor = ""
     @State private var notesText = ""
     @State private var originalNotes = ""
-    @State private var selectedStyleSheet: StyleSheet?
-    @State private var originalStyleSheet: StyleSheet?
     @State private var originalFictionClass: FictionClass = .novel
     @State private var hasInitialized = false
     @State private var nameValidationError = ""
-
-    private var uniqueStyleSheets: [StyleSheet] {
-        StyleSheetService.uniqueStyleSheets(
-            from: allStyleSheets,
-            preferredSheetID: selectedStyleSheet?.id ?? project.styleSheet?.id
-        )
-    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -124,20 +114,6 @@ struct ProjectInfoSheet: View {
         .id(project.id)
         .onAppear { initializeFields() }
         .onChange(of: project.id) { oldValue, newValue in initializeFields() }
-        .onChange(of: allStyleSheets) { _, _ in
-            handleStyleSheetListChange()
-        }
-    }
-
-    private func handleStyleSheetListChange() {
-        // If the selected stylesheet disappears from the local list, keep the
-        // project relationship untouched. It may still be syncing.
-        guard let selected = selectedStyleSheet,
-              !allStyleSheets.contains(where: { $0.id == selected.id }) else {
-            return
-        }
-
-        selectedStyleSheet = nil
     }
 
     // MARK: - Extracted Subviews
@@ -155,9 +131,6 @@ struct ProjectInfoSheet: View {
                 }
                 if editedName != originalName {
                     project.name = originalName
-                }
-                if selectedStyleSheet?.id != originalStyleSheet?.id {
-                    project.styleSheet = originalStyleSheet
                 }
                 if project.fictionClass != originalFictionClass {
                     project.fictionClass = originalFictionClass
@@ -205,10 +178,6 @@ struct ProjectInfoSheet: View {
                     Spacer()
                     Text((project.creationDate ?? Date()).formatted(date: .abbreviated, time: .shortened))
                 }
-
-                Divider()
-
-                stylesheetPicker
 
                 Divider()
 
@@ -343,40 +312,6 @@ struct ProjectInfoSheet: View {
         }
     }
 
-    private var stylesheetPicker: some View {
-        HStack {
-            Text(NSLocalizedString("projectDetail.stylesheet", comment: "Field label for stylesheet"))
-            Spacer()
-            Picker("projectDetail.stylesheet.picker", selection: $selectedStyleSheet) {
-                ForEach(uniqueStyleSheets, id: \.id) { sheet in
-                    HStack {
-                        Text(sheet.name)
-                        if sheet.isSystemStyleSheet {
-                            Image(systemName: "star.fill")
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .tag(sheet as StyleSheet?)
-                }
-            }
-            .pickerStyle(.menu)
-            .onChange(of: selectedStyleSheet) { oldValue, newValue in
-                guard let newValue else { return }
-                project.styleSheet = newValue
-                project.modifiedDate = Date()
-                WriteCoalescer.shared?.requestSave()
-                NotificationCenter.default.post(
-                    name: NSNotification.Name("ProjectStyleSheetChanged"),
-                    object: nil,
-                    userInfo: ["projectID": project.id]
-                )
-            }
-            .accessibilityLabel(NSLocalizedString("projectDetail.stylesheet", comment: "Stylesheet picker"))
-            .accessibilityHint(NSLocalizedString("projectDetail.stylesheetAccessibility", comment: "Stylesheet picker hint"))
-        }
-    }
-
     private var notesSection: some View {
         Group {
             Text(NSLocalizedString("projectDetail.notes", comment: "Notes label"))
@@ -466,14 +401,6 @@ struct ProjectInfoSheet: View {
         originalName = project.name ?? ""
         originalFictionClass = currentFictionClass
         nameValidationError = ""
-
-        if let currentStyleSheet = project.styleSheet {
-            selectedStyleSheet = currentStyleSheet
-            originalStyleSheet = currentStyleSheet
-        } else {
-            selectedStyleSheet = nil
-            originalStyleSheet = nil
-        }
     }
 
     private func validateAndUpdateName(_ newName: String) {

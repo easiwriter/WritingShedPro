@@ -9,8 +9,307 @@ struct ProjectEditableList: View {
         case saveAs
     }
 
+    private enum WritingListItem: Identifiable {
+        case project(Project)
+        case journal(Journal)
+
+        var id: String {
+            switch self {
+            case .project(let project):
+                return "project-\(project.id.uuidString)"
+            case .journal(let journal):
+                return "journal-\(journal.id.uuidString)"
+            }
+        }
+
+        var name: String {
+            switch self {
+            case .project(let project):
+                return project.name ?? ""
+            case .journal(let journal):
+                return journal.name
+            }
+        }
+
+        var creationDate: Date {
+            switch self {
+            case .project(let project):
+                return project.creationDate ?? .distantPast
+            case .journal(let journal):
+                return journal.creationDate
+            }
+        }
+
+        var modifiedDate: Date {
+            switch self {
+            case .project(let project):
+                return project.modifiedDate ?? .distantPast
+            case .journal(let journal):
+                return journal.modifiedDate
+            }
+        }
+
+        var userOrder: Int? {
+            switch self {
+            case .project(let project):
+                return project.userOrder
+            case .journal(let journal):
+                return journal.userOrder
+            }
+        }
+    }
+
+    private enum JournalSheet: Identifiable {
+        case details(Journal)
+        case pageSetup(Journal)
+        case export(Journal)
+        case search(Journal)
+        case spelling(Journal)
+
+        var id: String {
+            switch self {
+            case .details(let journal):
+                return "details-\(journal.id.uuidString)"
+            case .pageSetup(let journal):
+                return "page-setup-\(journal.id.uuidString)"
+            case .export(let journal):
+                return "export-\(journal.id.uuidString)"
+            case .search(let journal):
+                return "search-\(journal.id.uuidString)"
+            case .spelling(let journal):
+                return "spelling-\(journal.id.uuidString)"
+            }
+        }
+    }
+
+    private struct JournalWritingItemView: View {
+        @Bindable var journal: Journal
+        let onShowDetails: () -> Void
+        let onPageSetup: () -> Void
+        let onSearch: () -> Void
+        let onCheckSpelling: () -> Void
+        let onExport: () -> Void
+        @Query(sort: \StyleSheet.name) private var allStyleSheets: [StyleSheet]
+        @State private var upgradePromptReason: UpgradePromptReason?
+
+        private var styleSheets: [StyleSheet] {
+            StyleSheetService.uniqueStyleSheets(
+                from: allStyleSheets,
+                preferredSheetID: journal.styleSheetID
+            )
+        }
+
+        var body: some View {
+            HStack {
+                NavigationLink(value: journal) {
+                    HStack {
+                    Image(systemName: "book.closed.fill")
+                        .imageScale(.large)
+                        .foregroundStyle(.teal)
+                        .accessibilityHidden(true)
+
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(journal.name)
+                            .font(.headline)
+                        Text(
+                            String(
+                                format: NSLocalizedString("journal.typeNameWithYear", comment: "Journal writing type and year"),
+                                journal.resolvedYear()
+                            )
+                        )
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Spacer()
+                    }
+                    .contentShape(Rectangle())
+                }
+                journalOptionsMenu
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 4)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Writing: \(journal.name)")
+            .accessibilityValue(
+                String(
+                    format: NSLocalizedString("journal.typeNameWithYear", comment: "Journal writing type and year"),
+                    journal.resolvedYear()
+                )
+            )
+        }
+
+        private var journalOptionsMenu: some View {
+            Menu {
+                Button(action: onShowDetails) {
+                    Label(
+                        NSLocalizedString("journal.showDetails", comment: "Show Journal details"),
+                        systemImage: "info.circle"
+                    )
+                }
+                Button {
+                    if EntitlementManager.shared.canModifyJournal() {
+                        onPageSetup()
+                    } else {
+                        upgradePromptReason = .journalLimit
+                    }
+                } label: {
+                    Label(
+                        NSLocalizedString("projectItem.pageSetup", comment: "Page setup"),
+                        systemImage: "doc.richtext"
+                    )
+                }
+                Button(action: onSearch) {
+                    Label(
+                        NSLocalizedString("journal.search.all", comment: "Search and replace in Journal"),
+                        systemImage: "magnifyingglass"
+                    )
+                }
+                Button(action: onCheckSpelling) {
+                    Label(
+                        NSLocalizedString("journal.spelling.all", comment: "Check Journal spelling"),
+                        systemImage: "text.badge.checkmark"
+                    )
+                }
+                Menu {
+                    ForEach(styleSheets, id: \.id) { styleSheet in
+                        Button {
+                            guard EntitlementManager.shared.canModifyJournal() else {
+                                upgradePromptReason = .journalLimit
+                                return
+                            }
+                            journal.styleSheetID = styleSheet.id
+                            journal.modifiedDate = Date()
+                            WriteCoalescer.shared.requestSave(reason: "journal-select-stylesheet")
+                        } label: {
+                            HStack {
+                                Text(styleSheet.name)
+                                if styleSheet.isSystemStyleSheet {
+                                    Image(systemName: "star.fill")
+                                }
+                                if journal.styleSheetID == styleSheet.id {
+                                    Image(systemName: "checkmark")
+                                }
+                            }
+                        }
+                    }
+                } label: {
+                    Label(
+                        NSLocalizedString("journal.selectStylesheet", comment: "Select Journal stylesheet"),
+                        systemImage: "textformat"
+                    )
+                }
+                Button(action: onExport) {
+                    Label(
+                        NSLocalizedString("journal.export", comment: "Export Journal"),
+                        systemImage: "arrow.up.doc"
+                    )
+                }
+            } label: {
+                Image(systemName: "ellipsis.circle")
+                    .imageScale(.large)
+                    .foregroundStyle(.blue)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+                    .accessibilityHidden(true)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(
+                NSLocalizedString("journal.options", comment: "Journal options menu")
+            )
+            .upgradePrompt(reason: $upgradePromptReason)
+        }
+    }
+
+    private struct JournalDetailsSheet: View {
+        @Bindable var journal: Journal
+        let onDismiss: () -> Void
+        @Environment(\.dismiss) private var dismiss
+        @State private var author = ""
+        @State private var upgradePromptReason: UpgradePromptReason?
+
+        var body: some View {
+            NavigationStack {
+                Form {
+                    Section {
+                        LabeledContent(
+                            NSLocalizedString("addProject.projectName", comment: "Writing name"),
+                            value: journal.name
+                        )
+                        LabeledContent(
+                            NSLocalizedString("journal.year", comment: "Journal year"),
+                            value: journal.resolvedYear().formatted(.number.grouping(.never))
+                        )
+                        LabeledContent {
+                            if EntitlementManager.shared.canModifyJournal() {
+                                TextField(
+                                    NSLocalizedString("projectDetail.author.placeholder", comment: "Author name"),
+                                    text: $author
+                                )
+                                .multilineTextAlignment(.trailing)
+                                .onChange(of: author) { _, value in
+                                    journal.author = value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                        ? nil
+                                        : value
+                                    journal.modifiedDate = Date()
+                                    WriteCoalescer.shared.requestSave(reason: "journal-author-change")
+                                }
+                            } else {
+                                Button {
+                                    upgradePromptReason = .journalLimit
+                                } label: {
+                                    Text(
+                                        author.isEmpty
+                                            ? NSLocalizedString("projectDetail.author.placeholder", comment: "Author name")
+                                            : author
+                                    )
+                                }
+                            }
+                        } label: {
+                            Text(NSLocalizedString("projectDetail.author", comment: "Journal author"))
+                        }
+                        LabeledContent(
+                            NSLocalizedString("journal.details.entries", comment: "Journal entry count"),
+                            value: journal.activeEntries(inYear: journal.resolvedYear()).count.formatted()
+                        )
+                        LabeledContent(
+                            NSLocalizedString("journal.details.created", comment: "Journal creation date"),
+                            value: journal.creationDate.formatted(date: .long, time: .shortened)
+                        )
+                        LabeledContent(
+                            NSLocalizedString("journal.details.modified", comment: "Journal modification date"),
+                            value: journal.modifiedDate.formatted(date: .long, time: .shortened)
+                        )
+                    }
+                }
+                .navigationTitle(
+                    NSLocalizedString("journal.details.title", comment: "Journal details title")
+                )
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(NSLocalizedString("common.done", comment: "Done")) {
+                            closeSheet()
+                        }
+                    }
+                }
+                .onAppear {
+                    author = journal.author ?? ""
+                }
+                .upgradePrompt(reason: $upgradePromptReason)
+            }
+        }
+
+        private func closeSheet() {
+            onDismiss()
+            dismiss()
+            dismissPresentedSheetOnCatalyst()
+        }
+
+    }
+
     @Environment(\.modelContext) private var modelContext
     let projects: [Project]
+    let journals: [Journal]
     @Binding var selectedSortOrder: SortOrder
     @Binding var isEditMode: Bool
     let onOpenProject: (Project) -> Void
@@ -23,6 +322,9 @@ struct ProjectEditableList: View {
     @State private var showDeleteConfirmation = false
     @State private var projectsToDelete: IndexSet?
     @State private var deleteInfo: (count: Int, firstName: String)?
+    @State private var showJournalDeleteConfirmation = false
+    @State private var journalsToDelete: IndexSet?
+    @State private var journalDeleteInfo: (count: Int, firstName: String)?
     
     // Export state
     @State private var projectToExport: Project?
@@ -36,13 +338,54 @@ struct ProjectEditableList: View {
     @State private var exportErrorMessage = ""
     @State private var showDeleteError = false
     @State private var deleteErrorMessage = ""
+    @State private var isWaitingForPermanentDelete = false
     @State private var upgradePromptReason: UpgradePromptReason?
+    @State private var journalSheet: JournalSheet?
     @State private var lastSeenNameByProjectID: [UUID: String] = [:]
     @Query private var allProjects: [Project]
     
     // Sort and display state
     private var sortedProjects: [Project] {
         ProjectSortService.sortProjects(projects, by: selectedSortOrder)
+    }
+
+    private var sortedJournals: [Journal] {
+        switch selectedSortOrder {
+        case .byName:
+            return journals.sorted {
+                $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+            }
+        case .byCreationDate, .byUserOrder:
+            return journals.sorted { $0.creationDate < $1.creationDate }
+        case .byModifiedDate:
+            return journals.sorted { $0.modifiedDate > $1.modifiedDate }
+        }
+    }
+
+    private var sortedWritingItems: [WritingListItem] {
+        let items = projects.map(WritingListItem.project) + journals.map(WritingListItem.journal)
+        return items.sorted { lhs, rhs in
+            switch selectedSortOrder {
+            case .byName:
+                let comparison = lhs.name.localizedCaseInsensitiveCompare(rhs.name)
+                return comparison == .orderedSame ? lhs.id < rhs.id : comparison == .orderedAscending
+            case .byCreationDate:
+                return lhs.creationDate == rhs.creationDate ? lhs.id < rhs.id : lhs.creationDate < rhs.creationDate
+            case .byModifiedDate:
+                return lhs.modifiedDate == rhs.modifiedDate ? lhs.id < rhs.id : lhs.modifiedDate > rhs.modifiedDate
+            case .byUserOrder:
+                let lhsOrder = lhs.userOrder ?? Int.max
+                let rhsOrder = rhs.userOrder ?? Int.max
+                if lhsOrder != rhsOrder {
+                    return lhsOrder < rhsOrder
+                }
+                if lhs.creationDate != rhs.creationDate {
+                    return lhs.creationDate < rhs.creationDate
+                }
+                let comparison = lhs.name.localizedCaseInsensitiveCompare(rhs.name)
+                return comparison == .orderedSame ? lhs.id < rhs.id : comparison == .orderedAscending
+            }
+        }
     }
 
     private var projectInventorySignature: String {
@@ -61,7 +404,7 @@ struct ProjectEditableList: View {
             .navigationDestination(item: $selectedProjectForPublicationHistory) { project in
                 PublicationHistoryView(project: project)
             }
-            .onChange(of: projects.isEmpty) { _, isEmpty in
+            .onChange(of: projects.isEmpty && journals.isEmpty) { _, isEmpty in
                 if isEmpty && isEditMode {
                     withAnimation {
                         isEditMode = false
@@ -90,6 +433,23 @@ struct ProjectEditableList: View {
             }
             .sheet(isPresented: $showingPoetrySettings) {
                 PoetrySettingsSheet()
+            }
+            .sheet(item: $journalSheet) { sheet in
+                switch sheet {
+                case .details(let journal):
+                    JournalDetailsSheet(
+                        journal: journal,
+                        onDismiss: { journalSheet = nil }
+                    )
+                case .pageSetup(let journal):
+                    PageSetupForm(journal: journal)
+                case .export(let journal):
+                    JournalView.JournalExportSheet(journal: journal)
+                case .search(let journal):
+                    JournalSearchView(journal: journal)
+                case .spelling(let journal):
+                    JournalSpellingView(journal: journal)
+                }
             }
             .sheet(isPresented: $showShareSheet) {
                 if let fileURL = shareableFileURL {
@@ -147,7 +507,9 @@ struct ProjectEditableList: View {
                         moveProjectsToTrash()
                     }
                     Button(NSLocalizedString("projectEditableList.deleteForever", comment: "Delete Forever button"), role: .destructive) {
-                        deleteProjectsPermanently()
+                        Task {
+                            await deleteProjectsPermanently()
+                        }
                     }
                     Button(NSLocalizedString("button.cancel", comment: "Cancel button"), role: .cancel) {
                         projectsToDelete = nil
@@ -158,15 +520,51 @@ struct ProjectEditableList: View {
                     Text(NSLocalizedString("projectEditableList.deleteMessage", comment: "Delete projects message"))
                 }
             )
+            .confirmationDialog(
+                Text(NSLocalizedString("projectEditableList.deleteTitle", comment: "Delete Writing confirmation")),
+                isPresented: $showJournalDeleteConfirmation,
+                presenting: journalDeleteInfo,
+                actions: { _ in
+                    Button(NSLocalizedString("projectEditableList.delete", comment: "Move to trash"), role: .destructive) {
+                        moveJournalsToTrash()
+                    }
+                    Button(NSLocalizedString("projectEditableList.deleteForever", comment: "Delete forever"), role: .destructive) {
+                        Task {
+                            await deleteJournalsPermanently()
+                        }
+                    }
+                    Button(NSLocalizedString("button.cancel", comment: "Cancel"), role: .cancel) {
+                        journalsToDelete = nil
+                        journalDeleteInfo = nil
+                    }
+                },
+                message: { _ in
+                    Text(NSLocalizedString("projectEditableList.deleteMessage", comment: "Delete Writing message"))
+                }
+            )
     }
 
     private var projectListView: some View {
         List {
-            ForEach(sortedProjects) { project in
-                projectRow(project)
+            ForEach(sortedWritingItems) { item in
+                switch item {
+                case .project(let project):
+                    projectRow(project)
+                case .journal(let journal):
+                    JournalWritingItemView(
+                        journal: journal,
+                        onShowDetails: { journalSheet = .details(journal) },
+                        onPageSetup: { journalSheet = .pageSetup(journal) },
+                        onSearch: { journalSheet = .search(journal) },
+                        onCheckSpelling: { journalSheet = .spelling(journal) },
+                        onExport: { journalSheet = .export(journal) }
+                    )
+                        .listRowSeparator(.hidden)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                }
             }
-            .onDelete(perform: deleteProjects)
-            .onMove(perform: moveProjects)
+            .onDelete(perform: deleteWritings)
+            .onMove(perform: moveWritings)
         }
         .listStyle(.plain)
         .environment(\.editMode, .constant(isEditMode ? .active : .inactive))
@@ -345,6 +743,28 @@ struct ProjectEditableList: View {
     }
     
     // MARK: - Delete
+
+    private func deleteWritings(at offsets: IndexSet) {
+        let selected = offsets.compactMap {
+            $0 < sortedWritingItems.count ? sortedWritingItems[$0] : nil
+        }
+        let selectedProjects = selected.compactMap { item -> Project? in
+            guard case .project(let project) = item else { return nil }
+            return project
+        }
+        let selectedJournals = selected.compactMap { item -> Journal? in
+            guard case .journal(let journal) = item else { return nil }
+            return journal
+        }
+
+        if !selectedProjects.isEmpty && selectedJournals.isEmpty {
+            let projectIDs = Set(selectedProjects.map(\.id))
+            deleteProjects(at: IndexSet(sortedProjects.indices.filter { projectIDs.contains(sortedProjects[$0].id) }))
+        } else if !selectedJournals.isEmpty && selectedProjects.isEmpty {
+            let journalIDs = Set(selectedJournals.map(\.id))
+            deleteJournals(at: IndexSet(sortedJournals.indices.filter { journalIDs.contains(sortedJournals[$0].id) }))
+        }
+    }
     
     private func deleteProjects(at offsets: IndexSet) {
         // Safely capture project information before showing dialog
@@ -394,16 +814,30 @@ struct ProjectEditableList: View {
         showDeleteConfirmation = false
     }
     
-    private func deleteProjectsPermanently() {
+    private func deleteProjectsPermanently() async {
+        guard !isWaitingForPermanentDelete else { return }
         guard let offsets = projectsToDelete else { return }
-        guard canPerformProjectDeletion(reason: "project-editable-list-permanent-delete") else { return }
-        for index in offsets {
-            guard index < sortedProjects.count else { continue }
-            let project = sortedProjects[index]
+        let selectedProjects = offsets.compactMap {
+            $0 < sortedProjects.count ? sortedProjects[$0] : nil
+        }
+        let canModifySelectedProjects = EntitlementManager.shared.canModifyContent
+            || (!selectedProjects.isEmpty && selectedProjects.allSatisfy { $0.type == .blank })
+        guard canModifySelectedProjects else {
+            let projectType = selectedProjects.first?.type ?? .prose
+            upgradePromptReason = .projectLimit(projectType: projectType)
+            return
+        }
+
+        let reason = "project-editable-list-permanent-delete"
+        isWaitingForPermanentDelete = true
+        defer { isWaitingForPermanentDelete = false }
+        guard await waitForPermanentDeleteWindow(reason: reason) else { return }
+
+        for project in selectedProjects {
             DeduplicationService.permanentlyDeleteProjectFamily(project, context: modelContext)
         }
         do {
-            try WriteCoalescer.shared.requestSaveAndFlush(reason: "project-editable-list-permanent-delete")
+            try await flushPermanentDeleteWhenReady(reason: reason)
         } catch {
             deleteErrorMessage = String(
                 format: NSLocalizedString("project.deleteForever.saveFailed.message", comment: "Delete failed message"),
@@ -415,6 +849,130 @@ struct ProjectEditableList: View {
         projectsToDelete = nil
         deleteInfo = nil
         showDeleteConfirmation = false
+    }
+
+    private func deleteJournals(at offsets: IndexSet) {
+        guard let firstIndex = offsets.first, firstIndex < sortedJournals.count else { return }
+        journalsToDelete = offsets
+        journalDeleteInfo = (
+            count: offsets.count,
+            firstName: sortedJournals[firstIndex].name
+        )
+        showJournalDeleteConfirmation = true
+    }
+
+    private func moveJournalsToTrash() {
+        guard EntitlementManager.shared.canModifyJournal(),
+              let offsets = journalsToDelete else { return }
+        guard canPerformJournalDeletion(reason: "journal-list-trash") else { return }
+        let selected = offsets.compactMap {
+            $0 < sortedJournals.count ? sortedJournals[$0] : nil
+        }
+        let deletedAt = Date()
+        for journal in selected {
+            journal.isTrashed = true
+            journal.deletedDate = deletedAt
+            journal.modifiedDate = deletedAt
+        }
+        do {
+            try WriteCoalescer.shared.requestSaveAndFlush(reason: "journal-list-trash")
+        } catch {
+            for journal in selected {
+                journal.isTrashed = false
+                journal.deletedDate = nil
+            }
+            deleteErrorMessage = String(
+                format: NSLocalizedString("project.deleteForever.saveFailed.message", comment: "Delete failed"),
+                error.localizedDescription
+            )
+            showDeleteError = true
+            return
+        }
+        clearJournalDeletion()
+    }
+
+    private func deleteJournalsPermanently() async {
+        guard !isWaitingForPermanentDelete else { return }
+        guard EntitlementManager.shared.canModifyJournal(),
+              let offsets = journalsToDelete else { return }
+        let selectedJournals = offsets.compactMap {
+            $0 < sortedJournals.count ? sortedJournals[$0] : nil
+        }
+        let reason = "journal-list-permanent-delete"
+        isWaitingForPermanentDelete = true
+        defer { isWaitingForPermanentDelete = false }
+        guard await waitForPermanentDeleteWindow(reason: reason) else { return }
+
+        for journal in selectedJournals {
+            modelContext.delete(journal)
+        }
+        do {
+            try await flushPermanentDeleteWhenReady(reason: reason)
+        } catch {
+            deleteErrorMessage = String(
+                format: NSLocalizedString("project.deleteForever.saveFailed.message", comment: "Delete failed"),
+                error.localizedDescription
+            )
+            showDeleteError = true
+            return
+        }
+        clearJournalDeletion()
+    }
+
+    private func waitForPermanentDeleteWindow(reason: String) async -> Bool {
+        for _ in 0..<60 {
+            if EnsemblesSaveGate.canSaveNow(reason: reason, context: modelContext) {
+                return true
+            }
+            do {
+                try await Task.sleep(nanoseconds: 500_000_000)
+            } catch {
+                return false
+            }
+        }
+
+        deleteErrorMessage = NSLocalizedString(
+            "projectTrash.deleteDeferred.message",
+            comment: "Delete deferred while sync finishes"
+        )
+        showDeleteError = true
+        return false
+    }
+
+    private func flushPermanentDeleteWhenReady(reason: String) async throws {
+        while true {
+            do {
+                try WriteCoalescer.shared.requestSaveAndFlush(reason: reason)
+                return
+            } catch is EnsemblesSaveGateError {
+                try await Task.sleep(nanoseconds: 500_000_000)
+            }
+        }
+    }
+
+    private func clearJournalDeletion() {
+        journalsToDelete = nil
+        journalDeleteInfo = nil
+        showJournalDeleteConfirmation = false
+    }
+
+    private func canPerformJournalDeletion(reason: String) -> Bool {
+        guard let ensemblesContainer = Write_App.activeEnsemblesContainer,
+              !EnsemblesSaveGate.canSaveNow(reason: reason) else {
+            return true
+        }
+
+        let error = EnsemblesSaveGateError.syncBusy(
+            reason: reason,
+            attached: ensemblesContainer.isAttached,
+            activity: String(describing: ensemblesContainer.currentActivity)
+        )
+        deleteErrorMessage = String(
+            format: NSLocalizedString("project.deleteForever.saveFailed.message", comment: "Delete failed message"),
+            error.localizedDescription
+        )
+        showDeleteError = true
+        return false
     }
 
     private func canPerformProjectDeletion(reason: String) -> Bool {
@@ -450,31 +1008,36 @@ struct ProjectEditableList: View {
         return false
     }
     
-    private func moveProjects(from source: IndexSet, to destination: Int) {
-        guard EntitlementManager.shared.canModifyContent else {
-            let projectType = source.first.flatMap { index in
-                index < sortedProjects.count ? sortedProjects[index].type : nil
-            } ?? .prose
-            upgradePromptReason = .projectLimit(projectType: projectType)
+    private func moveWritings(from source: IndexSet, to destination: Int) {
+        if !projects.isEmpty && !EntitlementManager.shared.canModifyContent {
+            upgradePromptReason = .projectLimit(projectType: .prose)
+            return
+        }
+        if !journals.isEmpty && !EntitlementManager.shared.canModifyJournal() {
+            upgradePromptReason = .journalLimit
             return
         }
 
-        // Capture the current display order BEFORE switching sort modes.
-        // sortedProjects reads selectedSortOrder through the binding, so changing
-        // it first would sort by userOrder instead of what the List was showing,
-        // making the .onMove indices refer to the wrong items.
-        let currentOrder = sortedProjects
+        var reorderedItems = sortedWritingItems
+        reorderedItems.move(fromOffsets: source, toOffset: destination)
 
-        // If not in User's Order mode, automatically switch to it when user drags
         if selectedSortOrder != .byUserOrder {
             selectedSortOrder = .byUserOrder
         }
 
-        // Use the service method which properly reindexes all userOrder values
-        _ = ProjectSortService.updateUserOrder(for: currentOrder, movedFromOffsets: source, toOffset: destination)
+        let modifiedAt = Date()
+        for (index, item) in reorderedItems.enumerated() {
+            switch item {
+            case .project(let project):
+                project.userOrder = index
+                project.modifiedDate = modifiedAt
+            case .journal(let journal):
+                journal.userOrder = index
+                journal.modifiedDate = modifiedAt
+            }
+        }
 
-        // Save the changes
-        WriteCoalescer.shared?.requestSave(reason: "project-list-reorder")
+        WriteCoalescer.shared?.requestSave(reason: "writing-list-reorder")
         WriteCoalescer.shared?.flush()
     }
 

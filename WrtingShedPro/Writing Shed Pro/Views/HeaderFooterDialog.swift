@@ -21,8 +21,22 @@ enum HeaderFooterElement: String, CaseIterable, Identifiable {
     case author = "Author"
     
     var id: String { rawValue }
-    var displayName: String { rawValue }
-    var placeholder: String { "{{\(rawValue)}}" }
+    var displayName: String {
+        switch self {
+        case .projectName:
+            return NSLocalizedString("headerfooter.element.writingName", comment: "Writing name header/footer element")
+        default:
+            return rawValue
+        }
+    }
+    var placeholder: String {
+        switch self {
+        case .projectName:
+            return "{{Writing Name}}"
+        default:
+            return "{{\(rawValue)}}"
+        }
+    }
 }
 
 struct HeaderFooterValues {
@@ -103,6 +117,9 @@ struct HeaderFooterDialog: View {
         #if os(macOS)
         .frame(minWidth: 500, minHeight: headerEnabled && footerEnabled ? 340 : 200)
         #endif
+        .onAppear {
+            migrateLegacyWritingNameTokens()
+        }
     }
     
     // MARK: - Header Section
@@ -213,6 +230,15 @@ struct HeaderFooterDialog: View {
         case .none:
             break
         }
+    }
+
+    private func migrateLegacyWritingNameTokens() {
+        headerLeft = headerLeft.replacingOccurrences(of: "{{Project Name}}", with: "{{Writing Name}}")
+        headerCenter = headerCenter.replacingOccurrences(of: "{{Project Name}}", with: "{{Writing Name}}")
+        headerRight = headerRight.replacingOccurrences(of: "{{Project Name}}", with: "{{Writing Name}}")
+        footerLeft = footerLeft.replacingOccurrences(of: "{{Project Name}}", with: "{{Writing Name}}")
+        footerCenter = footerCenter.replacingOccurrences(of: "{{Project Name}}", with: "{{Writing Name}}")
+        footerRight = footerRight.replacingOccurrences(of: "{{Project Name}}", with: "{{Writing Name}}")
     }
 
     private func dismissSheet() {

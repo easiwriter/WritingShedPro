@@ -5,6 +5,7 @@ import Combine
 
 struct ContentView: View {
     @Query(sort: \Project.creationDate) var projects: [Project]
+    @Query(sort: \Journal.creationDate) var journals: [Journal]
     @State private var state = ContentViewState()
     @State private var refreshTrigger = false
     @Environment(\.modelContext) var modelContext
@@ -61,12 +62,12 @@ struct ContentView: View {
     var body: some View {
         ContentViewBody(
             projects: projects,
+            journals: journals,
             refreshTrigger: refreshTrigger,
             state: state,
             onInitialize: initializeUserOrderIfNeeded,
             onInitializeStyleSheets: initializeStyleSheets,
             onSyncNow: syncNowFromSettings,
-            onHandleImportMenu: handleImportMenu,
             onHandleJSONImport: handleJSONImport,
             onConfirmScrivenerImport: handleScrivenerImport,
             onPrefetchProjectData: prefetchProjectData,
@@ -167,7 +168,7 @@ struct ContentView: View {
             #if DEBUG
             print("[ContentView] onReceive writingShedProShowImportPicker — presenting file importer")
             #endif
-            state.showingJSONImportPicker = true
+            state.importPickerKind = .writing
         }
         .onReceive(NotificationCenter.default.publisher(for: .writingShedProSyncDidUpdateLocalData)) { _ in
             scheduleRemoteReconcile(reason: "sync-merge", forceRefresh: true)
@@ -1057,7 +1058,7 @@ struct ContentView: View {
         #if DEBUG
         print("[ContentView] Import menu clicked - showing file picker")
         #endif
-        state.showingJSONImportPicker = true
+        state.importPickerKind = .writing
     }
     
 

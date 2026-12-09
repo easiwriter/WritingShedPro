@@ -47,6 +47,10 @@ private struct AppUpdateNotice: Identifiable {
     var id: String { version }
 }
 
+private enum PendingSettingsImport {
+    case writing
+}
+
 private struct WritingTerminologyNoticeView: View {
     let onContinue: () -> Void
 
@@ -98,13 +102,13 @@ extension UTType {
 
 struct ContentViewBody: View {
     let projects: [Project]
+    let journals: [Journal]
     let refreshTrigger: Bool
     @Bindable var state: ContentViewState
     
     let onInitialize: () -> Void
     let onInitializeStyleSheets: () -> Void
     let onSyncNow: () -> Void
-    let onHandleImportMenu: () -> Void
     let onHandleJSONImport: (Result<[URL], Error>) -> Void
     let onConfirmScrivenerImport: (ScrivenerProjectDraft, ScrivenerImportOptions) -> Void
     let onPrefetchProjectData: () -> Void
@@ -120,7 +124,7 @@ struct ContentViewBody: View {
 
     @State private var showProjectTrash = false
     @State private var didProcessLaunchProjectRestore = false
-    @State private var importAfterSettingsDismissal = false
+    @State private var pendingSettingsImport: PendingSettingsImport?
     @State private var showTrialStartNotice = false
     @State private var trialWarning: TrialWarning?
     @State private var projectUpgradePromptReason: UpgradePromptReason?
@@ -128,9 +132,20 @@ struct ContentViewBody: View {
     @State private var hasConfirmedTrialMilestoneEntitlements = false
     @State private var appUpdateNotice: AppUpdateNotice?
     @State private var showWritingTerminologyNotice = false
+    @State private var dayOneImportSummary: DayOneImportSummary?
+    @State private var showDayOneImportSummary = false
+    @State private var lastImportPickerKind: ImportPickerKind?
 
     private var trashedProjects: [Project] {
         projects.filter { $0.isTrashed == true }
+    }
+
+    private var activeJournals: [Journal] {
+        journals.filter { !$0.isTrashed }
+    }
+
+    private var trashedJournals: [Journal] {
+        journals.filter(\.isTrashed)
     }
 
     private var activeProjects: [Project] {
@@ -148,7 +163,7 @@ struct ContentViewBody: View {
     }
 
     private var shouldShowProjectTrashButton: Bool {
-        !trashedProjects.isEmpty
+        !trashedProjects.isEmpty || !trashedJournals.isEmpty
     }
 
     var body: some View {
@@ -221,7 +236,7 @@ struct ContentViewBody: View {
                 adoptUserOrderSortIfNeeded()
                 restoreLastOpenedProjectIfNeeded()
             }
-            .onChange(of: projects.isEmpty) { _, isEmpty in
+            .onChange(of: projects.isEmpty && journals.isEmpty) { _, isEmpty in
                 if isEmpty && state.editMode == .active {
                     withAnimation {
                         state.editMode = .inactive
@@ -283,7 +298,7 @@ struct ContentViewBody: View {
                 ContentViewToolbar(
                     state: state,
                     projects: projects,
-                    onHandleImportMenu: onHandleImportMenu,
+                    journals: activeJournals,
                     onAddProject: handleAddProjectRequest
                 )
             }
@@ -319,16 +334,16 @@ struct ContentViewBody: View {
                 }
             }
             .sheet(isPresented: $state.showSettings, onDismiss: {
-                guard importAfterSettingsDismissal else { return }
-                importAfterSettingsDismissal = false
-                onHandleImportMenu()
+                let pendingImport = pendingSettingsImport
+                pendingSettingsImport = nil
+                presentSettingsImportAfterDismissal(pendingImport)
             }) {
                 SettingsSheet(
                     isPresented: $state.showSettings,
                     state: state,
                     projects: projects,
                     onImport: {
-                        importAfterSettingsDismissal = true
+                        pendingSettingsImport = .writing
                     },
                     onSyncNow: onSyncNow,
                     onRestartOnboarding: onRestartOnboarding
@@ -394,17 +409,30 @@ struct ContentViewBody: View {
                 state.showAddProject = true
             }
             .fileImporter(
-                isPresented: $state.showingJSONImportPicker,
-                allowedContentTypes: [
-                    .writingShedLegacy,
-                    .writingShedPro,
-                    .json,
-                    .scrivenerProject,
-                    .folder
-                ],
+                isPresented: importPickerIsPresented,
+                allowedContentTypes: importPickerContentTypes,
                 allowsMultipleSelection: false
             ) { result in
-                onHandleJSONImport(result)
+                handleImportPickerResult(result)
+            }
+            .alert(
+                NSLocalizedString("journal.import.summary.title", comment: "Day One import summary"),
+                isPresented: $showDayOneImportSummary
+            ) {
+                Button(NSLocalizedString("button.ok", comment: "OK"), role: .cancel) {}
+            } message: {
+                if let summary = dayOneImportSummary {
+                    Text(
+                        String(
+                            format: NSLocalizedString("journal.import.summary.message", comment: "Day One import summary details"),
+                            summary.journalName,
+                            summary.importedEntries,
+                            summary.skippedDuplicates,
+                            summary.importedPhotos,
+                            summary.missingPhotos
+                        )
+                    )
+                }
             }
             .alert("contentView.importError.title", isPresented: $state.showImportError) {
                 Button("button.ok", role: .cancel) { }
@@ -457,9 +485,141 @@ struct ContentViewBody: View {
                         Text(NSLocalizedString("onboarding.editorIntro.body", comment: "Editor introduction body"))
                     }
             }
+            .navigationDestination(for: Journal.self) { journal in
+                JournalView(journal: journal)
+            }
+            .navigationDestination(for: JournalEntry.self) { entry in
+                JournalEntryEditorView(entry: entry)
+            }
             .navigationDestination(for: ProjectContentRoute.self) { route in
                 projectContentDestination(for: route)
             }
+    }
+
+    private func handleDayOneImport(_ result: Result<[URL], Error>) {
+        do {
+            guard let url = try result.get().first else { return }
+            dayOneImportSummary = try DayOneImportService.importJournal(
+                from: url,
+                existingJournals: journals,
+                modelContext: modelContext
+            )
+            showDayOneImportSummary = true
+        } catch DayOneImportError.journalLimit {
+            projectUpgradePromptReason = .journalLimit
+        } catch {
+            state.importErrorMessage = error.localizedDescription
+            state.showImportError = true
+        }
+    }
+
+    private func presentSettingsImportAfterDismissal(_ pendingImport: PendingSettingsImport?) {
+        guard let pendingImport else { return }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            switch pendingImport {
+            case .writing:
+                presentImportPicker(.writing)
+            }
+        }
+    }
+
+    private var importPickerIsPresented: Binding<Bool> {
+        Binding(
+            get: { state.importPickerKind != nil },
+            set: { isPresented in
+                if !isPresented {
+                    if lastImportPickerKind == nil {
+                        lastImportPickerKind = state.importPickerKind
+                    }
+                    state.importPickerKind = nil
+                }
+            }
+        )
+    }
+
+    private var importPickerContentTypes: [UTType] {
+        switch state.importPickerKind ?? lastImportPickerKind {
+        case .writing:
+            return [
+                .writingShedLegacy,
+                .writingShedPro,
+                .json,
+                .scrivenerProject,
+                .folder,
+                UTType(filenameExtension: "zip") ?? .archive
+            ]
+        case nil:
+            return [.data]
+        }
+    }
+
+    private func presentImportPicker(_ kind: ImportPickerKind) {
+        lastImportPickerKind = kind
+        state.importPickerKind = kind
+    }
+
+    private func handleImportPickerResult(_ result: Result<[URL], Error>) {
+        let kind = state.importPickerKind ?? lastImportPickerKind
+        state.importPickerKind = nil
+        lastImportPickerKind = nil
+        switch kind {
+        case .writing:
+            handleWritingImport(result)
+        case nil:
+            break
+        }
+    }
+
+    private func handleWritingImport(_ result: Result<[URL], Error>) {
+        do {
+            guard let url = try result.get().first else { return }
+            var isDirectory: ObjCBool = false
+            let sourceExists = FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory)
+            if (sourceExists && isDirectory.boolValue) || url.pathExtension.lowercased() == "zip" {
+                handleDayOneImport(result)
+                return
+            }
+
+            guard url.pathExtension.lowercased() == "json" else {
+                onHandleJSONImport(result)
+                return
+            }
+
+            let accessed = url.startAccessingSecurityScopedResource()
+            defer {
+                if accessed {
+                    url.stopAccessingSecurityScopedResource()
+                }
+            }
+            let data = try Data(contentsOf: url)
+            if JournalBackupService.recognizesBackup(data) {
+                handleJournalBackupImport(result)
+            } else if DayOneImportService.recognizesJSON(data) {
+                handleDayOneImport(result)
+            } else {
+                onHandleJSONImport(result)
+            }
+        } catch {
+            state.importErrorMessage = error.localizedDescription
+            state.showImportError = true
+        }
+    }
+
+    private func handleJournalBackupImport(_ result: Result<[URL], Error>) {
+        do {
+            guard let url = try result.get().first else { return }
+            _ = try JournalBackupService.restore(
+                from: url,
+                existingJournals: journals,
+                modelContext: modelContext
+            )
+        } catch JournalBackupError.journalLimit {
+            projectUpgradePromptReason = .journalLimit
+        } catch {
+            state.importErrorMessage = error.localizedDescription
+            state.showImportError = true
+        }
     }
 
     private func evaluateOnboardingWhenAccessIsReady() {
@@ -618,6 +778,7 @@ struct ContentViewBody: View {
 
             ProjectEditableList(
                 projects: activeProjects,
+                journals: activeJournals,
                 selectedSortOrder: $state.selectedSortOrder,
                 isEditMode: Binding(
                     get: { state.editMode == .active },

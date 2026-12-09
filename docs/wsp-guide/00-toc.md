@@ -68,7 +68,13 @@
 - [DML Reference](9-drama-features/84-dml-reference.md)
 - [Manuscript and Export](9-drama-features/85-manuscript-and-export.md)
 
-## 10. Publishing
+## 10. Journal Features
+- [Journal Mode Overview](10-journal-features/86-journal-mode-overview.md)
+- [Writing Journal Entries](10-journal-features/87-writing-journal-entries.md)
+- [Timeline, Calendar, and Statistics](10-journal-features/88-journal-navigation-and-statistics.md)
+- [Journal Import, Export, and Backup](10-journal-features/89-journal-import-export-and-backup.md)
+
+## 11. Publishing
 - [Export Options](10-publishing/91-export-options.md)
 - [PDF Export](10-publishing/92-pdf-export.md)
 - [RTF Export](10-publishing/93-rtf-export.md)
@@ -76,7 +82,7 @@
 - [Submission Tracking](10-publishing/95-submission-tracking.md)
 - [Markdown Features](10-publishing/96-markdown-features.md)
 
-## 11. Advanced Features
+## 12. Advanced Features
 - [Search and Replace](11-advanced-features/101-search-and-replace.md)
 - [Stylesheet Editor](11-advanced-features/102-stylesheet-editor.md)
 - [Page Setup](11-advanced-features/103-page-setup.md)
@@ -86,7 +92,7 @@
 - [Contributors](11-advanced-features/107-contributors.md)
 - [Index Generation](11-advanced-features/108-index-generation.md)
 
-## 12. Reference
+## 13. Reference
 - [Keyboard Shortcut List](12-reference/111-keyboard-shortcut-list.md)
 - [DML Quick Reference](12-reference/112-dml-quick-reference.md)
 - [Troubleshooting](12-reference/113-troubleshooting.md)
@@ -95,7 +101,7 @@
 - [Manuscript Analyst](12-reference/116-manuscript-analyst.md)
 - [Purchases and Access](12-reference/117-purchases-and-access.md)
 
-## 13. Appendices
+## 14. Appendices
 - [Version History](13-appendices/121-version-history.md)
 - [Credits](13-appendices/122-credits.md)
 - [Legal](13-appendices/123-legal.md)

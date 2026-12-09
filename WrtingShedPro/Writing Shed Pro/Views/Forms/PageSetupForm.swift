@@ -13,7 +13,8 @@ struct PageSetupForm: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     
-    let project: Project
+    private let project: Project?
+    private let journal: Journal?
     
     @State private var paperName: String
     @State private var orientation: Int16
@@ -45,6 +46,27 @@ struct PageSetupForm: View {
     
     init(project: Project) {
         self.project = project
+        self.journal = nil
+
+        // Initialize with empty values - will load in onAppear
+        _paperName = State(initialValue: "")
+        _orientation = State(initialValue: Orientation.portrait.rawValue)
+        _headers = State(initialValue: false)
+        _footers = State(initialValue: false)
+        _leftMargin = State(initialValue: 0)
+        _rightMargin = State(initialValue: 0)
+        _topMargin = State(initialValue: 0)
+        _bottomMargin = State(initialValue: 0)
+        _headerDepth = State(initialValue: 0)
+        _footerDepth = State(initialValue: 0)
+        _scaleFactor = State(initialValue: 0)
+        _pageBreakBetweenFiles = State(initialValue: false)
+        _units = State(initialValue: .inches)
+    }
+
+    init(journal: Journal) {
+        self.project = nil
+        self.journal = journal
         
         // Initialize with empty values - will load in onAppear
         _paperName = State(initialValue: "")
@@ -63,19 +85,24 @@ struct PageSetupForm: View {
     }
     
     private func loadValues() {
-        // Ensure project has a page setup
-        if project.pageSetup == nil {
-            project.pageSetup = PageSetup.createWithDefaults()
-            project.modifiedDate = Date()
+        if project?.pageSetup == nil && journal?.pageSetup == nil {
+            let pageSetup = PageSetup.createWithDefaults()
+            if let project {
+                project.pageSetup = pageSetup
+                project.modifiedDate = Date()
+            } else if let journal {
+                journal.pageSetup = pageSetup
+                journal.modifiedDate = Date()
+            }
             WriteCoalescer.shared?.requestSave(reason: "page-setup-create-default")
             WriteCoalescer.shared?.flush()
         }
         
-        guard let pageSetup = project.pageSetup else { return }
+        guard let pageSetup = project?.pageSetup ?? journal?.pageSetup else { return }
         
         // Load current values from project's page setup
         #if DEBUG
-        print("[PageSetupForm] Loading values for project '\(project.name ?? "Untitled")'...")
+        print("[PageSetupForm] Loading values for '\(project?.name ?? journal?.name ?? "Untitled")'...")
         #endif
         paperName = pageSetup.paperName ?? PaperSizes.defaultForRegion.rawValue
         orientation = pageSetup.orientation
@@ -95,7 +122,7 @@ struct PageSetupForm: View {
         // If the toggle is false, ensure sectionBreakStyle is .none
         let shouldHavePageBreak = pageSetup.hasPageBreakBetweenFiles
         let expectedStyle: ManuscriptSettings.SectionBreakStyle = shouldHavePageBreak ? .pageBreak : .none
-        if project.manuscriptSettings.sectionBreakStyle != expectedStyle {
+        if let project, project.manuscriptSettings.sectionBreakStyle != expectedStyle {
             project.manuscriptSettings.sectionBreakStyle = expectedStyle
             project.modifiedDate = Date()
             WriteCoalescer.shared?.requestSave(reason: "page-setup-sync-manuscript-settings")
@@ -225,9 +252,28 @@ struct PageSetupForm: View {
                 
 
                 
-                Section(header: Text("Multi-File Printing")) {
-                    Toggle("Page break between files", isOn: $pageBreakBetweenFiles)
-                        .accessibilityLabel("Add page breaks between files when printing collections or submissions")
+                if project != nil {
+                    Section(header: Text("Multi-File Printing")) {
+                        Toggle("Page break between files", isOn: $pageBreakBetweenFiles)
+                            .accessibilityLabel("Add page breaks between files when printing collections or submissions")
+                    }
+                } else if journal != nil {
+                    Section(
+                        header: Text(
+                            NSLocalizedString(
+                                "pageSetup.multiEntryPrinting",
+                                comment: "Journal multi-entry printing section"
+                            )
+                        )
+                    ) {
+                        Toggle(
+                            NSLocalizedString(
+                                "pageSetup.pageBreakBetweenEntries",
+                                comment: "Page break between Journal entries"
+                            ),
+                            isOn: $pageBreakBetweenFiles
+                        )
+                    }
                 }
             }
             .navigationTitle(NSLocalizedString("pageSetup.title", comment: "Page Setup"))
@@ -249,29 +295,34 @@ struct PageSetupForm: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(NSLocalizedString("common.cancel", comment: "Cancel")) {
-                        dismiss()
+                        closeSheet()
                     }
                 }
                 
                 ToolbarItem(placement: .confirmationAction) {
                     Button(NSLocalizedString("common.done", comment: "Done")) {
                         savePageSetup()
-                        dismiss()
+                        closeSheet()
                     }
                 }
             }
         }
     }
+
+    private func closeSheet() {
+        dismiss()
+        dismissPresentedSheetOnCatalyst()
+    }
     
     private func savePageSetup() {
         // Save values to project's PageSetup model
-        guard let pageSetup = project.pageSetup else { return }
+        guard let pageSetup = project?.pageSetup ?? journal?.pageSetup else { return }
         
         #if DEBUG
         print("[PageSetupForm] ==================== SAVE CALLED ====================")
         #endif
         #if DEBUG
-        print("[PageSetupForm] Saving for project: '\(project.name ?? "Untitled")'")
+        print("[PageSetupForm] Saving for: '\(project?.name ?? journal?.name ?? "Untitled")'")
         #endif
         #if DEBUG
         print("[PageSetupForm] Current paperName: '\(paperName)'")
@@ -359,22 +410,23 @@ struct PageSetupForm: View {
         
         if pageBreakBetweenFiles != originalPageBreakBetweenFiles {
             #if DEBUG
-            print("[PageSetupForm] Page break between files changed (per-project setting)")
+            print("[PageSetupForm] Page break between printable items changed")
             #endif
             pageSetup.hasPageBreakBetweenFiles = pageBreakBetweenFiles
-            
-            // Also update manuscript settings so the preview respects this setting
-            let newBreakStyle: ManuscriptSettings.SectionBreakStyle = pageBreakBetweenFiles ? .pageBreak : .none
-            project.manuscriptSettings.sectionBreakStyle = newBreakStyle
-            #if DEBUG
-            print("[PageSetupForm] Updated sectionBreakStyle to: \(newBreakStyle.localizedName)")
-            #endif
+            if let project {
+                let newBreakStyle: ManuscriptSettings.SectionBreakStyle = pageBreakBetweenFiles ? .pageBreak : .none
+                project.manuscriptSettings.sectionBreakStyle = newBreakStyle
+                #if DEBUG
+                print("[PageSetupForm] Updated sectionBreakStyle to: \(newBreakStyle.localizedName)")
+                #endif
+            }
         }
         
         #if DEBUG
         print("[PageSetupForm] Saving to SwiftData...")
         #endif
-        project.modifiedDate = Date()
+        project?.modifiedDate = Date()
+        journal?.modifiedDate = Date()
         WriteCoalescer.shared?.requestSave(reason: "page-setup-save")
         WriteCoalescer.shared?.flush()
         #if DEBUG

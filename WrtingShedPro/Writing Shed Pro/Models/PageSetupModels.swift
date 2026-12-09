@@ -49,6 +49,9 @@ final class PageSetup {
     // Relationships
     @Relationship(inverse: \Project.pageSetup)
     var project: Project?
+
+    @Relationship(inverse: \Journal.pageSetup)
+    var journal: Journal?
     
     @Relationship(deleteRule: .cascade, inverse: \PrinterPaper.pageSetup)
     var printerPapers: [PrinterPaper]?

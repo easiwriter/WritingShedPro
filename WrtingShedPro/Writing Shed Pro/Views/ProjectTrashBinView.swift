@@ -5,9 +5,11 @@ import SwiftData
 struct ProjectTrashBinView: View {
     @Query(filter: #Predicate<Project> { $0.isTrashed == true }, sort: \Project.deletedDate, order: .reverse)
     private var trashedProjects: [Project]
+    @Query(filter: #Predicate<Journal> { $0.isTrashed == true }, sort: \Journal.deletedDate, order: .reverse)
+    private var trashedJournals: [Journal]
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    @State private var selectedProjectIDs: Set<UUID> = []
+    @State private var selectedItemIDs: Set<String> = []
     @State private var showPutBackConfirmation = false
     @State private var showPermanentDeleteConfirmation = false
     @State private var showDeleteError = false
@@ -15,11 +17,13 @@ struct ProjectTrashBinView: View {
     @State private var deleteErrorMessage = ""
     @State private var projectsToPutBack: [Project] = []
     @State private var projectsToDelete: [Project] = []
+    @State private var journalsToPutBack: [Journal] = []
+    @State private var journalsToDelete: [Journal] = []
 
     var body: some View {
         NavigationStack {
             Group {
-                if trashedProjects.isEmpty {
+                if trashedProjects.isEmpty && trashedJournals.isEmpty {
                     VStack(spacing: 16) {
                         Image(systemName: "trash")
                             .font(.system(size: 48))
@@ -29,7 +33,7 @@ struct ProjectTrashBinView: View {
                             .foregroundColor(.secondary)
                     }
                 } else {
-                    List(selection: $selectedProjectIDs) {
+                    List(selection: $selectedItemIDs) {
                         ForEach(trashedProjects) { project in
                             HStack {
                                 Text(project.name ?? NSLocalizedString("projectItem.untitledProject", comment: "Untitled project"))
@@ -40,6 +44,29 @@ struct ProjectTrashBinView: View {
                                         .foregroundColor(.secondary)
                                 }
                             }
+                            .tag(projectSelectionID(project))
+                        }
+                        ForEach(trashedJournals) { journal in
+                            HStack {
+                                VStack(alignment: .leading) {
+                                    Text(journal.name)
+                                    Text(
+                                        String(
+                                            format: NSLocalizedString("journal.typeNameWithYear", comment: "Journal writing type and year"),
+                                            journal.resolvedYear()
+                                        )
+                                    )
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                if let deletedDate = journal.deletedDate {
+                                    Text(deletedDate, style: .date)
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                }
+                            }
+                            .tag(journalSelectionID(journal))
                         }
                     }
                 }
@@ -52,17 +79,27 @@ struct ProjectTrashBinView: View {
                     }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    if !selectedProjectIDs.isEmpty {
+                    if !selectedItemIDs.isEmpty {
                         Button(NSLocalizedString("projectTrash.putBack", comment: "Put Back")) {
-                            projectsToPutBack = trashedProjects.filter { selectedProjectIDs.contains($0.id) }
+                            projectsToPutBack = trashedProjects.filter {
+                                selectedItemIDs.contains(projectSelectionID($0))
+                            }
+                            journalsToPutBack = trashedJournals.filter {
+                                selectedItemIDs.contains(journalSelectionID($0))
+                            }
                             showPutBackConfirmation = true
                         }
                     }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    if !selectedProjectIDs.isEmpty {
+                    if !selectedItemIDs.isEmpty {
                         Button(NSLocalizedString("projectTrash.deleteForever", comment: "Delete Forever"), role: .destructive) {
-                            projectsToDelete = trashedProjects.filter { selectedProjectIDs.contains($0.id) }
+                            projectsToDelete = trashedProjects.filter {
+                                selectedItemIDs.contains(projectSelectionID($0))
+                            }
+                            journalsToDelete = trashedJournals.filter {
+                                selectedItemIDs.contains(journalSelectionID($0))
+                            }
                             showPermanentDeleteConfirmation = true
                         }
                     }
@@ -74,9 +111,14 @@ struct ProjectTrashBinView: View {
                     for project in projectsToPutBack {
                         DeduplicationService.restoreProjectFamily(project, context: modelContext)
                     }
+                    for journal in journalsToPutBack {
+                        journal.isTrashed = false
+                        journal.deletedDate = nil
+                        journal.modifiedDate = Date()
+                    }
                     WriteCoalescer.shared?.requestSave(reason: "project-trash-restore")
                     WriteCoalescer.shared?.flush()
-                    selectedProjectIDs.removeAll()
+                    selectedItemIDs.removeAll()
                 }
             }
             .alert(NSLocalizedString("projectTrash.deleteForeverConfirm", comment: "Permanently delete selected projects?"), isPresented: $showPermanentDeleteConfirmation) {
@@ -86,13 +128,16 @@ struct ProjectTrashBinView: View {
                     for project in projectsToDelete {
                         DeduplicationService.permanentlyDeleteProjectFamily(project, context: modelContext)
                     }
+                    for journal in journalsToDelete {
+                        modelContext.delete(journal)
+                    }
                     do {
                         try WriteCoalescer.shared.requestSaveAndFlush(reason: "project-trash-bin-delete")
                     } catch {
                         showDeleteSaveError(error)
                         return
                     }
-                    selectedProjectIDs.removeAll()
+                    selectedItemIDs.removeAll()
                 }
             }
             .alert(deleteErrorTitle, isPresented: $showDeleteError) {
@@ -117,6 +162,14 @@ struct ProjectTrashBinView: View {
         )
         showDeleteSaveError(error)
         return false
+    }
+
+    private func projectSelectionID(_ project: Project) -> String {
+        "project:\(project.id.uuidString)"
+    }
+
+    private func journalSelectionID(_ journal: Journal) -> String {
+        "journal:\(journal.id.uuidString)"
     }
 
     private func showDeleteSaveError(_ error: Error) {

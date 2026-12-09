@@ -10,7 +10,7 @@ import SwiftUI
 struct ContentViewToolbar: ToolbarContent {
     var state: ContentViewState
     let projects: [Project]
-    let onHandleImportMenu: () -> Void
+    let journals: [Journal]
     let onAddProject: () -> Void
     
     @Environment(\.requestReview) var requestReview
@@ -22,12 +22,12 @@ struct ContentViewToolbar: ToolbarContent {
     init(
         state: ContentViewState,
         projects: [Project],
-        onHandleImportMenu: @escaping () -> Void,
+        journals: [Journal],
         onAddProject: @escaping () -> Void
     ) {
         self.state = state
         self.projects = projects
-        self.onHandleImportMenu = onHandleImportMenu
+        self.journals = journals
         self.onAddProject = onAddProject
     }
     
@@ -65,7 +65,7 @@ struct ContentViewToolbar: ToolbarContent {
                 .accessibilityLabel("Help")
                 
                 Button(action: onAddProject) {
-                    Label(NSLocalizedString("contentView.addProject", comment: "Button to add new project"), systemImage: "plus")
+                    Image(systemName: "plus")
                 }
                 .accessibilityLabel(NSLocalizedString("contentView.addProjectAccessibility", comment: "Accessibility label for add project button"))
                 .disabled(state.editMode == .active)
@@ -90,7 +90,7 @@ struct ContentViewToolbar: ToolbarContent {
                 .disabled(state.editMode == .active)
                 
                 // Edit/Done button
-                if !projects.isEmpty {
+                if !projects.isEmpty || !journals.isEmpty {
                     Button {
                         withAnimation {
                             state.editMode = state.editMode == .inactive ? .active : .inactive
@@ -101,6 +101,7 @@ struct ContentViewToolbar: ToolbarContent {
                     .disabled(
                         !entitlementManager.canModifyContent
                             && !projects.contains(where: { $0.type == .blank })
+                            && !entitlementManager.canModifyJournal()
                     )
                 }
             }

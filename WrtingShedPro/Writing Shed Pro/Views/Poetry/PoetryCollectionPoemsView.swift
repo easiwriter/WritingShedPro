@@ -367,8 +367,13 @@ struct PoetryCollectionPoemsView: View {
     }
 
     private func addPoemToCollection(_ file: TextFile) {
-        file.addToPoetryCollection(collection)
-        collection.modifiedDate = Date()
+        CollectionSubmissionFileService.addFiles(
+            [file],
+            to: collection,
+            existingCollectionFiles: liveCollectionFiles,
+            project: project,
+            modelContext: modelContext
+        )
         WriteCoalescer.shared?.requestSave(reason: "poetry-collection-add-poem")
         WriteCoalescer.shared?.flush()
         reloadCollectionFiles()

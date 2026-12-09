@@ -33,6 +33,25 @@ final class EntitlementManagerTests: XCTestCase {
         XCTAssertTrue(manager.canModifyContent(for: .blank))
     }
 
+    func testJournalRequiresMutationAccess() {
+        XCTAssertFalse(EntitlementPolicy.canCreateJournal(
+            existingCount: 0,
+            coreAccessState: .trialExpired
+        ))
+        XCTAssertFalse(EntitlementPolicy.canCreateJournal(
+            existingCount: 1,
+            coreAccessState: .trialExpired
+        ))
+        XCTAssertTrue(EntitlementPolicy.canCreateJournal(
+            existingCount: 0,
+            coreAccessState: .trialActive(expiresAt: Date().addingTimeInterval(60))
+        ))
+        XCTAssertTrue(EntitlementPolicy.canCreateJournal(
+            existingCount: 0,
+            coreAccessState: .fullAccess
+        ))
+    }
+
     func testBlankConversionUsesTrialAndFullAccessMutationRules() {
         XCTAssertTrue(EntitlementPolicy.canConvertBlankWriting(
             coreAccessState: .trialActive(expiresAt: Date().addingTimeInterval(60))

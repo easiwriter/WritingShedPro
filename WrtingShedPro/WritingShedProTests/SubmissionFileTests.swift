@@ -142,6 +142,131 @@ final class SubmissionFileTests: XCTestCase {
         
         XCTAssertEqual(submission.fileCount, 2, "Should have 2 files, not 3 (file1 not duplicated)")
     }
+
+    func testAddingFileToSubmittedCollectionAddsItToRelatedSubmission() throws {
+        let project = makePoetryProject()
+        let folder = makeContentFolder(name: "Poems", project: project)
+        let originalFile = makeFile(name: "Poem A", folder: folder, status: .ready)
+        let addedFile = makeFile(name: "Poem B", folder: folder, status: .ready)
+        let unrelatedFile = makeFile(name: "Poem C", folder: folder, status: .ready)
+        let publication = Publication(name: "Test Magazine", project: project)
+        modelContext.insert(publication)
+
+        let collection = Submission(project: project)
+        collection.name = "My Collection"
+        collection.isCollection = true
+        modelContext.insert(collection)
+
+        let publicationSubmission = Submission(
+            publication: publication,
+            project: project,
+            submittedDate: Date()
+        )
+        publicationSubmission.name = "My Collection"
+        publicationSubmission.isCollection = false
+        modelContext.insert(publicationSubmission)
+
+        let unrelatedSubmission = Submission(
+            publication: publication,
+            project: project,
+            submittedDate: Date()
+        )
+        unrelatedSubmission.name = "Other Submission"
+        unrelatedSubmission.isCollection = false
+        modelContext.insert(unrelatedSubmission)
+
+        modelContext.insert(SubmittedFile(
+            submission: collection,
+            textFile: originalFile,
+            version: originalFile.currentVersion,
+            project: project
+        ))
+        modelContext.insert(SubmittedFile(
+            submission: publicationSubmission,
+            textFile: originalFile,
+            version: originalFile.currentVersion,
+            project: project
+        ))
+        modelContext.insert(SubmittedFile(
+            submission: unrelatedSubmission,
+            textFile: unrelatedFile,
+            version: unrelatedFile.currentVersion,
+            project: project
+        ))
+        try modelContext.save()
+
+        CollectionSubmissionFileService.addFiles(
+            [(addedFile, addedFile.currentVersion)],
+            to: collection,
+            modelContext: modelContext
+        )
+        try modelContext.save()
+
+        XCTAssertEqual(
+            Set((collection.submittedFiles ?? []).compactMap { $0.textFile?.id }),
+            Set([originalFile.id, addedFile.id])
+        )
+        XCTAssertEqual(
+            Set((publicationSubmission.submittedFiles ?? []).compactMap { $0.textFile?.id }),
+            Set([originalFile.id, addedFile.id])
+        )
+        XCTAssertEqual(
+            Set((unrelatedSubmission.submittedFiles ?? []).compactMap { $0.textFile?.id }),
+            Set([unrelatedFile.id])
+        )
+    }
+
+    func testAddingFileToSubmittedPoetryCollectionAddsItToRelatedSubmission() throws {
+        let project = makePoetryProject()
+        let folder = makeContentFolder(name: "Poems", project: project)
+        let originalFile = makeFile(name: "Poem A", folder: folder, status: .ready)
+        let addedFile = makeFile(name: "Poem B", folder: folder, status: .ready)
+        let unrelatedFile = makeFile(name: "Poem C", folder: folder, status: .ready)
+        let collection = PoetryCollection(name: "My Collection")
+        collection.project = project
+        modelContext.insert(collection)
+        originalFile.addToPoetryCollection(collection)
+
+        let relatedSubmission = Submission(project: project, submittedDate: Date())
+        relatedSubmission.name = "My Collection Submission"
+        modelContext.insert(relatedSubmission)
+        modelContext.insert(SubmittedFile(
+            submission: relatedSubmission,
+            textFile: originalFile,
+            version: originalFile.currentVersion,
+            project: project
+        ))
+
+        let unrelatedSubmission = Submission(project: project, submittedDate: Date())
+        unrelatedSubmission.name = "Other Submission"
+        modelContext.insert(unrelatedSubmission)
+        modelContext.insert(SubmittedFile(
+            submission: unrelatedSubmission,
+            textFile: unrelatedFile,
+            version: unrelatedFile.currentVersion,
+            project: project
+        ))
+        try modelContext.save()
+
+        CollectionSubmissionFileService.addFiles(
+            [addedFile],
+            to: collection,
+            existingCollectionFiles: [originalFile],
+            project: project,
+            modelContext: modelContext
+        )
+        try modelContext.save()
+
+        XCTAssertTrue(addedFile.isInPoetryCollection(collection))
+        XCTAssertEqual(
+            Set((relatedSubmission.submittedFiles ?? []).compactMap { $0.textFile?.id }),
+            Set([originalFile.id, addedFile.id])
+        )
+        XCTAssertEqual(
+            Set((unrelatedSubmission.submittedFiles ?? []).compactMap { $0.textFile?.id }),
+            Set([unrelatedFile.id])
+        )
+    }
     
     // MARK: - Available Files from Content Folders by Workflow Status
     

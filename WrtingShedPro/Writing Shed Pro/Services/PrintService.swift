@@ -11,6 +11,220 @@ import SwiftData
 
 /// Service for coordinating printing operations
 class PrintService {
+
+    static func printAttributedContent(
+        _ content: NSAttributedString,
+        title: String,
+        author: String? = nil,
+        pageSetup: PageSetup? = nil,
+        from viewController: UIViewController,
+        completion: @escaping (Bool, Error?) -> Void
+    ) {
+        guard content.length > 0 else {
+            completion(false, PrintError.noContent)
+            return
+        }
+        guard let pdfData = generateAttributedContentPDF(
+            content,
+            title: title,
+            author: author,
+            pageSetup: pageSetup
+        ) else {
+            completion(
+                false,
+                PrintError.failed(
+                    NSLocalizedString(
+                        "manuscript.preview.generationFailed",
+                        comment: "Could not generate printable PDF"
+                    )
+                )
+            )
+            return
+        }
+
+        let controller = UIPrintInteractionController.shared
+        let printInfo = UIPrintInfo(dictionary: nil)
+        printInfo.jobName = title
+        printInfo.outputType = .general
+        if let pageSetup {
+            printInfo.orientation = pageSetup.orientation == Orientation.landscape.rawValue ? .landscape : .portrait
+        }
+        controller.printInfo = printInfo
+        controller.printingItem = pdfData
+        controller.present(animated: true) { _, completed, error in
+            completion(completed, error)
+        }
+    }
+
+    static func generateAttributedContentPDF(
+        _ content: NSAttributedString,
+        title: String,
+        author: String? = nil,
+        pageSetup: PageSetup? = nil
+    ) -> Data? {
+        guard content.length > 0 else { return nil }
+        let resolvedPageSetup = pageSetup ?? PageSetup.createWithDefaults()
+        let pageLayout = PageLayoutCalculator.calculateLayout(from: resolvedPageSetup)
+        let formatter = UISimpleTextPrintFormatter(attributedText: content)
+        let renderer = AttributedContentPrintRenderer(
+            pageSetup: resolvedPageSetup,
+            title: title,
+            author: author,
+            configurePageRects: true
+        )
+        renderer.addPrintFormatter(formatter, startingAtPageAt: 0)
+        let pageCount = renderer.numberOfPages
+        guard pageCount > 0 else { return nil }
+
+        renderer.prepare(forDrawingPages: NSRange(location: 0, length: pageCount))
+        let data = NSMutableData()
+        UIGraphicsBeginPDFContextToData(data, pageLayout.pageRect, nil)
+        for pageIndex in 0..<pageCount {
+            UIGraphicsBeginPDFPageWithInfo(pageLayout.pageRect, nil)
+            renderer.drawPage(at: pageIndex, in: pageLayout.textRect)
+        }
+        UIGraphicsEndPDFContext()
+        return data as Data
+    }
+
+    private final class AttributedContentPrintRenderer: UIPrintPageRenderer {
+        private let pageSetup: PageSetup?
+        private let documentTitle: String
+        private let documentAuthor: String
+
+        init(
+            pageSetup: PageSetup?,
+            title: String,
+            author: String?,
+            configurePageRects: Bool = false
+        ) {
+            self.pageSetup = pageSetup
+            self.documentTitle = title
+            self.documentAuthor = author ?? ""
+            super.init()
+            if configurePageRects, let pageSetup {
+                let pageLayout = PageLayoutCalculator.calculateLayout(from: pageSetup)
+                setValue(pageLayout.pageRect, forKey: "paperRect")
+                setValue(pageLayout.textRect, forKey: "printableRect")
+            }
+        }
+
+        override func drawPage(at pageIndex: Int, in printableRect: CGRect) {
+            guard let pageSetup else {
+                super.drawPage(at: pageIndex, in: printableRect)
+                return
+            }
+            let pageLayout = PageLayoutCalculator.calculateLayout(from: pageSetup)
+            if let headerRect = pageLayout.headerRect {
+                drawHeaderFooter(
+                    left: pageSetup.headerLeft,
+                    center: pageSetup.headerCenter,
+                    right: pageSetup.headerRight,
+                    in: visibleHeaderFooterRect(
+                        headerRect,
+                        pageRect: pageLayout.pageRect,
+                        margin: pageSetup.marginTop,
+                        isFooter: false
+                    ),
+                    pageIndex: pageIndex
+                )
+            }
+            if let footerRect = pageLayout.footerRect {
+                drawHeaderFooter(
+                    left: pageSetup.footerLeft,
+                    center: pageSetup.footerCenter,
+                    right: pageSetup.footerRight,
+                    in: visibleHeaderFooterRect(
+                        footerRect,
+                        pageRect: pageLayout.pageRect,
+                        margin: pageSetup.marginBottom,
+                        isFooter: true
+                    ),
+                    pageIndex: pageIndex
+                )
+            }
+            super.drawPage(at: pageIndex, in: printableRect)
+        }
+
+        private func visibleHeaderFooterRect(
+            _ rect: CGRect,
+            pageRect: CGRect,
+            margin: Double,
+            isFooter: Bool
+        ) -> CGRect {
+            let height = max(rect.height, 24)
+            let edgeGap = min(margin / 3, 18)
+            return CGRect(
+                x: rect.minX,
+                y: isFooter ? pageRect.maxY - height - edgeGap : edgeGap,
+                width: rect.width,
+                height: height
+            )
+        }
+
+        private func drawHeaderFooter(
+            left: String?,
+            center: String?,
+            right: String?,
+            in rect: CGRect,
+            pageIndex: Int
+        ) {
+            let values = [
+                resolved(left, pageIndex: pageIndex),
+                resolved(center, pageIndex: pageIndex),
+                resolved(right, pageIndex: pageIndex)
+            ]
+            let alignments: [NSTextAlignment] = [.left, .center, .right]
+            let columnWidth = rect.width / 3
+
+            for index in values.indices where !values[index].isEmpty {
+                let paragraph = NSMutableParagraphStyle()
+                paragraph.alignment = alignments[index]
+                let itemRect = CGRect(
+                    x: rect.minX + (CGFloat(index) * columnWidth),
+                    y: rect.minY + max(0, (rect.height - 18) / 2),
+                    width: columnWidth,
+                    height: min(rect.height, 18)
+                )
+                values[index].draw(
+                    in: itemRect,
+                    withAttributes: [
+                        .font: UIFont.systemFont(ofSize: 10),
+                        .foregroundColor: UIColor.darkGray,
+                        .paragraphStyle: paragraph
+                    ]
+                )
+            }
+        }
+
+        private func resolved(_ value: String?, pageIndex: Int) -> String {
+            guard var result = value, !result.isEmpty else { return "" }
+            let dateFormatter = DateFormatter()
+            dateFormatter.dateStyle = .medium
+            dateFormatter.timeStyle = .none
+            let timeFormatter = DateFormatter()
+            timeFormatter.dateStyle = .none
+            timeFormatter.timeStyle = .short
+
+            let replacements = [
+                "{{Page Number}}": String(pageIndex + 1),
+                "{{Total Pages}}": String(numberOfPages),
+                "{{Date}}": dateFormatter.string(from: Date()),
+                "{{Time}}": timeFormatter.string(from: Date()),
+                "{{Title}}": documentTitle,
+                "{{Project Name}}": documentTitle,
+                "{{Writing Name}}": documentTitle,
+                "{{Writing}}": documentTitle,
+                "{{Author}}": documentAuthor,
+                "{{Folder}}": "",
+                "{{Collection}}": ""
+            ]
+            for (placeholder, replacement) in replacements {
+                result = result.replacingOccurrences(of: placeholder, with: replacement)
+            }
+            return result
+        }
+    }
     
     // MARK: - Single File Printing
     
@@ -1715,6 +1929,9 @@ class PrintService {
             }
             if result.contains("{{Project Name}}") {
                 result = result.replacingOccurrences(of: "{{Project Name}}", with: project.name ?? "")
+            }
+            if result.contains("{{Writing Name}}") {
+                result = result.replacingOccurrences(of: "{{Writing Name}}", with: project.name ?? "")
             }
             if result.contains("{{Author}}") {
                 result = result.replacingOccurrences(of: "{{Author}}", with: project.author ?? "")

@@ -11,6 +11,9 @@ struct SwiftUIFormattingToolbar: View {
     let isItalicActive: Bool
     let isUnderlineActive: Bool
     let isStrikethroughActive: Bool
+    var showsImageStyle = true
+    var showsNotes = true
+    var showsListControls = false
     @State private var hasHardwareKeyboard = false
     @State private var isKeyboardVisible = false
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -56,15 +59,17 @@ struct SwiftUIFormattingToolbar: View {
                 Divider()
                     .frame(height: 24)
                 
-                // Image style (only enabled when image selected)
-                toolbarButton(systemName: "photo", action: .imageStyle)
-                    .opacity(hasSelectedImage ? 1.0 : 0.3)
-                    .disabled(!hasSelectedImage)
+                if showsImageStyle {
+                    toolbarButton(systemName: "photo", action: .imageStyle)
+                        .opacity(hasSelectedImage ? 1.0 : 0.3)
+                        .disabled(!hasSelectedImage)
+                }
                 
-                // Notes (disabled when image selected)
-                toolbarButton(systemName: "list.clipboard", action: .notes, tint: notesExist ? Color.accentColor : nil)
-                    .opacity(hasSelectedImage ? 0.3 : 1.0)
-                    .disabled(hasSelectedImage)
+                if showsNotes {
+                    toolbarButton(systemName: "list.clipboard", action: .notes, tint: notesExist ? Color.accentColor : nil)
+                        .opacity(hasSelectedImage ? 0.3 : 1.0)
+                        .disabled(hasSelectedImage)
+                }
                 
                 Divider()
                     .frame(height: 24)
@@ -115,6 +120,11 @@ struct SwiftUIFormattingToolbar: View {
                 
                 Divider()
                     .frame(height: 24)
+
+                if showsListControls {
+                    toolbarButton(systemName: "list.number", action: .numberedList)
+                    toolbarButton(systemName: "list.bullet", action: .bulletedList)
+                }
                 
                 // List indent/outdent buttons (disabled when image selected)
                 toolbarButton(systemName: "decrease.indent", action: .decreaseIndent)

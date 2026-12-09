@@ -106,15 +106,13 @@ struct SettingsSheet: View {
                 // MARK: - Import Section
                 Section {
                     Button {
-                        if entitlementManager.canModifyContent {
-                            onImport()
-                            dismissSheet()
-                        } else {
-                            dismissSheet()
-                            state.showStore = true
-                        }
+                        onImport()
+                        dismissSheet()
                     } label: {
-                        Label("Import", systemImage: "arrow.down.doc")
+                        Label(
+                            NSLocalizedString("settings.import.writing", comment: "Import Writing"),
+                            systemImage: "doc.badge.arrow.up"
+                        )
                     }
 
                     Button {

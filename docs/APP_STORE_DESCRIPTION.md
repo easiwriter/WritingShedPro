@@ -1,6 +1,6 @@
 # Writing Shed Pro — App Store Description
 
-**Draft — Last updated: 3 December 2026**
+**Draft — Last updated: 9 December 2026**
 
 ---
 
@@ -14,7 +14,31 @@ The Complete Writing Studio
 
 ## Promotional Text (170 chars max)
 
-Try all of Writing Shed Pro free for 10 days! Explore Blank Writing and professional tools for Poetry, Fiction, Drama and Prose. Full access, with no upfront payment.
+Try all of Writing Shed Pro free for 10 days! Explore Journals, Blank Writing and professional tools for Poetry, Fiction, Drama and Prose. No upfront payment.
+
+## Keywords (100 chars max)
+
+poetry,novel,screenplay,journal,diary,manuscript,author,story,script,prose,writer,markdown
+
+**Character count:** 90
+
+## What's New
+
+INTRODUCING JOURNALS
+
+Writing Shed Pro now includes a complete, year-based Journal experience:
+
+- Browse entries through Timeline and Calendar views
+- Review entry and word-count statistics
+- Write with rich text, styles and images
+- Edit image size, alignment, captions, spacing, borders and styles
+- Search, replace and check spelling within an entry or across a Journal
+- Import Day One JSON exports with original entry dates, times and available photos
+- Preview and print a complete Journal with page setup, headers and footers
+- Export Journals as Word documents or portable WSP Journal backups
+- Keep Journals synchronised across your Apple devices
+
+This update also includes improvements to image handling, printing, sync-aware deletion and the in-app user guide.
 
 ## Description
 
@@ -22,19 +46,22 @@ WRITING SHED PRO
 
 TRY IT FREE FOR 10 DAYS — FULL ACCESS TO ALL CORE WRITING FEATURES.
 
-Plan, draft, revise and publish in one writing studio on iPhone, iPad and Mac. Start with Blank writing, or choose Poetry, Fiction, Drama or Prose for specialist tools.
+Plan, draft, revise and publish in one writing studio on iPhone, iPad and Mac. Start with Blank writing, keep a year-bound Journal, or choose Poetry, Fiction, Drama or Prose for specialist tools.
 
 **JUST START WRITING**
 
 Blank writing opens directly to a clean file list and rich text editor, without manuscript, planning or publication tools getting in the way. One Blank writing with unlimited files remains free. Convert it one way to Prose, Poetry, Fiction or Drama without losing your work.
 
-**ONE HOME FOR ALL YOUR WRITING**
+**JOURNAL STUDIO**
 
-Organise poems, scenes, chapters, episodes or sections, rearrange material and assemble complete manuscripts.
-
-**IMPORT YOUR SCRIVENER PROJECTS**
-
-Import existing Scrivener projects and continue writing in Writing Shed Pro. You can also import Word, RTF and Markdown documents.
+- Keep year-bound Journals for diaries, daily notes and personal records
+- Browse entries through Timeline and Calendar views
+- Review entry and word-count statistics
+- Write with rich text, styles and images
+- Search, replace and check spelling within entries or across a Journal
+- Import Day One JSON exports with their entry dates, times and available photos
+- Preview, print and export a complete Journal with page layout, headers and footers
+- Create and restore portable WSP Journal backups
 
 **POETRY STUDIO**
 
@@ -103,11 +130,11 @@ Use Writing Shed Pro on iPhone, iPad and Mac. Keep your writing and supporting i
 
 **WRITING TOOLS, NOT WRITING RULES**
 
-Whether you write poetry, novels, plays, screenplays, non-fiction or simply need a blank page, Writing Shed Pro gives your work a dedicated home and the tools to take it from first idea to finished manuscript.
+Whether you keep a journal, write poetry, novels, plays, screenplays, non-fiction or simply need a blank page, Writing Shed Pro gives your work a dedicated home and the tools to take it from first idea to finished manuscript.
 
 **START WRITING FOR FREE**
 
-Create and edit one Blank writing with unlimited files at no cost. Explore Poetry, Fiction, Drama, Prose and all core writing features free for 10 days. Then unlock Full Access to continue using the specialist studios and create unlimited writing.
+Create and edit one Blank writing with unlimited files at no cost. Explore Journals, Poetry, Fiction, Drama, Prose and all core writing features free for 10 days. Then unlock Full Access to continue using the specialist studios and create unlimited writing.
 
 ## Legal
 

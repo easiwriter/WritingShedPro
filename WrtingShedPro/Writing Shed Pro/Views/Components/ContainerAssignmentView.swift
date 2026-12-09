@@ -282,14 +282,21 @@ extension ContainerAssignmentView where Item == TextFile {
         let allTextFiles = (try? modelContext.fetch(FetchDescriptor<TextFile>())) ?? []
         let descriptors = collections.map { collection in
             let collectionIdentifier = collection.persistentModelID
+            let existingCollectionFiles = allTextFiles.filter {
+                $0.poetryCollection?.persistentModelID == collectionIdentifier
+            }
             return ContainerDescriptor<TextFile>(
                 id: collection.id,
                 name: collection.name ?? NSLocalizedString("poetry.collection.untitled", comment: "Untitled"),
-                memberIDs: Set(allTextFiles.compactMap { file in
-                    file.poetryCollection?.persistentModelID == collectionIdentifier ? file.id : nil
-                }),
+                memberIDs: Set(existingCollectionFiles.map(\.id)),
                 addItem: { file in
-                    file.addToPoetryCollection(collection)
+                    CollectionSubmissionFileService.addFiles(
+                        [file],
+                        to: collection,
+                        existingCollectionFiles: existingCollectionFiles,
+                        project: project,
+                        modelContext: modelContext
+                    )
                 },
                 removeItem: { file in
                     file.removeFromPoetryCollection(collection)

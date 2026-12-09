@@ -1,13 +1,14 @@
 
 # Writing Types Overview
 
-Writing Shed Pro offers five writing types. Choose Blank for a simple word processor, or choose a specialized type for manuscript, planning, submission, and publication tools.
+Writing Shed Pro offers six writing types. Choose Blank for a simple word processor, Journal for date-based entries, or a specialized type for manuscript, planning, submission, and publication tools.
 
-## The Five Writing Types
+## The Six Writing Types
 
 | Writing Type | Best For | Key Features |
 | --- | --- | --- |
 | **Blank** | Everyday writing and notes | A flat list of files and the rich text editor |
+| **Journal** | Diaries and daily writing | Timeline, Calendar, Journal statistics, Day One import |
 | **Prose** | Essays, articles, general writing | Simple organization, flexible structure |
 | **Poetry** | Poems and verse | Syllable counting, rhyme tools, form templates |
 | **Fiction** | Novels, verse novels, and short stories | Scenes, chapters, plot elements, characters |
@@ -27,6 +28,12 @@ Blank writing is the quickest way to start writing. It opens directly to a flat 
 - Convert Blank writing to Prose, Poetry, Fiction, or Drama without losing your files
 
 Blank writing does not include manuscript assembly, planning, submissions, publications, collections, or other genre-specific tools. Choose Prose, Poetry, Fiction, or Drama when you need those features.
+
+## Journal
+
+Journal is a year-bound, date-based writing space with Timeline and Calendar views. Entries are named by date and support rich text and images without versions, submissions, workflow status, or footnotes. You can import Day One JSON exports, automatically split them by year, and export a whole Journal as DOCX or through the PDF/print workflow.
+
+See [Journal Mode Overview](../10-journal-features/86-journal-mode-overview.md) for details.
 
 ### Converting Blank Writing
 

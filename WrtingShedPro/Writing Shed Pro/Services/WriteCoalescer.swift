@@ -32,6 +32,8 @@ enum EnsemblesSaveGate {
             "project-list-trash",
             "project-detail-trash",
             "project-editable-list-permanent-delete",
+            "journal-list-trash",
+            "journal-list-permanent-delete",
             "project-trash-bin-delete",
             "project-trash-restore",
             "stylesheet-management-delete",

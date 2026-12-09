@@ -1066,28 +1066,18 @@ struct AddFilesToCollectionSheet: View {
     }
     
     private func addSelectedFiles() {
-        // For each selected file, create a SubmittedFile in this collection
-        for fileId in selectedFiles {
-            if let file = availableFiles.first(where: { $0.id == fileId }) {
-                // Use selected version or default to current version
-                let selectedVersion = selectedVersions[fileId] ?? file.currentVersion
-                
-                // Create a SubmittedFile with the selected version
-                let submittedFile = SubmittedFile(
-                    submission: submission,
-                    textFile: file,
-                    version: selectedVersion,
-                    status: .pending
-                )
-                
-                // Add to submission
-                if submission.submittedFiles == nil {
-                    submission.submittedFiles = []
-                }
-                submission.submittedFiles?.append(submittedFile)
-                modelContext.insert(submittedFile)
+        let additions = selectedFiles.compactMap { fileId -> (file: TextFile, version: Version?)? in
+            guard let file = availableFiles.first(where: { $0.id == fileId }) else {
+                return nil
             }
+            return (file, selectedVersions[fileId] ?? file.currentVersion)
         }
+
+        CollectionSubmissionFileService.addFiles(
+            additions,
+            to: submission,
+            modelContext: modelContext
+        )
         
         WriteCoalescer.shared?.requestSave(reason: "collection-detail-add-files")
         WriteCoalescer.shared?.flush()

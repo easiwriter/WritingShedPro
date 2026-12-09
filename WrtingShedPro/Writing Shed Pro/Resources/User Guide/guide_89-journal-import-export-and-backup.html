@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Writing Shed Pro Guide</title>
+    <style>body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 20px;
+    line-height: 1.6;
+    color: #333;
+}
+h1, h2, h3, h4, h5, h6 { margin-top: 1.5em; margin-bottom: 0.5em; }
+h1 { font-size: 2em; border-bottom: 1px solid #eee; padding-bottom: 0.3em; }
+h2 { font-size: 1.5em; border-bottom: 1px solid #eee; padding-bottom: 0.3em; }
+code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: monospace; }
+pre { background: #f4f4f4; padding: 16px; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 4px solid #ddd; margin-left: 0; padding-left: 16px; color: #666; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; }
+th { background: #f4f4f4; font-weight: bold; }
+ul, ol { padding-left: 2em; }
+a { color: #0066cc; }
+hr { border: none; border-top: 1px solid #ddd; margin: 2em 0; }
+/* Back to Contents link */
+.back-to-top {
+    text-align: right;
+    font-size: 0.9em;
+    margin: 1.5em 0 0.5em 0;
+}
+.back-to-top a {
+    color: #666;
+    text-decoration: none;
+}
+.back-to-top a:hover {
+    color: #0066cc;
+    text-decoration: underline;
+}
+@media (prefers-color-scheme: dark) {
+    body { background: #1a1a1a; color: #e0e0e0; }
+    code, pre { background: #2d2d2d; }
+    th { background: #2d2d2d; }
+    th, td { border-color: #444; }
+    blockquote { border-color: #555; color: #aaa; }
+    h1, h2 { border-color: #444; }
+    a { color: #4da3ff; }
+    .back-to-top a { color: #999; }
+}
+/* In-app overrides */
+body { margin-top: 0 !important; padding-top: 8px !important; }
+body > *:first-child { margin-top: 0 !important; }
+.back-nav { margin-bottom: 0.5em; }
+.back-nav a { color: #0066cc; text-decoration: none; font-size: 0.95em; }
+@media (prefers-color-scheme: dark) {
+    .back-nav a { color: #4da3ff; }
+}
+</style>
+</head>
+<body>
+<p class="back-nav"><a href="guide:00-toc">← Contents</a></p>
+<a id="89-journal-import-export-and-backup"></a>
+
+<h1 id="journal-import-export-and-backup">Journal Import, Export, and Backup</h1>
+<p>Journals can import Day One data, export a readable document, and create a WSP backup.</p>
+<h2 id="importing-from-day-one">Importing from Day One</h2>
+<ol>
+<li>Open <strong>Settings</strong>.</li>
+<li>Choose <strong>Import Writing</strong>.</li>
+<li>Select a Day One JSON export ZIP, an expanded export folder, or its JSON file.</li>
+</ol>
+<p>Writing Shed Pro automatically recognizes Day One and Journal-backup files.</p>
+<p>Day One import preserves:</p>
+<ul>
+<li>Entry text</li>
+<li>Original local entry dates and times</li>
+<li>Entry ordering</li>
+<li>Supported Markdown formatting</li>
+<li>Available photos</li>
+</ul>
+<p>If an export contains entries from multiple years, Writing Shed Pro creates one Journal per represented year. Each uses the source Journal name, or the export filename without Day One's leading export date. The Journal year appears in the row subtitle instead of being appended to the name. Reimporting the same export skips entries already identified by their Day One UUID and does not overwrite entries edited in Writing Shed Pro.</p>
+<p>Weather, location, tags, favourites, activity, video, audio, and other unsupported metadata are not imported. Missing photos are reported without discarding entry text.</p>
+<h2 id="exporting-a-journal">Exporting a Journal</h2>
+<p>Choose <strong>Export Journal</strong> from the Journal's Writing-list menu. You can:</p>
+<ul>
+<li>Export the complete Journal or a selected date range as DOCX</li>
+<li>Open the native PDF/print workflow</li>
+<li>Export a WSP Journal backup</li>
+</ul>
+<p>Journal export assembles entries in chronological order. It retains rich text and images and uses the Journal's stylesheet and page setup.</p>
+<h2 id="page-setup-headers-and-footers">Page Setup, Headers, and Footers</h2>
+<p>Use <strong>Page Setup</strong> to configure paper, margins, headers, footers, and page breaks between entries. Timeline Page Preview and Print share the same rendering path, so the preview reflects the printed result.</p>
+<h2 id="journal-backup">Journal Backup</h2>
+<p>A WSP Journal backup preserves Journal data for restoration in Writing Shed Pro. Use <strong>Restore Journal Backup</strong> from the add menu to restore it.</p>
+<p>Journal backups and Day One JSON exports are separate formats:</p>
+<ul>
+<li>Use Day One import to migrate from Day One.</li>
+<li>Use WSP Journal backup to preserve and restore Writing Shed Pro Journals.</li>
+</ul>
+<h2 id="synchronization-and-older-versions">Synchronization and Older Versions</h2>
+<p>Journal requires Writing Shed Pro 23.0 or later. Devices running earlier releases ignore Journal records. Update every device to version 23 or later before relying on Journal synchronization.</p>
+
+<p class="back-to-top"><a href="guide:00-toc">↑ Back to Contents</a></p>
+<hr>
+</body>
+</html>

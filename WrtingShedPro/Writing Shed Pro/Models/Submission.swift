@@ -133,3 +133,96 @@ class Submission {
         case allRejected
     }
 }
+
+@MainActor
+enum CollectionSubmissionFileService {
+    static func addFiles(
+        _ files: [TextFile],
+        to collection: PoetryCollection,
+        existingCollectionFiles: [TextFile],
+        project: Project,
+        modelContext: ModelContext
+    ) {
+        let projectID = project.id
+        let relatedSubmissions = existingCollectionFiles
+            .flatMap { $0.submittedFiles ?? [] }
+            .compactMap(\.submission)
+            .filter {
+                !$0.isCollection
+                    && ($0.projectId == projectID || $0.project?.id == projectID)
+            }
+        var seenSubmissionIDs = Set<PersistentIdentifier>()
+        let uniqueRelatedSubmissions = relatedSubmissions.filter {
+            seenSubmissionIDs.insert($0.persistentModelID).inserted
+        }
+        let modifiedDate = Date()
+
+        for file in files {
+            file.addToPoetryCollection(collection)
+
+            for submission in uniqueRelatedSubmissions {
+                guard submission.submittedFiles?.contains(where: { $0.textFile?.id == file.id }) != true else {
+                    continue
+                }
+
+                modelContext.insert(SubmittedFile(
+                    submission: submission,
+                    textFile: file,
+                    version: file.currentVersion,
+                    status: .pending,
+                    statusDate: submission.submittedDate,
+                    project: project
+                ))
+                submission.modifiedDate = modifiedDate
+            }
+        }
+
+        collection.modifiedDate = modifiedDate
+        project.modifiedDate = modifiedDate
+    }
+
+    static func addFiles(
+        _ additions: [(file: TextFile, version: Version?)],
+        to collection: Submission,
+        modelContext: ModelContext
+    ) {
+        guard collection.isCollection, let project = collection.project else { return }
+
+        let collectionFileIDs = Set(
+            (collection.submittedFiles ?? []).compactMap { $0.textFile?.id }
+        )
+        let relatedSubmissions = (project.submissions ?? []).filter { candidate in
+            guard !candidate.isCollection, candidate.id != collection.id else { return false }
+            return candidate.submittedFiles?.contains {
+                guard let fileID = $0.textFile?.id else { return false }
+                return collectionFileIDs.contains(fileID)
+            } == true
+        }
+
+        let destinations = [collection] + relatedSubmissions
+        let modifiedDate = Date()
+
+        for destination in destinations {
+            var existingFileIDs = Set(
+                (destination.submittedFiles ?? []).compactMap { $0.textFile?.id }
+            )
+
+            for addition in additions where !existingFileIDs.contains(addition.file.id) {
+                let submittedFile = SubmittedFile(
+                    submission: destination,
+                    textFile: addition.file,
+                    version: addition.version,
+                    status: .pending,
+                    statusDate: destination.isCollection ? nil : destination.submittedDate,
+                    project: project
+                )
+                modelContext.insert(submittedFile)
+                existingFileIDs.insert(addition.file.id)
+            }
+
+            destination.modifiedDate = modifiedDate
+        }
+
+        project.modifiedDate = modifiedDate
+    }
+}

@@ -142,6 +142,8 @@ struct UpgradePromptView: View {
         switch reason {
         case .projectLimit:
             return "folder.badge.plus"
+        case .journalLimit:
+            return "book.closed"
         case .fileLimit:
             return "doc.badge.plus"
         case .exportBlocked:
@@ -208,6 +210,8 @@ extension UpgradePromptReason: Identifiable {
         switch self {
         case .projectLimit(let type):
             return "projectLimit-\(type.rawValue)"
+        case .journalLimit:
+            return "journalLimit"
         case .fileLimit(let type):
             return "fileLimit-\(type.rawValue)"
         case .exportBlocked(let type):

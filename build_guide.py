@@ -90,6 +90,7 @@ CHAPTERS = [
     "7-poetry-features",
     "8-fiction-features",
     "9-drama-features",
+    "10-journal-features",
     "10-publishing",
     "11-advanced-features",
     "12-reference",
@@ -107,10 +108,11 @@ CHAPTER_NAMES = {
     "7-poetry-features": "7. Poetry Features",
     "8-fiction-features": "8. Fiction Features",
     "9-drama-features": "9. Drama Features",
-    "10-publishing": "10. Publishing",
-    "11-advanced-features": "11. Advanced Features",
-    "12-reference": "12. Reference",
-    "13-appendices": "13. Appendices",
+    "10-journal-features": "10. Journal Features",
+    "10-publishing": "11. Publishing",
+    "11-advanced-features": "12. Advanced Features",
+    "12-reference": "13. Reference",
+    "13-appendices": "14. Appendices",
 }
 
 # Optional external links appended at the end of a chapter list in the TOC.

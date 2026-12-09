@@ -24,6 +24,9 @@ struct StylePickerSheet: View {
     
     /// The project to get stylesheet from (optional)
     var project: Project?
+
+    /// A stylesheet supplied by non-Project writing types.
+    var styleSheet: StyleSheet? = nil
     
     /// Callback to refresh the open document after a style definition is saved.
     var onStyleDefinitionSaved: ((String) -> Void)?
@@ -35,12 +38,11 @@ struct StylePickerSheet: View {
     
     /// Get all available styles from the project's stylesheet, excluding footnotes
     private var availableStyles: [TextStyleModel] {
-        guard let project = project,
-              let stylesheet = project.styleSheet,
+        guard let stylesheet = project?.styleSheet ?? styleSheet,
               let textStyles = stylesheet.textStyles else {
             // Fallback to default system styles if no project/stylesheet
             #if DEBUG
-            print("⚠️ StylePickerSheet: No project/stylesheet/textStyles - using fallback. project=\(project != nil), stylesheet=\(project?.styleSheet != nil), textStyles=\(project?.styleSheet?.textStyles != nil)")
+            print("⚠️ StylePickerSheet: No stylesheet/textStyles - using fallback. stylesheet=\((project?.styleSheet ?? styleSheet) != nil)")
             #endif
             return defaultSystemStyles()
         }

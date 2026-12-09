@@ -8,6 +8,10 @@
 import SwiftUI
 import Observation
 
+enum ImportPickerKind {
+    case writing
+}
+
 struct ProjectContentRoute: Hashable {
     let projectID: UUID
     let presentationID: UUID
@@ -35,7 +39,7 @@ final class ContentViewState {
     var showSettings = false  // Settings sheet
     var showPublicationHistory = false
     var isImporting = false
-    var showingJSONImportPicker = false
+    var importPickerKind: ImportPickerKind?
     var scrivenerImportDraft: ScrivenerProjectDraft?
     var showImportError = false
     var importErrorMessage = ""

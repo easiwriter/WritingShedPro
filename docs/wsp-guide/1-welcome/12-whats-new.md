@@ -1,5 +1,19 @@
 # What's New
 
+Writing Shed Pro 23 introduces Journals for date-based writing and Day One migration.
+
+## Version 23
+
+### Journals
+
+- Create year-bound Journals with Timeline, Calendar, and Journal-specific statistics.
+- Write multiple rich-text entries per day, move entries between dates, and include images.
+- Import Day One JSON exports, automatically split by year, including dates, text, Markdown formatting, and available photos.
+- Export a whole Journal or date range as DOCX or through the PDF/print workflow.
+- Back up and restore Journals using the WSP Journal backup format.
+- Journals are editable during the trial and with Full Access; existing Journals remain readable after trial expiry.
+- Devices running versions earlier than 23 ignore Journal records.
+
 Writing Shed Pro 22 makes it easier to begin with a simple writing space while keeping the specialized tools available when you need them.
 
 ## Version 22

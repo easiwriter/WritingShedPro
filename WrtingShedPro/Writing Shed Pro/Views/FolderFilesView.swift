@@ -1184,15 +1184,25 @@ struct FolderFilesView: View {
     
     /// Assign files to a poetry collection (or remove assignment if nil)
     func assignFilesToCollection(_ files: [TextFile], collection: PoetryCollection?) {
-        for file in files {
-            if let collection {
-                file.poetryCollection = collection
-            } else {
-                file.removeFromAllPoetryCollections()
-            }
-        }
-        
         do {
+            if let collection, let project = folder.project {
+                let existingFiles = try PoetryCollectionMembershipResolver.files(
+                    in: collection,
+                    context: modelContext
+                )
+                CollectionSubmissionFileService.addFiles(
+                    files,
+                    to: collection,
+                    existingCollectionFiles: existingFiles,
+                    project: project,
+                    modelContext: modelContext
+                )
+            } else {
+                for file in files {
+                    file.removeFromAllPoetryCollections()
+                }
+            }
+
             try WriteCoalescer.shared.requestSaveAndFlush(reason: "folder-files-save")
             refreshDeferredFileList()
         } catch {
