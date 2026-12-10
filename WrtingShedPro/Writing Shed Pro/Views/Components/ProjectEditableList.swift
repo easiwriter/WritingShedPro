@@ -57,6 +57,45 @@ struct ProjectEditableList: View {
                 return journal.userOrder
             }
         }
+
+        var sectionID: UUID? {
+            switch self {
+            case .project(let project):
+                return project.writingListSection?.id
+            case .journal(let journal):
+                return journal.writingListSection?.id
+            }
+        }
+
+        func assign(to section: WritingListSection?, order: Int, modifiedAt: Date) {
+            switch self {
+            case .project(let project):
+                project.writingListSection = section
+                project.userOrder = order
+                project.modifiedDate = modifiedAt
+            case .journal(let journal):
+                journal.writingListSection = section
+                journal.userOrder = order
+                journal.modifiedDate = modifiedAt
+            }
+        }
+    }
+
+    private enum SectionedWritingRow: Identifiable {
+        case section(WritingListSection)
+        case unassigned
+        case item(WritingListItem)
+
+        var id: String {
+            switch self {
+            case .section(let section):
+                return "section-\(section.id.uuidString)"
+            case .unassigned:
+                return "section-unassigned"
+            case .item(let item):
+                return item.id
+            }
+        }
     }
 
     private enum JournalSheet: Identifiable {
@@ -342,7 +381,14 @@ struct ProjectEditableList: View {
     @State private var upgradePromptReason: UpgradePromptReason?
     @State private var journalSheet: JournalSheet?
     @State private var lastSeenNameByProjectID: [UUID: String] = [:]
+    @State private var collapsedWritingSectionIDs: Set<UUID> = []
+    @State private var showSectionNamePrompt = false
+    @State private var sectionName = ""
+    @State private var sectionBeingRenamed: WritingListSection?
+    @State private var sectionToDelete: WritingListSection?
+    @State private var showSectionNameError = false
     @Query private var allProjects: [Project]
+    @Query private var writingSections: [WritingListSection]
     
     // Sort and display state
     private var sortedProjects: [Project] {
@@ -388,6 +434,59 @@ struct ProjectEditableList: View {
         }
     }
 
+    private var manuallySortedWritingItems: [WritingListItem] {
+        let items = projects.map(WritingListItem.project) + journals.map(WritingListItem.journal)
+        return items.sorted { lhs, rhs in
+            let lhsOrder = lhs.userOrder ?? Int.max
+            let rhsOrder = rhs.userOrder ?? Int.max
+            if lhsOrder != rhsOrder {
+                return lhsOrder < rhsOrder
+            }
+            if lhs.creationDate != rhs.creationDate {
+                return lhs.creationDate < rhs.creationDate
+            }
+            let comparison = lhs.name.localizedCaseInsensitiveCompare(rhs.name)
+            return comparison == .orderedSame ? lhs.id < rhs.id : comparison == .orderedAscending
+        }
+    }
+
+    private var sortedWritingSections: [WritingListSection] {
+        writingSections.sorted {
+            if $0.userOrder != $1.userOrder {
+                return $0.userOrder < $1.userOrder
+            }
+            let comparison = $0.name.localizedCaseInsensitiveCompare($1.name)
+            return comparison == .orderedSame
+                ? $0.id.uuidString < $1.id.uuidString
+                : comparison == .orderedAscending
+        }
+    }
+
+    private var unassignedWritingItems: [WritingListItem] {
+        manuallySortedWritingItems.filter { $0.sectionID == nil }
+    }
+
+    private var sectionedWritingRows: [SectionedWritingRow] {
+        var rows: [SectionedWritingRow] = []
+        for section in sortedWritingSections {
+            rows.append(.section(section))
+            if !collapsedWritingSectionIDs.contains(section.id) {
+                rows.append(contentsOf: writingItems(in: section).map { .item($0) })
+            }
+        }
+        rows.append(.unassigned)
+        if !collapsedWritingSectionIDs.contains(unassignedSectionID) {
+            rows.append(contentsOf: unassignedWritingItems.map { .item($0) })
+        }
+        return rows
+    }
+
+    private var canManageWritingSections: Bool {
+        EntitlementManager.shared.canModifyContent
+            || EntitlementManager.shared.canModifyJournal()
+            || projects.contains(where: { $0.type == .blank })
+    }
+
     private var projectInventorySignature: String {
         sortedProjects.map { "\($0.id.uuidString):\($0.name ?? "")" }.joined(separator: "|")
     }
@@ -418,6 +517,19 @@ struct ProjectEditableList: View {
             .onChange(of: projectInventorySignature) { _, _ in
                 trackProjectNameTransitions(reason: "inventoryChanged")
                 logProjectInventory(reason: "inventoryChanged")
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        beginCreatingSection()
+                    } label: {
+                        Image(systemName: "folder.badge.plus")
+                    }
+                    .accessibilityLabel(
+                        NSLocalizedString("writingSections.add", comment: "Add Writing section")
+                    )
+                    .disabled(isEditMode || !canManageWritingSections)
+                }
             }
             .sheet(item: $selectedProjectForInfo) { project in
                 projectInfoSheet(project)
@@ -472,6 +584,58 @@ struct ProjectEditableList: View {
                 Button("OK", role: .cancel) { }
             } message: {
                 Text(deleteErrorMessage)
+            }
+            .alert(
+                sectionBeingRenamed == nil
+                    ? NSLocalizedString("writingSections.add.title", comment: "New section")
+                    : NSLocalizedString("writingSections.rename.title", comment: "Rename section"),
+                isPresented: $showSectionNamePrompt
+            ) {
+                TextField(
+                    NSLocalizedString("writingSections.name.placeholder", comment: "Section name"),
+                    text: $sectionName
+                )
+                Button(NSLocalizedString("button.cancel", comment: "Cancel"), role: .cancel) {
+                    clearSectionNamePrompt()
+                }
+                Button(
+                    sectionBeingRenamed == nil
+                        ? NSLocalizedString("button.add", comment: "Add")
+                        : NSLocalizedString("button.save", comment: "Save")
+                ) {
+                    saveSectionName()
+                }
+                .disabled(sectionName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+            .alert(
+                NSLocalizedString("writingSections.name.error.title", comment: "Section name unavailable"),
+                isPresented: $showSectionNameError
+            ) {
+                Button(NSLocalizedString("button.ok", comment: "OK"), role: .cancel) { }
+            } message: {
+                Text(NSLocalizedString("writingSections.name.error.message", comment: "Section names must be unique"))
+            }
+            .alert(
+                NSLocalizedString("writingSections.delete.title", comment: "Delete section?"),
+                isPresented: Binding(
+                    get: { sectionToDelete != nil },
+                    set: { if !$0 { sectionToDelete = nil } }
+                ),
+                presenting: sectionToDelete
+            ) { section in
+                Button(NSLocalizedString("button.delete", comment: "Delete"), role: .destructive) {
+                    deleteWritingSection(section)
+                }
+                Button(NSLocalizedString("button.cancel", comment: "Cancel"), role: .cancel) {
+                    sectionToDelete = nil
+                }
+            } message: { section in
+                Text(
+                    String(
+                        format: NSLocalizedString("writingSections.delete.message", comment: "Delete section and unassign its contents"),
+                        section.name
+                    )
+                )
             }
             .upgradePrompt(reason: $upgradePromptReason) {
                 // User can retry the original action after upgrading.
@@ -546,28 +710,185 @@ struct ProjectEditableList: View {
 
     private var projectListView: some View {
         List {
-            ForEach(sortedWritingItems) { item in
-                switch item {
-                case .project(let project):
-                    projectRow(project)
-                case .journal(let journal):
-                    JournalWritingItemView(
-                        journal: journal,
-                        onShowDetails: { journalSheet = .details(journal) },
-                        onPageSetup: { journalSheet = .pageSetup(journal) },
-                        onSearch: { journalSheet = .search(journal) },
-                        onCheckSpelling: { journalSheet = .spelling(journal) },
-                        onExport: { journalSheet = .export(journal) }
-                    )
-                        .listRowSeparator(.hidden)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                }
+            if sortedWritingSections.isEmpty {
+                writingRows(sortedWritingItems, in: nil, usesSections: false)
+            } else {
+                sectionedWritingRowsView
             }
-            .onDelete(perform: deleteWritings)
-            .onMove(perform: moveWritings)
         }
         .listStyle(.plain)
         .environment(\.editMode, .constant(isEditMode ? .active : .inactive))
+    }
+
+    private var unassignedSectionID: UUID {
+        UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
+    }
+
+    private func writingItems(in section: WritingListSection) -> [WritingListItem] {
+        manuallySortedWritingItems.filter { $0.sectionID == section.id }
+    }
+
+    @ViewBuilder
+    private func writingRows(
+        _ items: [WritingListItem],
+        in section: WritingListSection?,
+        usesSections: Bool
+    ) -> some View {
+        ForEach(items) { item in
+            writingRow(item)
+        }
+        .onDelete { offsets in
+            deleteWritings(at: offsets, in: items)
+        }
+        .onMove { offsets, destination in
+            if usesSections {
+                moveWritings(in: section, items: items, from: offsets, to: destination)
+            } else {
+                moveWritings(from: offsets, to: destination)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var sectionedWritingRowsView: some View {
+        ForEach(sectionedWritingRows) { row in
+            switch row {
+            case .section(let section):
+                writingSectionHeader(section)
+                    .deleteDisabled(true)
+                    .listRowBackground(Color(uiColor: .secondarySystemBackground))
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 12))
+            case .unassigned:
+                unassignedSectionHeader
+                    .deleteDisabled(true)
+                    .listRowBackground(Color(uiColor: .secondarySystemBackground))
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 12))
+            case .item(let item):
+                writingRow(item)
+            }
+        }
+        .onDelete(perform: deleteSectionedWritingRows)
+        .onMove(perform: moveSectionedWritingRows)
+    }
+
+    @ViewBuilder
+    private func writingRow(_ item: WritingListItem) -> some View {
+        switch item {
+        case .project(let project):
+            projectRow(project)
+        case .journal(let journal):
+            JournalWritingItemView(
+                journal: journal,
+                onShowDetails: { journalSheet = .details(journal) },
+                onPageSetup: { journalSheet = .pageSetup(journal) },
+                onSearch: { journalSheet = .search(journal) },
+                onCheckSpelling: { journalSheet = .spelling(journal) },
+                onExport: { journalSheet = .export(journal) }
+            )
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+        }
+    }
+
+    private func writingSectionHeader(_ section: WritingListSection) -> some View {
+        HStack(spacing: 8) {
+            Button {
+                toggleWritingSection(section.id)
+            } label: {
+                Label {
+                    Text(section.name)
+                        .font(.headline)
+                } icon: {
+                    Image(
+                        systemName: collapsedWritingSectionIDs.contains(section.id)
+                            ? "chevron.right"
+                            : "chevron.down"
+                    )
+                }
+            }
+            .buttonStyle(.plain)
+
+            Text(writingItems(in: section).count.formatted())
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            Spacer()
+
+            Menu {
+                Button {
+                    beginRenamingSection(section)
+                } label: {
+                    Label(
+                        NSLocalizedString("writingSections.rename", comment: "Rename section"),
+                        systemImage: "pencil"
+                    )
+                }
+                Button {
+                    moveWritingSection(section, offset: -1)
+                } label: {
+                    Label(
+                        NSLocalizedString("writingSections.moveUp", comment: "Move section up"),
+                        systemImage: "arrow.up"
+                    )
+                }
+                .disabled(sortedWritingSections.first?.id == section.id)
+                Button {
+                    moveWritingSection(section, offset: 1)
+                } label: {
+                    Label(
+                        NSLocalizedString("writingSections.moveDown", comment: "Move section down"),
+                        systemImage: "arrow.down"
+                    )
+                }
+                .disabled(sortedWritingSections.last?.id == section.id)
+                Divider()
+                Button(role: .destructive) {
+                    sectionToDelete = section
+                } label: {
+                    Label(
+                        NSLocalizedString("writingSections.delete", comment: "Delete section"),
+                        systemImage: "trash"
+                    )
+                }
+            } label: {
+                Image(systemName: "ellipsis.circle")
+            }
+            .disabled(!canManageWritingSections)
+            .accessibilityLabel(
+                String(
+                    format: NSLocalizedString("writingSections.options", comment: "Section options"),
+                    section.name
+                )
+            )
+        }
+        .contentShape(Rectangle())
+    }
+
+    private var unassignedSectionHeader: some View {
+        HStack(spacing: 8) {
+            Button {
+                toggleWritingSection(unassignedSectionID)
+            } label: {
+                Label {
+                    Text(NSLocalizedString("writingSections.unassigned", comment: "Unassigned Writings"))
+                        .font(.headline)
+                } icon: {
+                    Image(
+                        systemName: collapsedWritingSectionIDs.contains(unassignedSectionID)
+                            ? "chevron.right"
+                            : "chevron.down"
+                    )
+                }
+            }
+            .buttonStyle(.plain)
+
+            Text(unassignedWritingItems.count.formatted())
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            Spacer()
+        }
+        .contentShape(Rectangle())
     }
 
     private func projectRow(_ project: Project) -> some View {
@@ -744,9 +1065,13 @@ struct ProjectEditableList: View {
     
     // MARK: - Delete
 
-    private func deleteWritings(at offsets: IndexSet) {
+    private func deleteWritings(
+        at offsets: IndexSet,
+        in displayedItems: [WritingListItem]? = nil
+    ) {
+        let sourceItems = displayedItems ?? sortedWritingItems
         let selected = offsets.compactMap {
-            $0 < sortedWritingItems.count ? sortedWritingItems[$0] : nil
+            $0 < sourceItems.count ? sourceItems[$0] : nil
         }
         let selectedProjects = selected.compactMap { item -> Project? in
             guard case .project(let project) = item else { return nil }
@@ -1006,6 +1331,272 @@ struct ProjectEditableList: View {
         )
         showDeleteError = true
         return false
+    }
+
+    // MARK: - Writing Sections
+
+    private func beginCreatingSection() {
+        sectionBeingRenamed = nil
+        sectionName = ""
+        showSectionNamePrompt = true
+    }
+
+    private func beginRenamingSection(_ section: WritingListSection) {
+        sectionBeingRenamed = section
+        sectionName = section.name
+        showSectionNamePrompt = true
+    }
+
+    private func clearSectionNamePrompt() {
+        sectionBeingRenamed = nil
+        sectionName = ""
+    }
+
+    private func saveSectionName() {
+        let trimmedName = sectionName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedName.isEmpty else { return }
+
+        let renamedSectionID = sectionBeingRenamed?.id
+        guard !writingSections.contains(where: {
+            $0.id != renamedSectionID
+                && $0.name.localizedCaseInsensitiveCompare(trimmedName) == .orderedSame
+        }) else {
+            clearSectionNamePrompt()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                showSectionNameError = true
+            }
+            return
+        }
+
+        if let sectionBeingRenamed {
+            sectionBeingRenamed.name = trimmedName
+            sectionBeingRenamed.modifiedDate = Date()
+        } else {
+            let nextOrder = (writingSections.map(\.userOrder).max() ?? -1) + 1
+            modelContext.insert(WritingListSection(name: trimmedName, userOrder: nextOrder))
+            selectedSortOrder = .byUserOrder
+        }
+
+        clearSectionNamePrompt()
+        saveWritingOrganization(reason: "writing-section-save")
+    }
+
+    private func deleteWritingSection(_ section: WritingListSection) {
+        guard canManageWritingSections else { return }
+
+        let itemsToUnassign = manuallySortedWritingItems.filter { $0.sectionID == section.id }
+        let firstOrder = (unassignedWritingItems.compactMap(\.userOrder).max() ?? -1) + 1
+        let modifiedAt = Date()
+        for (index, item) in itemsToUnassign.enumerated() {
+            item.assign(to: nil, order: firstOrder + index, modifiedAt: modifiedAt)
+        }
+
+        collapsedWritingSectionIDs.remove(section.id)
+        sectionToDelete = nil
+        for (index, remainingSection) in sortedWritingSections
+            .filter({ $0.id != section.id })
+            .enumerated() {
+            remainingSection.userOrder = index
+            remainingSection.modifiedDate = modifiedAt
+        }
+        modelContext.delete(section)
+        saveWritingOrganization(reason: "writing-section-delete")
+    }
+
+    private func moveWritingSection(_ section: WritingListSection, offset: Int) {
+        guard canManageWritingSections,
+              let currentIndex = sortedWritingSections.firstIndex(where: { $0.id == section.id }) else {
+            return
+        }
+
+        let destinationIndex = currentIndex + offset
+        guard sortedWritingSections.indices.contains(destinationIndex) else { return }
+
+        var reorderedSections = sortedWritingSections
+        reorderedSections.swapAt(currentIndex, destinationIndex)
+        let modifiedAt = Date()
+        for (index, reorderedSection) in reorderedSections.enumerated() {
+            reorderedSection.userOrder = index
+            reorderedSection.modifiedDate = modifiedAt
+        }
+        saveWritingOrganization(reason: "writing-section-reorder")
+    }
+
+    private func toggleWritingSection(_ sectionID: UUID) {
+        withAnimation {
+            if collapsedWritingSectionIDs.contains(sectionID) {
+                collapsedWritingSectionIDs.remove(sectionID)
+            } else {
+                collapsedWritingSectionIDs.insert(sectionID)
+            }
+        }
+    }
+
+    private func moveWritings(
+        in section: WritingListSection?,
+        items: [WritingListItem],
+        from source: IndexSet,
+        to destination: Int
+    ) {
+        let movedItems = source.compactMap { items.indices.contains($0) ? items[$0] : nil }
+        guard itemsInMoveAreEditable(movedItems) else { return }
+
+        var reorderedItems = items
+        reorderedItems.move(fromOffsets: source, toOffset: destination)
+        let modifiedAt = Date()
+        for (index, item) in reorderedItems.enumerated() {
+            item.assign(to: section, order: index, modifiedAt: modifiedAt)
+        }
+        selectedSortOrder = .byUserOrder
+        saveWritingOrganization(reason: "writing-section-item-reorder")
+    }
+
+    private func deleteSectionedWritingRows(at offsets: IndexSet) {
+        let items = offsets.compactMap { index -> WritingListItem? in
+            guard sectionedWritingRows.indices.contains(index),
+                  case .item(let item) = sectionedWritingRows[index] else {
+                return nil
+            }
+            return item
+        }
+        guard !items.isEmpty else { return }
+        deleteWritings(at: IndexSet(items.indices), in: items)
+    }
+
+    private func moveSectionedWritingRows(from source: IndexSet, to destination: Int) {
+        let currentRows = sectionedWritingRows
+        let movedItemIDs = source.compactMap { index -> String? in
+            guard currentRows.indices.contains(index),
+                  case .item(let item) = currentRows[index] else {
+                return nil
+            }
+            return item.id
+        }
+        guard !movedItemIDs.isEmpty else { return }
+
+        var reorderedRows = currentRows
+        reorderedRows.move(fromOffsets: source, toOffset: destination)
+
+        for movedItemID in movedItemIDs {
+            guard let movedIndex = reorderedRows.firstIndex(where: { row in
+                if case .item(let item) = row {
+                    return item.id == movedItemID
+                }
+                return false
+            }) else {
+                continue
+            }
+
+            var destinationSection: WritingListSection?
+            if movedIndex > 0 {
+                for index in stride(from: movedIndex - 1, through: 0, by: -1) {
+                    switch reorderedRows[index] {
+                    case .section(let section):
+                        destinationSection = section
+                        break
+                    case .unassigned:
+                        destinationSection = nil
+                        break
+                    case .item:
+                        continue
+                    }
+                    if case .item(_) = reorderedRows[index] {
+                        continue
+                    }
+                    break
+                }
+            }
+
+            var targetItemID: String?
+            if movedIndex + 1 < reorderedRows.count {
+                for index in (movedIndex + 1)..<reorderedRows.count {
+                    switch reorderedRows[index] {
+                    case .item(let item):
+                        targetItemID = item.id
+                    case .section(_), .unassigned:
+                        break
+                    }
+                    break
+                }
+            }
+
+            _ = moveWriting(
+                draggedID: movedItemID,
+                to: destinationSection,
+                before: targetItemID
+            )
+        }
+    }
+
+    private func moveWriting(
+        draggedID: String,
+        to destinationSection: WritingListSection?,
+        before targetID: String?
+    ) -> Bool {
+        guard let draggedItem = manuallySortedWritingItems.first(where: { $0.id == draggedID }),
+              itemsInMoveAreEditable([draggedItem]) else {
+            return false
+        }
+
+        let previousSectionID = draggedItem.sectionID
+        var destinationItems = destinationSection.map { writingItems(in: $0) } ?? unassignedWritingItems
+        destinationItems.removeAll { $0.id == draggedID }
+
+        let insertionIndex: Int
+        if let targetID,
+           let targetIndex = destinationItems.firstIndex(where: { $0.id == targetID }) {
+            insertionIndex = targetIndex
+        } else {
+            insertionIndex = destinationItems.endIndex
+        }
+        destinationItems.insert(draggedItem, at: insertionIndex)
+
+        let modifiedAt = Date()
+        for (index, item) in destinationItems.enumerated() {
+            item.assign(to: destinationSection, order: index, modifiedAt: modifiedAt)
+        }
+
+        if previousSectionID != destinationSection?.id {
+            let previousSection = previousSectionID.flatMap { id in
+                writingSections.first(where: { $0.id == id })
+            }
+            let previousItems = previousSection.map { writingItems(in: $0) } ?? unassignedWritingItems
+            for (index, item) in previousItems.enumerated() where item.id != draggedID {
+                item.assign(to: previousSection, order: index, modifiedAt: modifiedAt)
+            }
+        }
+
+        if let destinationSection {
+            collapsedWritingSectionIDs.remove(destinationSection.id)
+        } else {
+            collapsedWritingSectionIDs.remove(unassignedSectionID)
+        }
+        selectedSortOrder = .byUserOrder
+        saveWritingOrganization(reason: "writing-section-item-move")
+        return true
+    }
+
+    private func itemsInMoveAreEditable(_ items: [WritingListItem]) -> Bool {
+        for item in items {
+            switch item {
+            case .project(let project):
+                guard EntitlementManager.shared.canModifyContent || project.type == .blank else {
+                    upgradePromptReason = .projectLimit(projectType: project.type)
+                    return false
+                }
+            case .journal:
+                guard EntitlementManager.shared.canModifyJournal() else {
+                    upgradePromptReason = .journalLimit
+                    return false
+                }
+            }
+        }
+        return true
+    }
+
+    private func saveWritingOrganization(reason: String) {
+        WriteCoalescer.shared?.requestSave(reason: reason)
+        WriteCoalescer.shared?.flush()
     }
     
     private func moveWritings(from source: IndexSet, to destination: Int) {

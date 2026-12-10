@@ -77,6 +77,7 @@ struct Write_App: App {
     }
 
     static let modelTypes: [any PersistentModel.Type] = [
+        WritingListSection.self,
         Journal.self,
         JournalEntry.self,
         Project.self,

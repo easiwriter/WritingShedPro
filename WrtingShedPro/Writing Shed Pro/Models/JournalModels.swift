@@ -13,6 +13,8 @@ final class Journal {
     var year: Int?
     var userOrder: Int?
     var author: String?
+    @Relationship(deleteRule: .nullify, inverse: \WritingListSection.journals)
+    var writingListSection: WritingListSection?
 
     @Relationship(deleteRule: .cascade, inverse: \JournalEntry.journal)
     var entries: [JournalEntry]? = []

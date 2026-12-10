@@ -104,6 +104,7 @@ struct ContentViewBody: View {
     let projects: [Project]
     let journals: [Journal]
     let refreshTrigger: Bool
+    @Query private var writingSections: [WritingListSection]
     @Bindable var state: ContentViewState
     
     let onInitialize: () -> Void
@@ -299,6 +300,7 @@ struct ContentViewBody: View {
                     state: state,
                     projects: projects,
                     journals: activeJournals,
+                    hasWritingSections: !writingSections.isEmpty,
                     onAddProject: handleAddProjectRequest
                 )
             }

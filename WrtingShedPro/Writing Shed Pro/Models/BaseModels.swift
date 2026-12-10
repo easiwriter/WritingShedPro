@@ -111,6 +111,8 @@ final class Project {
     var notes: String?
     var author: String?
     var userOrder: Int?
+    @Relationship(deleteRule: .nullify, inverse: \WritingListSection.projects)
+    var writingListSection: WritingListSection?
     @Relationship(deleteRule: .cascade, inverse: \Folder.project) var folders: [Folder]?
     var trashedItems: [TrashItem]? // Inverse for TrashItem.project
     

@@ -106,6 +106,7 @@ You can have as many pieces of writing as you need. The Writing list shows all y
 - **Sort**: By name, date created, or custom order
 - **Search**: Find writing by name
 - **Reorder**: In Edit mode, drag to rearrange (when using custom order)
+- **Sections**: Group related Writing items and Journals into collapsible sections
 
 ### Sorting Options
 
@@ -115,6 +116,18 @@ You can have as many pieces of writing as you need. The Writing list shows all y
    - **Date Created**: Newest or oldest first
    - **Date Modified**: Newest or oldest first
    - **User's Order**: Your custom arrangement
+
+### Organising Writing into Sections
+
+Choose the **Add Section** folder button in the Writing toolbar and enter a section name. Once at least one section exists:
+
+- Writing items and Journals that have not been placed in a section appear under **Unassigned**
+- Drag items directly into a section, between sections, or back to **Unassigned**
+- Drag items within a section to set their manual order
+- Select a section's options menu to rename, move, or delete it
+- Collapse or expand a section by selecting its heading
+
+Deleting a section does not delete its contents. Its Writing items return to **Unassigned**. If you delete every section, the ordinary flat Writing list and its sorting options return.
 
 ### Custom Order
 

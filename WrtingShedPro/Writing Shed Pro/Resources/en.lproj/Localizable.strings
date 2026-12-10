@@ -505,6 +505,22 @@
 "contentView.deleteConfirmOne" = "Are you sure you want to delete \"%@\"? This will permanently delete the writing and all its contents. This action cannot be undone.";
 "contentView.deleteConfirmMultiple" = "Are you sure you want to delete %d items? This will permanently delete the selected writing and all its contents. This action cannot be undone.";
 
+/* Writing List Sections */
+"writingSections.add" = "Add Section";
+"writingSections.add.title" = "New Section";
+"writingSections.rename" = "Rename Section";
+"writingSections.rename.title" = "Rename Section";
+"writingSections.name.placeholder" = "Section Name";
+"writingSections.name.error.title" = "Section Name Unavailable";
+"writingSections.name.error.message" = "Each section must have a unique name.";
+"writingSections.delete" = "Delete Section";
+"writingSections.delete.title" = "Delete Section?";
+"writingSections.delete.message" = "Delete “%@”? Its Writing items will move to Unassigned.";
+"writingSections.moveUp" = "Move Up";
+"writingSections.moveDown" = "Move Down";
+"writingSections.options" = "Options for %@";
+"writingSections.unassigned" = "Unassigned";
+
 /* AddProjectSheet */
 "addProject.title" = "New Writing";
 "addProject.cancel" = "Cancel";

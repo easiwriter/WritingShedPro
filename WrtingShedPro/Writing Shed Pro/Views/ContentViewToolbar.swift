@@ -11,6 +11,7 @@ struct ContentViewToolbar: ToolbarContent {
     var state: ContentViewState
     let projects: [Project]
     let journals: [Journal]
+    let hasWritingSections: Bool
     let onAddProject: () -> Void
     
     @Environment(\.requestReview) var requestReview
@@ -23,11 +24,13 @@ struct ContentViewToolbar: ToolbarContent {
         state: ContentViewState,
         projects: [Project],
         journals: [Journal],
+        hasWritingSections: Bool,
         onAddProject: @escaping () -> Void
     ) {
         self.state = state
         self.projects = projects
         self.journals = journals
+        self.hasWritingSections = hasWritingSections
         self.onAddProject = onAddProject
     }
     
@@ -70,24 +73,26 @@ struct ContentViewToolbar: ToolbarContent {
                 .accessibilityLabel(NSLocalizedString("contentView.addProjectAccessibility", comment: "Accessibility label for add project button"))
                 .disabled(state.editMode == .active)
                 
-                // Sort Menu
-                Menu {
-                    ForEach(ProjectSortService.sortOptions(), id: \.order) { option in
-                        Button(action: {
-                            state.selectedSortOrder = option.order
-                        }) {
-                            HStack {
-                                Text(option.title)
-                                if state.selectedSortOrder == option.order {
-                                    Image(systemName: "checkmark")
+                if !hasWritingSections {
+                    // Sort Menu
+                    Menu {
+                        ForEach(ProjectSortService.sortOptions(), id: \.order) { option in
+                            Button(action: {
+                                state.selectedSortOrder = option.order
+                            }) {
+                                HStack {
+                                    Text(option.title)
+                                    if state.selectedSortOrder == option.order {
+                                        Image(systemName: "checkmark")
+                                    }
                                 }
                             }
                         }
+                    } label: {
+                        Image(systemName: "arrow.up.arrow.down")
                     }
-                } label: {
-                    Image(systemName: "arrow.up.arrow.down")
+                    .disabled(state.editMode == .active)
                 }
-                .disabled(state.editMode == .active)
                 
                 // Edit/Done button
                 if !projects.isEmpty || !journals.isEmpty {
