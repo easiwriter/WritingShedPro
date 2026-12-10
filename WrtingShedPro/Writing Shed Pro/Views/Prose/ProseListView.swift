@@ -293,7 +293,11 @@ struct ProseListView: View {
             }
             .sheet(isPresented: $showSearchView) {
                 if let folder = proseFolder {
-                    MultiFileSearchView(folder: folder, files: sortedFiles)
+                    MultiFileSearchView(
+                        folder: folder,
+                        files: sortedFiles,
+                        onDismiss: { showSearchView = false }
+                    )
                 }
             }
             .sheet(isPresented: $showHeaderFooterEditor) {

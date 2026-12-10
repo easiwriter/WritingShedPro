@@ -315,7 +315,10 @@ struct CollectionDetailView: View {
     }
 
     private var searchSheetContent: some View {
-        MultiFileSearchView(collection: submission)
+        MultiFileSearchView(
+            collection: submission,
+            onDismiss: { showSearchView = false }
+        )
     }
 
     private var addFilesSheetContent: some View {

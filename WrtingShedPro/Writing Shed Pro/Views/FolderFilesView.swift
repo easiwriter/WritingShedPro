@@ -88,6 +88,7 @@ struct FolderFilesView: View {
     
     // State for search
     @State var showSearchView = false
+    @State var searchHighlightedFileID: UUID?
     
     // State for header/footer editor
     @State var showHeaderFooterEditor = false
@@ -186,7 +187,7 @@ struct FolderFilesView: View {
             collectionGroups: deferredPoetryCollectionGroups,
             hasAvailableCollectionsForAddToCollection: !(folder.project?.poetryCollections?.isEmpty ?? true),
             expandedCollections: $collectionExpandedSections,
-            highlightedFileID: highlightedFileID
+            highlightedFileID: searchHighlightedFileID ?? highlightedFileID
         )
     }
     

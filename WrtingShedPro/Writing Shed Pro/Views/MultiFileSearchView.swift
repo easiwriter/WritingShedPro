@@ -46,22 +46,34 @@ struct MultiFileSearchView: View {
     let folder: Folder?
     let collection: Submission?
     let files: [TextFile]?  // Explicit file list for virtual folders
-    let onFileSelected: ((TextFile) -> Void)?
+    let onShowInFolder: ((TextFile) -> Void)?
+    let onDismiss: (() -> Void)?
     
-    init(folder: Folder, files: [TextFile]? = nil, onFileSelected: ((TextFile) -> Void)? = nil) {
+    init(
+        folder: Folder,
+        files: [TextFile]? = nil,
+        onShowInFolder: ((TextFile) -> Void)? = nil,
+        onDismiss: (() -> Void)? = nil
+    ) {
         self.title = "Search in \(folder.name ?? "Folder")"
         self.folder = folder
         self.collection = nil
         self.files = files
-        self.onFileSelected = onFileSelected
+        self.onShowInFolder = onShowInFolder
+        self.onDismiss = onDismiss
     }
     
-    init(collection: Submission, onFileSelected: ((TextFile) -> Void)? = nil) {
+    init(
+        collection: Submission,
+        onShowInFolder: ((TextFile) -> Void)? = nil,
+        onDismiss: (() -> Void)? = nil
+    ) {
         self.title = "Search in \(collection.name ?? "Collection")"
         self.folder = nil
         self.collection = collection
         self.files = nil
-        self.onFileSelected = onFileSelected
+        self.onShowInFolder = onShowInFolder
+        self.onDismiss = onDismiss
     }
     
     var body: some View {
@@ -84,7 +96,7 @@ struct MultiFileSearchView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") {
-                        dismiss()
+                        closeSearch()
                     }
                 }
             }
@@ -125,7 +137,11 @@ struct MultiFileSearchView: View {
                     resultNavigation = ResultNavigation(file: result.file, destination: .file)
                 }
                 Button("Show in Folder") {
-                    resultNavigation = ResultNavigation(file: result.file, destination: .folder)
+                    if let onShowInFolder {
+                        showInFolder(result.file, using: onShowInFolder)
+                    } else {
+                        resultNavigation = ResultNavigation(file: result.file, destination: .folder)
+                    }
                 }
                 .disabled(result.file.parentFolder == nil)
                 Button("Cancel", role: .cancel) { }
@@ -139,6 +155,23 @@ struct MultiFileSearchView: View {
             get: { selectedResult != nil },
             set: { if !$0 { selectedResult = nil } }
         )
+    }
+
+    private func showInFolder(
+        _ file: TextFile,
+        using action: @escaping (TextFile) -> Void
+    ) {
+        selectedResult = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            action(file)
+            closeSearch()
+        }
+    }
+
+    private func closeSearch() {
+        onDismiss?()
+        dismiss()
+        dismissPresentedSheetOnCatalyst()
     }
 
     @ViewBuilder

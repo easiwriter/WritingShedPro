@@ -655,7 +655,11 @@ struct SceneListView: View {
     private var searchSheetContent: some View {
         // Multi-file search across all scene files
         if let folder = scenesFolder {
-            MultiFileSearchView(folder: folder, files: sceneFiles)
+            MultiFileSearchView(
+                folder: folder,
+                files: sceneFiles,
+                onDismiss: { showSearchView = false }
+            )
         } else {
             NavigationStack {
                 ContentUnavailableView {

@@ -26,7 +26,17 @@ extension FolderFilesView {
     
     @ViewBuilder
     var searchSheet: some View {
-        MultiFileSearchView(folder: folder, files: deferredSortedFiles ?? sortedFiles)
+        MultiFileSearchView(
+            folder: folder,
+            files: deferredSortedFiles ?? sortedFiles,
+            onShowInFolder: { file in
+                searchHighlightedFileID = file.id
+                showSearchView = false
+            },
+            onDismiss: {
+                showSearchView = false
+            }
+        )
     }
     
     @ViewBuilder

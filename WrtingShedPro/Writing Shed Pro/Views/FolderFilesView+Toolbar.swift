@@ -33,6 +33,7 @@ extension FolderFilesView {
                 
                 if !(deferredSortedFiles?.isEmpty ?? true) {
                     Button {
+                        searchHighlightedFileID = nil
                         showSearchView = true
                     } label: {
                         Image(systemName: "magnifyingglass")

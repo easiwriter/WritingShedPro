@@ -351,6 +351,8 @@ struct FileListView: View {
         } else if useSections {
             restoreAlphabeticalDisclosureState()
         }
+
+        expandSectionContainingHighlightedFile()
     }
 
     private func continueAddToCollectionAfterWarning() {
@@ -439,6 +441,10 @@ struct FileListView: View {
             .onAppear {
                 revealHighlightedFile(using: proxy)
             }
+            .onChange(of: highlightedFileID) { _, newValue in
+                guard newValue != nil else { return }
+                revealHighlightedFile(using: proxy)
+            }
         }
     }
 
@@ -447,6 +453,18 @@ struct FileListView: View {
     }
 
     private func revealHighlightedFile(using proxy: ScrollViewProxy) {
+        guard let highlightedFileID else { return }
+
+        expandSectionContainingHighlightedFile()
+
+        DispatchQueue.main.async {
+            withAnimation {
+                proxy.scrollTo(highlightedFileID, anchor: .center)
+            }
+        }
+    }
+
+    private func expandSectionContainingHighlightedFile() {
         guard let highlightedFileID else { return }
 
         if useCollectionGrouping,
@@ -459,12 +477,6 @@ struct FileListView: View {
                       section.items.contains(where: { $0.id == highlightedFileID })
                   }) {
             expandedSections.insert(section.letter)
-        }
-
-        DispatchQueue.main.async {
-            withAnimation {
-                proxy.scrollTo(highlightedFileID, anchor: .center)
-            }
         }
     }
     
