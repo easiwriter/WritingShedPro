@@ -431,7 +431,9 @@ struct ContentViewBody: View {
                             summary.importedEntries,
                             summary.skippedDuplicates,
                             summary.importedPhotos,
-                            summary.missingPhotos
+                            summary.missingPhotos,
+                            summary.importedPDFEntries,
+                            summary.failedPDFAttachments
                         )
                     )
                 }

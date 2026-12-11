@@ -614,13 +614,13 @@ struct PoetryCollectionPoemsView: View {
     private func moveFiles(from source: IndexSet, to destination: Int) {
         var files = sortedFiles
         files.move(fromOffsets: source, toOffset: destination)
+        liveCollectionFiles = files
         for (index, file) in files.enumerated() {
             file.userOrder = index
         }
         collection.modifiedDate = Date()
         WriteCoalescer.shared?.requestSave(reason: "poetry-collection-move-poems")
         WriteCoalescer.shared?.flush()
-        reloadCollectionFiles()
         NotificationCenter.default.post(name: .poetryCollectionMembershipDidChange, object: collection.id)
     }
 }

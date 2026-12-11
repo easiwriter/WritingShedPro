@@ -81,6 +81,9 @@ struct FileListView: View {
     /// Called when user drags to reorder files (optional)
     /// Signature matches .onMove: (source: IndexSet, destination: Int)
     let onReorder: ((IndexSet, Int) -> Void)?
+
+    /// Called when user reorders files within the Unassigned collection group.
+    let onReorderUnassigned: (([TextFile], IndexSet, Int) -> Void)?
     
     /// Called when user renames a file
     let onRename: (([TextFile]) -> Void)?
@@ -397,6 +400,9 @@ struct FileListView: View {
                                             }
                                         }
                                 }
+                                .onMove(perform: group.id == "__unassigned__" ? { source, destination in
+                                    onReorderUnassigned?(group.files, source, destination)
+                                } : nil)
                             }
                         } header: {
                             collectionSectionHeader(for: group)

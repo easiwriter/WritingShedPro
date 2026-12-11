@@ -79,9 +79,10 @@ Writing Shed Pro supports Prose, Poetry, Fiction, Drama, Blank Writing, and Jour
 1. Open **Settings**.
 2. Choose **Import Writing**.
 3. Select a Day One JSON export ZIP, expanded export folder, or JSON file.
-- Import preserves entry text, original local dates and times, ordering, supported Markdown formatting, and available photos.
+- Import preserves entry text, original local dates and times, ordering, supported Markdown formatting, available photos, and dated entries extracted from text-based Day One PDF attachments.
 - An export containing multiple years creates one Journal per represented year.
 - Reimporting skips entries already identified by their Day One UUID and does not overwrite entries edited in Writing Shed Pro.
+- Scanned PDF attachments containing only page images are reported but cannot be converted into entries.
 - Weather, location, tags, favourites, activity, video, audio, and other unsupported metadata are not imported.
 
 ### Journal Export and Backup

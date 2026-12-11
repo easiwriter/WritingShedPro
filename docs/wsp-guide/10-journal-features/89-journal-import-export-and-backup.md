@@ -17,10 +17,11 @@ Day One import preserves:
 - Entry ordering
 - Supported Markdown formatting
 - Available photos
+- Dated entries contained in text-based PDF attachments
 
 If an export contains entries from multiple years, Writing Shed Pro creates one Journal per represented year. Each uses the source Journal name, or the export filename without Day One's leading export date. The Journal year appears in the row subtitle instead of being appended to the name. Reimporting the same export skips entries already identified by their Day One UUID and does not overwrite entries edited in Writing Shed Pro.
 
-Weather, location, tags, favourites, activity, video, audio, and other unsupported metadata are not imported. Missing photos are reported without discarding entry text.
+Text-based Day One journal PDFs are split using their dated entry headings. Scanned PDFs that contain only page images cannot be imported as entries. Weather, location, tags, favourites, activity, video, audio, and other unsupported metadata are not imported. Missing photos and unavailable PDF attachments are reported without discarding the original JSON entry text.
 
 ## Exporting a Journal
 

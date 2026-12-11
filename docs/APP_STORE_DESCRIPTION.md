@@ -33,7 +33,7 @@ Writing Shed Pro now includes a complete, year-based Journal experience:
 - Write with rich text, styles and images
 - Edit image size, alignment, captions, spacing, borders and styles
 - Search, replace and check spelling within an entry or across a Journal
-- Import Day One JSON exports with original entry dates, times and available photos
+- Import Day One JSON exports with original entry dates, times, available photos and text-based journal PDFs
 - Preview and print a complete Journal with page setup, headers and footers
 - Export Journals as Word documents or portable WSP Journal backups
 - Keep Journals synchronised across your Apple devices
@@ -59,7 +59,7 @@ Blank writing opens directly to a clean file list and rich text editor, without 
 - Review entry and word-count statistics
 - Write with rich text, styles and images
 - Search, replace and check spelling within entries or across a Journal
-- Import Day One JSON exports with their entry dates, times and available photos
+- Import Day One JSON exports with their entry dates, times, available photos and text-based journal PDFs
 - Preview, print and export a complete Journal with page layout, headers and footers
 - Create and restore portable WSP Journal backups
 

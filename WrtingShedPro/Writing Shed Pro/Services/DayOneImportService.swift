@@ -2,6 +2,7 @@ import Foundation
 import SwiftData
 import UIKit
 import Compression
+import PDFKit
 
 struct DayOneImportSummary {
     let journalName: String
@@ -9,6 +10,8 @@ struct DayOneImportSummary {
     let skippedDuplicates: Int
     let importedPhotos: Int
     let missingPhotos: Int
+    let importedPDFEntries: Int
+    let failedPDFAttachments: Int
 }
 
 enum DayOneImportError: LocalizedError {
@@ -42,6 +45,16 @@ enum DayOneImportError: LocalizedError {
 
 @MainActor
 enum DayOneImportService {
+    struct PDFTextEntry {
+        let entryDate: Date
+        let text: String
+    }
+
+    private struct PDFAttachment {
+        let identifier: String
+        let preferredName: String
+    }
+
     private struct ParsedEntry {
         let identifier: String?
         let entryDate: Date
@@ -49,6 +62,7 @@ enum DayOneImportService {
         let modifiedDate: Date
         let text: String
         let photoNames: [String]
+        let pdfAttachments: [PDFAttachment]
     }
 
     static func recognizesJSON(_ data: Data) -> Bool {
@@ -89,6 +103,10 @@ enum DayOneImportService {
         let parsed = try parse(root: root)
         guard !parsed.entries.isEmpty else { throw DayOneImportError.noEntries }
 
+        let expanded = expandPDFAttachments(
+            in: parsed.entries,
+            below: source.mediaRoot
+        )
         let existingIdentifiers = Set(
             existingJournals
                 .flatMap(\.activeEntries)
@@ -97,7 +115,7 @@ enum DayOneImportService {
         var seenIdentifiers = existingIdentifiers
         var skippedDuplicates = 0
         var candidates: [ParsedEntry] = []
-        for parsedEntry in parsed.entries.sorted(by: { $0.createdDate < $1.createdDate }) {
+        for parsedEntry in expanded.entries.sorted(by: { $0.createdDate < $1.createdDate }) {
             let namespacedIdentifier = parsedEntry.identifier.map { "dayone:\($0)" }
             if let namespacedIdentifier, seenIdentifiers.contains(namespacedIdentifier) {
                 skippedDuplicates += 1
@@ -116,7 +134,9 @@ enum DayOneImportService {
                 importedEntries: 0,
                 skippedDuplicates: skippedDuplicates,
                 importedPhotos: 0,
-                missingPhotos: 0
+                missingPhotos: 0,
+                importedPDFEntries: expanded.importedEntries,
+                failedPDFAttachments: expanded.failedAttachments
             )
         }
 
@@ -203,7 +223,9 @@ enum DayOneImportService {
             importedEntries: importedEntries,
             skippedDuplicates: skippedDuplicates,
             importedPhotos: importedPhotos,
-            missingPhotos: missingPhotos
+            missingPhotos: missingPhotos,
+            importedPDFEntries: expanded.importedEntries,
+            failedPDFAttachments: expanded.failedAttachments
         )
     }
 
@@ -284,6 +306,14 @@ enum DayOneImportService {
 
         let photos = (dictionary["photos"] as? [[String: Any]] ?? [])
             .compactMap(preferredPhotoName)
+        let pdfAttachments = (dictionary["pdfAttachments"] as? [[String: Any]] ?? [])
+            .compactMap { attachment -> PDFAttachment? in
+                guard let identifier = attachment["identifier"] as? String,
+                      let preferredName = preferredPDFName(from: attachment) else {
+                    return nil
+                }
+                return PDFAttachment(identifier: identifier, preferredName: preferredName)
+            }
 
         return ParsedEntry(
             identifier: dictionary["uuid"] as? String ?? dictionary["id"] as? String,
@@ -291,7 +321,8 @@ enum DayOneImportService {
             createdDate: createdDate,
             modifiedDate: modifiedDate,
             text: dictionary["text"] as? String ?? "",
-            photoNames: photos
+            photoNames: photos,
+            pdfAttachments: pdfAttachments
         )
     }
 
@@ -300,6 +331,127 @@ enum DayOneImportService {
         photo["md5"] as? String
             ?? photo["identifier"] as? String
             ?? photo["filename"] as? String
+    }
+
+    static func preferredPDFName(from attachment: [String: Any]) -> String? {
+        attachment["md5"] as? String
+            ?? attachment["identifier"] as? String
+            ?? attachment["filename"] as? String
+    }
+
+    private static func expandPDFAttachments(
+        in entries: [ParsedEntry],
+        below mediaRoot: URL
+    ) -> (entries: [ParsedEntry], importedEntries: Int, failedAttachments: Int) {
+        var result: [ParsedEntry] = []
+        var importedEntries = 0
+        var failedAttachments = 0
+
+        for entry in entries {
+            guard !entry.pdfAttachments.isEmpty else {
+                result.append(entry)
+                continue
+            }
+
+            var extractedEntries: [ParsedEntry] = []
+            for attachment in entry.pdfAttachments {
+                guard let pdfURL = locateMedia(named: attachment.preferredName, below: mediaRoot),
+                      let document = PDFDocument(url: pdfURL) else {
+                    failedAttachments += 1
+                    continue
+                }
+
+                let text = (0..<document.pageCount)
+                    .compactMap { document.page(at: $0)?.string }
+                    .joined(separator: "\n")
+                let pdfEntries = parsePDFText(text)
+                guard !pdfEntries.isEmpty else {
+                    failedAttachments += 1
+                    continue
+                }
+
+                let sourceIdentifier = entry.identifier ?? attachment.identifier
+                for (index, pdfEntry) in pdfEntries.enumerated() {
+                    extractedEntries.append(
+                        ParsedEntry(
+                            identifier: "\(sourceIdentifier):pdf:\(attachment.identifier):\(index)",
+                            entryDate: pdfEntry.entryDate,
+                            createdDate: pdfEntry.entryDate,
+                            modifiedDate: entry.modifiedDate,
+                            text: pdfEntry.text,
+                            photoNames: [],
+                            pdfAttachments: []
+                        )
+                    )
+                }
+                importedEntries += pdfEntries.count
+            }
+
+            if extractedEntries.isEmpty {
+                result.append(entry)
+            } else {
+                result.append(contentsOf: extractedEntries)
+            }
+        }
+
+        return (result, importedEntries, failedAttachments)
+    }
+
+    static func parsePDFText(
+        _ text: String,
+        calendar: Calendar = .current
+    ) -> [PDFTextEntry] {
+        let weekday = "(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)"
+        let month = "(January|February|March|April|May|June|July|August|September|October|November|December)"
+        let pattern = #"(?m)^([0-3]?\d)\s*"# + weekday + #"\s*\n"# + month + #"\s+(\d{4})\s*$"#
+        guard let expression = try? NSRegularExpression(pattern: pattern) else {
+            return []
+        }
+
+        let normalized = text
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+            .split(separator: "\n", omittingEmptySubsequences: false)
+            .filter {
+                String($0).trimmingCharacters(in: .whitespaces)
+                    .range(of: #"^Page \d+$"#, options: .regularExpression) == nil
+            }
+            .joined(separator: "\n")
+        let range = NSRange(normalized.startIndex..<normalized.endIndex, in: normalized)
+        let matches = expression.matches(in: normalized, range: range)
+
+        return matches.enumerated().compactMap { index, match in
+            guard let dayRange = Range(match.range(at: 1), in: normalized),
+                  let monthRange = Range(match.range(at: 2), in: normalized),
+                  let yearRange = Range(match.range(at: 3), in: normalized),
+                  let day = Int(normalized[dayRange]),
+                  let monthNumber = monthNumber(for: String(normalized[monthRange])),
+                  let year = Int(normalized[yearRange]),
+                  let entryDate = calendar.date(
+                    from: DateComponents(year: year, month: monthNumber, day: day)
+                  ),
+                  let contentStart = Range(match.range, in: normalized)?.upperBound else {
+                return nil
+            }
+
+            let contentEnd: String.Index
+            if index + 1 < matches.count,
+               let nextRange = Range(matches[index + 1].range, in: normalized) {
+                contentEnd = nextRange.lowerBound
+            } else {
+                contentEnd = normalized.endIndex
+            }
+            let content = String(normalized[contentStart..<contentEnd])
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !content.isEmpty else { return nil }
+            return PDFTextEntry(entryDate: entryDate, text: content)
+        }
+    }
+
+    private static func monthNumber(for month: String) -> Int? {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        return formatter.monthSymbols.firstIndex(of: month).map { $0 + 1 }
     }
 
     private static func date(from value: Any?) -> Date? {
@@ -326,6 +478,10 @@ enum DayOneImportService {
     }
 
     private static func locatePhoto(named name: String, below root: URL) -> URL? {
+        locateMedia(named: name, below: root)
+    }
+
+    private static func locateMedia(named name: String, below root: URL) -> URL? {
         let direct = root.appendingPathComponent(name)
         if FileManager.default.fileExists(atPath: direct.path) {
             return direct

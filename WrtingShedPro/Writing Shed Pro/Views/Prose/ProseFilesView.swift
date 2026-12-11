@@ -27,6 +27,7 @@ struct ProseFilesView: View {
     @State private var editMode: EditMode = .inactive
     @State private var selectedFileIDs: Set<UUID> = []
     @State private var showDeleteConfirmation = false
+    @State private var locallyOrderedFileIDs: [UUID] = []
     
     /// Export state
     @State private var showExportMenu = false
@@ -60,7 +61,22 @@ struct ProseFilesView: View {
     // MARK: - Computed
     
     private var sortedFiles: [TextFile] {
-        (section.textFiles ?? []).sorted { ($0.userOrder ?? 0) < ($1.userOrder ?? 0) }
+        let files = section.textFiles ?? []
+        guard !locallyOrderedFileIDs.isEmpty else {
+            return files.sorted { ($0.userOrder ?? 0) < ($1.userOrder ?? 0) }
+        }
+
+        let localOrder = Dictionary(
+            uniqueKeysWithValues: locallyOrderedFileIDs.enumerated().map { ($0.element, $0.offset) }
+        )
+        return files.sorted {
+            let lhsOrder = localOrder[$0.id] ?? Int.max
+            let rhsOrder = localOrder[$1.id] ?? Int.max
+            if lhsOrder != rhsOrder {
+                return lhsOrder < rhsOrder
+            }
+            return ($0.userOrder ?? Int.max) < ($1.userOrder ?? Int.max)
+        }
     }
     
     private var isEditMode: Bool {
@@ -598,6 +614,7 @@ struct ProseFilesView: View {
     private func moveFiles(from source: IndexSet, to destination: Int) {
         var files = sortedFiles
         files.move(fromOffsets: source, toOffset: destination)
+        locallyOrderedFileIDs = files.map(\.id)
         
         // Update order indices
         for (index, file) in files.enumerated() {

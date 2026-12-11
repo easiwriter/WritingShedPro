@@ -178,6 +178,7 @@ struct FolderFilesView: View {
             onExportSaveAs: isReadOnly ? nil : handleExportSaveAs,
             onSubmit: fileListOnSubmit,
             onReorder: (!isReadOnly && isContentFolder) ? moveContentFiles : nil,
+            onReorderUnassigned: (!isReadOnly && isContentFolder) ? moveUnassignedContentFiles : nil,
             onRename: (isReadOnly || (isPoetryProject && isContentFolder)) ? nil : handleRename,
             onDeletePermanently: isReadOnly ? { _ in } : deleteFilesPermanently,
             onChangeStatus: (isContentFolder && !isReadOnly) ? handleChangeStatus : nil,
@@ -960,6 +961,9 @@ struct FolderFilesView: View {
             file.userOrder = index
             file.modifiedDate = Date()
         }
+
+        deferredSortedFiles = files
+        deferredPoetryCollectionGroups = poetryCollectionGroups(for: files)
         
         // Save context
         do {
@@ -967,6 +971,51 @@ struct FolderFilesView: View {
         } catch {
             #if DEBUG
             print("Error saving reordered content files: \(error)")
+            #endif
+        }
+    }
+
+    private func moveUnassignedContentFiles(
+        displayedFiles: [TextFile],
+        from source: IndexSet,
+        to destination: Int
+    ) {
+        var reorderedDisplayedFiles = displayedFiles
+        reorderedDisplayedFiles.move(fromOffsets: source, toOffset: destination)
+
+        let displayedFileIDs = Set(displayedFiles.map(\.id))
+        var reorderedIterator = reorderedDisplayedFiles.makeIterator()
+        var files = allFiles.sorted {
+            let lhsOrder = $0.userOrder ?? Int.max
+            let rhsOrder = $1.userOrder ?? Int.max
+            if lhsOrder != rhsOrder {
+                return lhsOrder < rhsOrder
+            }
+            return $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+        }
+
+        for index in files.indices where displayedFileIDs.contains(files[index].id) {
+            guard let reorderedFile = reorderedIterator.next() else { break }
+            files[index] = reorderedFile
+        }
+
+        let modifiedDate = Date()
+        for (index, file) in files.enumerated() {
+            file.userOrder = index
+            file.modifiedDate = modifiedDate
+        }
+
+        let visibleFiles = statusFilter.map { filter in
+            files.filter { $0.workflowStatus == filter }
+        } ?? files
+        deferredSortedFiles = visibleFiles
+        deferredPoetryCollectionGroups = poetryCollectionGroups(for: visibleFiles)
+
+        do {
+            try WriteCoalescer.shared.requestSaveAndFlush(reason: "folder-files-save")
+        } catch {
+            #if DEBUG
+            print("Error saving reordered unassigned content files: \(error)")
             #endif
         }
     }

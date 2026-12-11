@@ -3371,7 +3371,7 @@
 "journal.importDayOne" = "Import Day One Journal";
 "journal.import.defaultName" = "Imported Journal";
 "journal.import.summary.title" = "Journal Imported";
-"journal.import.summary.message" = "%@: %d entries imported, %d duplicates skipped, %d photos imported, and %d photos missing.";
+"journal.import.summary.message" = "%@: %d entries imported, %d duplicates skipped, %d photos imported, %d photos missing, %d entries extracted from PDFs, and %d PDF attachments unavailable.";
 "journal.import.error.archive" = "This Day One ZIP archive could not be read. Export the journal as JSON again or select its expanded folder.";
 "journal.import.error.missingJSON" = "The selected item does not contain a Day One JSON export.";
 "journal.import.error.invalidJSON" = "The selected JSON is not a supported Day One journal export.";

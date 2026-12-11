@@ -125,6 +125,55 @@ final class JournalTests: XCTestCase {
         XCTAssertEqual(name, "9cf6863acaace6509461c9de1e8217a9")
     }
 
+    func testDayOnePDFReferencePrefersMD5ArchiveName() {
+        let name = DayOneImportService.preferredPDFName(
+            from: [
+                "identifier": "5EF8597BFA0A45D8A4EB972049D9BA68",
+                "md5": "1a9c1e0d5e9fa6b0006ab2d8ec34d6a9",
+                "pdfName": "Journal 2010"
+            ]
+        )
+
+        XCTAssertEqual(name, "1a9c1e0d5e9fa6b0006ab2d8ec34d6a9")
+    }
+
+    func testDayOnePDFTextSplitsDatedEntriesAndRemovesPageFooters() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let text = """
+        Journal 2010
+        7 June 2010 - 31 December 2010
+        7 Monday
+        June 2010
+        First entry line one.
+        First entry line two.
+        Page 1
+        Continuation on the next page.
+        Page 2
+        10Thursday
+        June 2010
+        Second entry.
+        Page 3
+        """
+
+        let entries = DayOneImportService.parsePDFText(text, calendar: calendar)
+
+        XCTAssertEqual(entries.count, 2)
+        XCTAssertEqual(
+            calendar.dateComponents([.year, .month, .day], from: entries[0].entryDate),
+            DateComponents(year: 2010, month: 6, day: 7)
+        )
+        XCTAssertEqual(
+            entries[0].text,
+            "First entry line one.\nFirst entry line two.\nContinuation on the next page."
+        )
+        XCTAssertEqual(
+            calendar.dateComponents([.year, .month, .day], from: entries[1].entryDate),
+            DateComponents(year: 2010, month: 6, day: 10)
+        )
+        XCTAssertEqual(entries[1].text, "Second entry.")
+    }
+
     func testJournalAssemblyAddsPageBreakBetweenEntries() throws {
         let calendar = Calendar.current
         let journal = Journal(name: "Test", year: 2026)

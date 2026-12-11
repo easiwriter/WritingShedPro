@@ -866,6 +866,9 @@ struct ProseListView: View {
                             ForEach(group.files) { file in
                                 fileRow(for: file)
                             }
+                            .onMove(perform: group.id == "__unassigned__" ? { source, destination in
+                                moveUnassignedFiles(group.files, from: source, to: destination)
+                            } : nil)
                         }
                     } header: {
                         sectionHeader(for: group)
@@ -1507,6 +1510,41 @@ struct ProseListView: View {
         
         project.modifiedDate = Date()
         WriteCoalescer.shared?.requestSave(reason: "prose-list-move-files")
+        WriteCoalescer.shared?.flush()
+    }
+
+    private func moveUnassignedFiles(
+        _ displayedFiles: [TextFile],
+        from source: IndexSet,
+        to destination: Int
+    ) {
+        var reorderedDisplayedFiles = displayedFiles
+        reorderedDisplayedFiles.move(fromOffsets: source, toOffset: destination)
+
+        let displayedFileIDs = Set(displayedFiles.map(\.id))
+        var reorderedIterator = reorderedDisplayedFiles.makeIterator()
+        var files = allFiles.sorted {
+            let lhsOrder = $0.userOrder ?? Int.max
+            let rhsOrder = $1.userOrder ?? Int.max
+            if lhsOrder != rhsOrder {
+                return lhsOrder < rhsOrder
+            }
+            return $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+        }
+
+        for index in files.indices where displayedFileIDs.contains(files[index].id) {
+            guard let reorderedFile = reorderedIterator.next() else { break }
+            files[index] = reorderedFile
+        }
+
+        let modifiedDate = Date()
+        for (index, file) in files.enumerated() {
+            file.userOrder = index
+            file.modifiedDate = modifiedDate
+        }
+
+        project.modifiedDate = modifiedDate
+        WriteCoalescer.shared?.requestSave(reason: "prose-list-move-unassigned-files")
         WriteCoalescer.shared?.flush()
     }
     
