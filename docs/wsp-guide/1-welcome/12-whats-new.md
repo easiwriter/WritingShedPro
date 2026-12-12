@@ -14,6 +14,13 @@ Writing Shed Pro 23 introduces Journals for date-based writing and Day One migra
 - Journals are editable during the trial and with Full Access; existing Journals remain readable after trial expiry.
 - Devices running versions earlier than 23 ignore Journal records.
 
+### Trial and Purchase Feedback
+
+- The Full Access Store now remains open until you choose a purchase action or **Not Now**.
+- The first **Not Now** action after trial expiry offers an optional, one-time feedback screen.
+- Selecting a reason opens a shortened feedback form without report-type tabs or sync diagnostics.
+- Later **Not Now** actions simply close the purchase screen.
+
 Writing Shed Pro 22 makes it easier to begin with a simple writing space while keeping the specialized tools available when you need them.
 
 ## Version 22

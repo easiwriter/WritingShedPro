@@ -42,8 +42,8 @@ struct StoreView: View {
     /// Optional: highlight a specific product (from upgrade prompt)
     var highlightedProduct: WSPProduct?
 
-    /// Optional: automatically trigger the StoreKit payment sheet for this product once loaded
-    var autoPurchaseProduct: WSPProduct? = nil
+    /// Optional custom handling when the user declines to purchase.
+    var onNotNow: (() -> Void)?
     
     @State private var isLoading = true
     @State private var errorMessage: String?
@@ -77,8 +77,12 @@ struct StoreView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Not Now") {
-                        dismiss()
+                    Button(NSLocalizedString("iap.fullAccess.notNow", comment: "Not now")) {
+                        if let onNotNow {
+                            onNotNow()
+                        } else {
+                            dismiss()
+                        }
                     }
                 }
             }
@@ -299,12 +303,6 @@ struct StoreView: View {
                 #if DEBUG
                 print("📦 Loaded \(products.count) products: \(products.map { $0.id })")
                 #endif
-            }
-
-            // Retired module requests use the current Full Access product.
-            if let target = autoPurchaseProduct?.currentPurchaseProduct,
-               let storeProduct = products.first(where: { $0.id == target.rawValue }) {
-                await purchase(storeProduct)
             }
         } catch {
             await MainActor.run {

@@ -390,6 +390,7 @@ final class EntitlementManager {
             UserDefaults.standard.removeObject(
                 forKey: "iap.trial.warning.\(trialIdentifier).expired"
             )
+            TrialFeedbackPromptTracker.reset(for: trialStartDate)
         }
         isExpiredTrialSimulationEnabled = enabled
         refreshTimeState()
@@ -406,6 +407,7 @@ final class EntitlementManager {
                     forKey: "iap.trial.warning.\(trialIdentifier).\(warning)"
                 )
             }
+            TrialFeedbackPromptTracker.reset(for: trialStartDate)
         }
 
         UserDefaults.standard.removeObject(forKey: PersistenceKey.trialStartDate)

@@ -740,7 +740,7 @@ struct JournalEntryEditorView: View {
         case strikethrough
     }
 
-    @Bindable var entry: JournalEntry
+    @State private var entry: JournalEntry
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \StyleSheet.name) private var allStyleSheets: [StyleSheet]
@@ -772,7 +772,7 @@ struct JournalEntryEditorView: View {
     @StateObject private var textViewCoordinator = TextViewCoordinator()
 
     init(entry: JournalEntry) {
-        self.entry = entry
+        _entry = State(initialValue: entry)
         let content = entry.attributedContent
         _attributedText = State(initialValue: content)
         _lastCommittedContent = State(initialValue: content)
@@ -780,6 +780,7 @@ struct JournalEntryEditorView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            entryNavigationHeader
             editorControls
 
             InEditorSearchBar(
@@ -828,6 +829,7 @@ struct JournalEntryEditorView: View {
                     },
                     onTabPressed: insertTab,
                     onShiftTabPressed: { adjustIndent(by: -18) },
+                    zoomScale: editorZoomScale,
                     onZoomScaleChange: setZoom
                 )
                 .frame(
@@ -846,7 +848,7 @@ struct JournalEntryEditorView: View {
                 formattingToolbar
             }
         }
-        .navigationTitle(entry.displayName())
+        .navigationTitle(entry.journal?.name ?? entry.displayName())
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
@@ -1047,6 +1049,100 @@ struct JournalEntryEditorView: View {
 
     private var canEdit: Bool {
         EntitlementManager.shared.canModifyJournal()
+    }
+
+    private var orderedJournalEntries: [JournalEntry] {
+        guard let journal = entry.journal else { return [entry] }
+        let calendar = Calendar.current
+        let year = journal.resolvedYear(calendar: calendar)
+        return journal.activeEntries(inYear: year, calendar: calendar).sorted {
+            if $0.effectiveDate != $1.effectiveDate {
+                return $0.effectiveDate < $1.effectiveDate
+            }
+            if $0.createdDate != $1.createdDate {
+                return $0.createdDate < $1.createdDate
+            }
+            return $0.id.uuidString < $1.id.uuidString
+        }
+    }
+
+    private var adjacentEntries: (previous: JournalEntry?, next: JournalEntry?) {
+        let entries = orderedJournalEntries
+        guard let index = entries.firstIndex(where: { $0.id == entry.id }) else {
+            return (nil, nil)
+        }
+        let previous = index > entries.startIndex ? entries[index - 1] : nil
+        let next = index < entries.index(before: entries.endIndex) ? entries[index + 1] : nil
+        return (previous, next)
+    }
+
+    private var entryNavigationHeader: some View {
+        let adjacent = adjacentEntries
+        return HStack(spacing: 8) {
+            Button {
+                if let previous = adjacent.previous {
+                    navigate(to: previous)
+                }
+            } label: {
+                Image(systemName: "chevron.left")
+                    .frame(width: 28, height: 28)
+            }
+            .disabled(adjacent.previous == nil)
+            .accessibilityLabel(
+                NSLocalizedString("journal.entry.previous", comment: "Previous Journal entry")
+            )
+
+            Text(entry.displayDate.formatted(date: .long, time: .shortened))
+                .font(.headline)
+                .multilineTextAlignment(.center)
+
+            Button {
+                if let next = adjacent.next {
+                    navigate(to: next)
+                }
+            } label: {
+                Image(systemName: "chevron.right")
+                    .frame(width: 28, height: 28)
+            }
+            .disabled(adjacent.next == nil)
+            .accessibilityLabel(
+                NSLocalizedString("journal.entry.next", comment: "Next Journal entry")
+            )
+        }
+        .frame(maxWidth: .infinity)
+        .buttonStyle(.borderless)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(Color(uiColor: .secondarySystemBackground))
+    }
+
+    private func navigate(to destination: JournalEntry) {
+        guard destination.id != entry.id else { return }
+
+        textViewCoordinator.flushPendingTyping?()
+        searchManager.disconnect()
+        spellingManager.disconnect()
+        WriteCoalescer.shared.requestSave(reason: "journal-entry-navigation")
+
+        entry = destination
+        let content = destination.attributedContent
+        attributedText = content
+        lastCommittedContent = content
+        selectedRange = NSRange(location: 0, length: 0)
+        selectedImage = nil
+        imageToEdit = nil
+        undoStack.removeAll()
+        redoStack.removeAll()
+        lastTypingUndoRegistration = nil
+        showSearchBar = false
+        showSpellingBar = false
+
+        DispatchQueue.main.async {
+            textViewCoordinator.textView?.setContentOffset(
+                CGPoint(x: 0, y: -(textViewCoordinator.textView?.adjustedContentInset.top ?? 0)),
+                animated: false
+            )
+        }
     }
 
     private var journalStyleSheet: StyleSheet? {

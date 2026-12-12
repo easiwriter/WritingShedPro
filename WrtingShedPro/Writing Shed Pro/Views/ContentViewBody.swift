@@ -128,6 +128,9 @@ struct ContentViewBody: View {
     @State private var pendingSettingsImport: PendingSettingsImport?
     @State private var showTrialStartNotice = false
     @State private var trialWarning: TrialWarning?
+    @State private var showTrialFeedbackPrompt = false
+    @State private var selectedTrialFeedbackReason: TrialFeedbackReason?
+    @State private var offerTrialFeedbackAfterStoreDismissal = false
     @State private var projectUpgradePromptReason: UpgradePromptReason?
     @State private var isConfirmingTrialMilestone = false
     @State private var hasConfirmedTrialMilestoneEntitlements = false
@@ -381,8 +384,43 @@ struct ContentViewBody: View {
             .sheet(isPresented: $state.showAbout) {
                 AboutView()
             }
-            .sheet(isPresented: $state.showStore) {
-                StoreView()
+            .sheet(isPresented: $state.showStore, onDismiss: handleStoreDismissal) {
+                StoreView(
+                    onNotNow: {
+                        offerTrialFeedbackAfterStoreDismissal = entitlementManager.isCoreReadOnly
+                        state.showStore = false
+                    }
+                )
+            }
+            .sheet(isPresented: $showTrialFeedbackPrompt) {
+                TrialFeedbackPromptView { reason in
+                    showTrialFeedbackPrompt = false
+                    DispatchQueue.main.async {
+                        selectedTrialFeedbackReason = reason
+                    }
+                }
+            }
+            .sheet(item: $selectedTrialFeedbackReason) { reason in
+                ContactSupportView(
+                    initialReportType: reason.reportType,
+                    presentationMode: .feedbackOnly,
+                    initialSubject: String(
+                        format: NSLocalizedString(
+                            "iap.trialFeedback.subject",
+                            comment: "Trial feedback support subject"
+                        ),
+                        reason.title
+                    ),
+                    initialDetails: String(
+                        format: NSLocalizedString(
+                            "iap.trialFeedback.details",
+                            comment: "Trial feedback support details"
+                        ),
+                        reason.title
+                    ),
+                    initialIncludeSyncDiagnostics: false,
+                    onDismiss: { selectedTrialFeedbackReason = nil }
+                )
             }
             .sheet(item: $state.projectForPageSetup) { project in
                 PageSetupForm(project: project)
@@ -469,12 +507,42 @@ struct ContentViewBody: View {
                     title: Text(warning.title),
                     message: Text(warning.message),
                     primaryButton: .default(Text(NSLocalizedString("iap.fullAccess.unlock", comment: "Unlock Full Access"))) {
+                        offerTrialFeedbackAfterStoreDismissal = warning.kind == .expired
                         state.showStore = true
                     },
-                    secondaryButton: .cancel(Text(NSLocalizedString("iap.fullAccess.notNow", comment: "Not now")))
+                    secondaryButton: .cancel(Text(NSLocalizedString("iap.fullAccess.notNow", comment: "Not now"))) {
+                        guard warning.kind == .expired else { return }
+                        DispatchQueue.main.async {
+                            showTrialFeedbackIfEligible()
+                        }
+                    }
                 )
             }
             .alert(item: $appUpdateNotice, content: appUpdateAlert)
+    }
+
+    private func handleStoreDismissal() {
+        guard offerTrialFeedbackAfterStoreDismissal else { return }
+        offerTrialFeedbackAfterStoreDismissal = false
+
+        Task {
+            await entitlementManager.refreshEntitlements()
+            guard !entitlementManager.hasFullAccess else { return }
+            await MainActor.run {
+                showTrialFeedbackIfEligible()
+            }
+        }
+    }
+
+    private func showTrialFeedbackIfEligible() {
+        guard TrialFeedbackPromptTracker.claimIfEligible(
+            purchaseModel: entitlementManager.purchaseModel,
+            coreAccessState: entitlementManager.coreAccessState,
+            trialStartDate: entitlementManager.trialStartDate
+        ) else {
+            return
+        }
+        showTrialFeedbackPrompt = true
     }
 
     private var navigationStackContent: some View {

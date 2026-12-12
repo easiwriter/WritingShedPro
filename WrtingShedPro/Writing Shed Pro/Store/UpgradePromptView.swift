@@ -8,6 +8,120 @@
 import SwiftUI
 import StoreKit
 
+enum TrialFeedbackReason: String, CaseIterable, Identifiable {
+    case notReady
+    case priceTooHigh
+    case needMoreTime
+    case missingFeature
+    case difficultToUse
+    case experiencedProblem
+    case paidFeaturesNotNeeded
+    case other
+
+    var id: String { rawValue }
+
+    var title: String {
+        NSLocalizedString("iap.trialFeedback.reason.\(rawValue)", comment: "Trial feedback reason")
+    }
+
+    var reportType: ContactSupportView.ReportType {
+        self == .experiencedProblem ? .bug : .suggestion
+    }
+}
+
+enum TrialFeedbackPromptTracker {
+    private static let keyPrefix = "iap.trialFeedback.presented"
+
+    static func claimIfEligible(
+        purchaseModel: PurchaseModel?,
+        coreAccessState: CoreAccessState,
+        trialStartDate: Date?,
+        defaults: UserDefaults = .standard
+    ) -> Bool {
+        guard purchaseModel == .trialAndFullAccess,
+              coreAccessState == .trialExpired else {
+            return false
+        }
+
+        let key = storageKey(for: trialStartDate)
+        guard !defaults.bool(forKey: key) else { return false }
+        defaults.set(true, forKey: key)
+        return true
+    }
+
+    static func reset(
+        for trialStartDate: Date?,
+        defaults: UserDefaults = .standard
+    ) {
+        defaults.removeObject(forKey: storageKey(for: trialStartDate))
+    }
+
+    private static func storageKey(for trialStartDate: Date?) -> String {
+        let trialIdentifier = trialStartDate.map {
+            String(Int($0.timeIntervalSince1970))
+        } ?? "unknown"
+        return "\(keyPrefix).\(trialIdentifier)"
+    }
+}
+
+struct TrialFeedbackPromptView: View {
+    @Environment(\.dismiss) private var dismiss
+    let onSelect: (TrialFeedbackReason) -> Void
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Text(NSLocalizedString(
+                        "iap.trialFeedback.message",
+                        comment: "Request for feedback after expired trial"
+                    ))
+                    .foregroundStyle(.secondary)
+                }
+
+                Section {
+                    ForEach(TrialFeedbackReason.allCases) { reason in
+                        Button {
+                            onSelect(reason)
+                        } label: {
+                            HStack {
+                                Text(reason.title)
+                                    .foregroundStyle(.primary)
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.caption)
+                                    .foregroundStyle(.tertiary)
+                            }
+                        }
+                    }
+                } header: {
+                    Text(NSLocalizedString(
+                        "iap.trialFeedback.reason.header",
+                        comment: "Trial feedback reason heading"
+                    ))
+                }
+            }
+            .navigationTitle(NSLocalizedString(
+                "iap.trialFeedback.title",
+                comment: "Trial feedback title"
+            ))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(NSLocalizedString(
+                        "iap.trialFeedback.maybeLater",
+                        comment: "Dismiss trial feedback"
+                    )) {
+                        dismiss()
+                    }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+    }
+}
+
 /// A reusable view for showing upgrade prompts when users hit free tier limits.
 /// Displays context-specific messaging and provides path to purchase.
 @available(macCatalyst 15, macOS 14.4, iOS 17.4, *)
@@ -18,6 +132,9 @@ struct UpgradePromptView: View {
     
     /// State for showing the store
     @State private var showStore = false
+    @State private var offerFeedbackAfterStoreDismissal = false
+    @State private var showTrialFeedbackPrompt = false
+    @State private var selectedTrialFeedbackReason: TrialFeedbackReason?
 
     private var isNewPurchaseModel: Bool {
         EntitlementManager.shared.purchaseModel == .trialAndFullAccess
@@ -76,8 +193,12 @@ struct UpgradePromptView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
                 
-                Button("Not Now") {
-                    isPresented = false
+                Button(NSLocalizedString("iap.fullAccess.notNow", comment: "Not now")) {
+                    if claimTrialFeedbackPrompt() {
+                        showTrialFeedbackPrompt = true
+                    } else {
+                        isPresented = false
+                    }
                 }
                 .foregroundColor(.secondary)
             }
@@ -89,10 +210,45 @@ struct UpgradePromptView: View {
         .onAppear {
             recordFunnelEvent(.paywallViewed)
         }
-        .fullScreenCover(isPresented: $showStore) {
+        .fullScreenCover(
+            isPresented: $showStore,
+            onDismiss: handleStoreDismissal
+        ) {
             StoreView(
                 highlightedProduct: targetProduct,
-                autoPurchaseProduct: targetProduct
+                onNotNow: {
+                    offerFeedbackAfterStoreDismissal = true
+                    showStore = false
+                }
+            )
+        }
+        .sheet(
+            isPresented: $showTrialFeedbackPrompt,
+            onDismiss: {
+                if selectedTrialFeedbackReason == nil {
+                    isPresented = false
+                }
+            }
+        ) {
+            TrialFeedbackPromptView { reason in
+                selectedTrialFeedbackReason = reason
+                showTrialFeedbackPrompt = false
+            }
+        }
+        .sheet(
+            item: $selectedTrialFeedbackReason,
+            onDismiss: { isPresented = false }
+        ) { reason in
+            ContactSupportView(
+                initialReportType: reason.reportType,
+                presentationMode: .feedbackOnly,
+                initialSubject: trialFeedbackSubject(for: reason),
+                initialDetails: trialFeedbackDetails(for: reason),
+                initialIncludeSyncDiagnostics: false,
+                onDismiss: {
+                    selectedTrialFeedbackReason = nil
+                    isPresented = false
+                }
             )
         }
         .onChange(of: showStore) { _, isShowing in
@@ -131,6 +287,46 @@ struct UpgradePromptView: View {
                 isTrialAndFullAccess: isNewPurchaseModel
             )
         }
+    }
+
+    private func claimTrialFeedbackPrompt() -> Bool {
+        let manager = EntitlementManager.shared
+        return TrialFeedbackPromptTracker.claimIfEligible(
+            purchaseModel: manager.purchaseModel,
+            coreAccessState: manager.coreAccessState,
+            trialStartDate: manager.trialStartDate
+        )
+    }
+
+    private func handleStoreDismissal() {
+        guard offerFeedbackAfterStoreDismissal else { return }
+        offerFeedbackAfterStoreDismissal = false
+
+        if claimTrialFeedbackPrompt() {
+            showTrialFeedbackPrompt = true
+        } else {
+            isPresented = false
+        }
+    }
+
+    private func trialFeedbackSubject(for reason: TrialFeedbackReason) -> String {
+        String(
+            format: NSLocalizedString(
+                "iap.trialFeedback.subject",
+                comment: "Trial feedback support subject"
+            ),
+            reason.title
+        )
+    }
+
+    private func trialFeedbackDetails(for reason: TrialFeedbackReason) -> String {
+        String(
+            format: NSLocalizedString(
+                "iap.trialFeedback.details",
+                comment: "Trial feedback support details"
+            ),
+            reason.title
+        )
     }
     
     // MARK: - Styling

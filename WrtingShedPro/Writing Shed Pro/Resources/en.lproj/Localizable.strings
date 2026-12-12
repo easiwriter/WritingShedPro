@@ -1394,6 +1394,20 @@
 "iap.readOnly.title" = "Full Access Required";
 "iap.readOnly.message" = "Your trial has expired. Your work remains available to read, but Full Access is required to make changes, print, or export.";
 "iap.readOnly.error" = "Full Access is required to modify content.";
+"iap.trialFeedback.title" = "Help Improve Writing Shed Pro";
+"iap.trialFeedback.message" = "Not ready to unlock Full Access? Please tell us why. Your feedback is optional and helps guide future improvements.";
+"iap.trialFeedback.reason.header" = "What is the main reason?";
+"iap.trialFeedback.reason.notReady" = "Not ready to upgrade yet";
+"iap.trialFeedback.reason.priceTooHigh" = "The price is too high";
+"iap.trialFeedback.reason.needMoreTime" = "I haven't used it enough yet";
+"iap.trialFeedback.reason.missingFeature" = "A feature I need is missing";
+"iap.trialFeedback.reason.difficultToUse" = "I found the app difficult to use";
+"iap.trialFeedback.reason.experiencedProblem" = "I experienced a problem";
+"iap.trialFeedback.reason.paidFeaturesNotNeeded" = "I don't need the paid features";
+"iap.trialFeedback.reason.other" = "Other";
+"iap.trialFeedback.maybeLater" = "Maybe Later";
+"iap.trialFeedback.subject" = "Trial feedback: %@";
+"iap.trialFeedback.details" = "Reason: %@\n\nAdditional comments:";
 
 /* Version Locking */
 "version.locked.warning.title" = "This Version Has Been Submitted";
@@ -3352,6 +3366,8 @@
 "journal.entry.delete.message" = "This entry will be moved to Deleted Entries and can be restored later.";
 "journal.entry.delete.title" = "Delete this entry?";
 "journal.entry.deleted" = "Deleted Entries";
+"journal.entry.previous" = "Previous Entry";
+"journal.entry.next" = "Next Entry";
 "journal.entryDate" = "Entry Date";
 "journal.noEntries.title" = "No Entries";
 "journal.noEntries.message" = "Create an entry for this day.";

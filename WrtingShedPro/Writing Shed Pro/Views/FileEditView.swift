@@ -212,7 +212,6 @@ struct FileEditView: View {
     @State private var isPreviewingAsAlternateFormat = false // When true, showing file in opposite format (non-destructive preview)
     @State private var prePreviewContent: NSAttributedString? // Stores original content before entering preview mode
     @State private var editorZoomScale: CGFloat = 1.0 // User-controlled zoom for text editor
-    @State private var lastEditorZoomScale: CGFloat = 1.0 // Baseline scale for pinch gesture
     @State private var undoManager: TextFileUndoManager
     @StateObject private var textViewCoordinator = TextViewCoordinator()
     
@@ -450,7 +449,7 @@ struct FileEditView: View {
             if UIDevice.current.userInterfaceIdiom == .phone {
                 // iPhone: Render at true point size so text matches native editors (e.g. Pages).
                 GeometryReader { geometry in
-                    let scale: CGFloat = 0.95
+                    let scale = 0.95 * editorZoomScale
                     let inverseScale = 1.0 / scale
                     
                     ScrollView {
@@ -525,6 +524,7 @@ struct FileEditView: View {
                                 onShiftTabPressed: {
                                     decreaseListIndent()
                                 },
+                                zoomScale: editorZoomScale,
                                 onZoomScaleChange: { newScale in
                                     setEditorZoomScale(newScale)
                                 }
@@ -607,6 +607,7 @@ struct FileEditView: View {
                                 onShiftTabPressed: {
                                     decreaseListIndent()
                                 },
+                                zoomScale: editorZoomScale,
                                 onZoomScaleChange: { newScale in
                                     setEditorZoomScale(newScale)
                                 }
@@ -696,9 +697,20 @@ struct FileEditView: View {
                                 onShiftTabPressed: {
                                     decreaseListIndent()
                                 },
+                                zoomScale: editorZoomScale,
                                 onZoomScaleChange: { newScale in
                                     setEditorZoomScale(newScale)
                                 }
+                            )
+                            .frame(
+                                width: geometry.size.width / editorZoomScale,
+                                height: geometry.size.height / editorZoomScale
+                            )
+                            .scaleEffect(editorZoomScale, anchor: .topLeading)
+                            .frame(
+                                width: geometry.size.width,
+                                height: geometry.size.height,
+                                alignment: .topLeading
                             )
                             .id(refreshTrigger)
                             .onAppear {
@@ -775,9 +787,20 @@ struct FileEditView: View {
                                 onShiftTabPressed: {
                                     decreaseListIndent()
                                 },
+                                zoomScale: editorZoomScale,
                                 onZoomScaleChange: { newScale in
                                     setEditorZoomScale(newScale)
                                 }
+                            )
+                            .frame(
+                                width: geometry.size.width / editorZoomScale,
+                                height: geometry.size.height / editorZoomScale
+                            )
+                            .scaleEffect(editorZoomScale, anchor: .topLeading)
+                            .frame(
+                                width: geometry.size.width,
+                                height: geometry.size.height,
+                                alignment: .topLeading
                             )
                             .id(refreshTrigger)
                             .onAppear {
@@ -3097,27 +3120,18 @@ struct FileEditView: View {
     private func setEditorZoomScale(_ value: CGFloat) {
         let clampedScale = max(0.5, min(4.0, value))
 
-        if let textView = textViewCoordinator.textView {
-            textView.transform = CGAffineTransform(scaleX: clampedScale, y: clampedScale)
-        }
-
-        #if os(iOS)
         UserDefaults.standard.set(Double(clampedScale), forKey: Self.editorZoomScaleDefaultsKey)
-        #endif
 
         DispatchQueue.main.async {
             editorZoomScale = clampedScale
-            lastEditorZoomScale = clampedScale
         }
     }
 
     private func loadSavedEditorZoomScaleIfNeeded() {
-        #if os(iOS)
         let savedScale = UserDefaults.standard.double(forKey: Self.editorZoomScaleDefaultsKey)
         if savedScale > 0 {
             setEditorZoomScale(CGFloat(savedScale))
         }
-        #endif
     }
 
     private func toggleLineNumbers() {

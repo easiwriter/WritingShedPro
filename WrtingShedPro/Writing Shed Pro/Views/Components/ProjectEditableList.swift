@@ -756,11 +756,13 @@ struct ProjectEditableList: View {
             case .section(let section):
                 writingSectionHeader(section)
                     .deleteDisabled(true)
+                    .moveDisabled(true)
                     .listRowBackground(Color(uiColor: .secondarySystemBackground))
                     .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 12))
             case .unassigned:
                 unassignedSectionHeader
                     .deleteDisabled(true)
+                    .moveDisabled(true)
                     .listRowBackground(Color(uiColor: .secondarySystemBackground))
                     .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 12))
             case .item(let item):

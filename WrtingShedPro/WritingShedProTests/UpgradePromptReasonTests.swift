@@ -9,6 +9,55 @@ import XCTest
 @testable import Writing_Shed_Pro
 
 final class UpgradePromptReasonTests: XCTestCase {
+    func testExpiredTrialFeedbackPromptCanOnlyBeClaimedOnce() {
+        let suiteName = "TrialFeedbackPromptTrackerTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let trialStartDate = Date(timeIntervalSince1970: 1_000_000)
+
+        XCTAssertTrue(TrialFeedbackPromptTracker.claimIfEligible(
+            purchaseModel: .trialAndFullAccess,
+            coreAccessState: .trialExpired,
+            trialStartDate: trialStartDate,
+            defaults: defaults
+        ))
+        XCTAssertFalse(TrialFeedbackPromptTracker.claimIfEligible(
+            purchaseModel: .trialAndFullAccess,
+            coreAccessState: .trialExpired,
+            trialStartDate: trialStartDate,
+            defaults: defaults
+        ))
+
+        TrialFeedbackPromptTracker.reset(for: trialStartDate, defaults: defaults)
+
+        XCTAssertTrue(TrialFeedbackPromptTracker.claimIfEligible(
+            purchaseModel: .trialAndFullAccess,
+            coreAccessState: .trialExpired,
+            trialStartDate: trialStartDate,
+            defaults: defaults
+        ))
+    }
+
+    func testTrialFeedbackPromptDoesNotClaimBeforeTrialExpires() {
+        let suiteName = "TrialFeedbackPromptTrackerTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let trialStartDate = Date(timeIntervalSince1970: 1_000_000)
+
+        XCTAssertFalse(TrialFeedbackPromptTracker.claimIfEligible(
+            purchaseModel: .trialAndFullAccess,
+            coreAccessState: .trialActive(expiresAt: Date()),
+            trialStartDate: trialStartDate,
+            defaults: defaults
+        ))
+        XCTAssertTrue(TrialFeedbackPromptTracker.claimIfEligible(
+            purchaseModel: .trialAndFullAccess,
+            coreAccessState: .trialExpired,
+            trialStartDate: trialStartDate,
+            defaults: defaults
+        ))
+    }
+
     
     // MARK: - Project Type Tests
     

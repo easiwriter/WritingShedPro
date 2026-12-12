@@ -67,6 +67,8 @@ Helpful feedback includes:
 
 Every piece of feedback is read. Not every idea can be implemented, but feedback helps shape priorities.
 
+After an expired trial, the first **Not Now** action on the Full Access screen offers an optional list of reasons for not upgrading. Selecting a reason opens a shortened feedback form with that reason already included. This version of the form does not show the Bug Report, Feedback, and Question tabs.
+
 ### Question
 Use **Question** when you want help understanding how something works.
 
@@ -81,7 +83,9 @@ Questions may receive an immediate support response. If that response does not r
 
 ## Diagnostics
 
-The form includes system information automatically. For sync or data issues, leave **Include sync diagnostics in report** enabled. Diagnostics help identify problems with sync state, writing inventory, and recent sync events.
+The form includes basic device and app-version information automatically. **Include sync diagnostics in report** is available only for **Bug Report**. It is not shown and no sync diagnostics are attached when sending Feedback or asking a Question.
+
+For sync or data issues, choose **Bug Report** and leave **Include sync diagnostics in report** enabled. Diagnostics help identify problems with sync state, writing inventory, and recent sync events.
 
 Diagnostic information does not include your document text.
 

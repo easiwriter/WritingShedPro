@@ -70,6 +70,7 @@ struct ContactSupportView: View {
     enum PresentationMode {
         case full
         case questionOnly
+        case feedbackOnly
     }
 
     enum ReportType: String, CaseIterable, Identifiable {
@@ -110,11 +111,13 @@ struct ContactSupportView: View {
         presentationMode: PresentationMode = .full,
         initialSubject: String = "",
         initialDetails: String = "",
+        initialIncludeSyncDiagnostics: Bool = true,
         onDismiss: (() -> Void)? = nil
     ) {
         _reportType = State(initialValue: initialReportType)
         _subject = State(initialValue: initialSubject)
         _details = State(initialValue: initialDetails)
+        _includeSyncDiagnostics = State(initialValue: initialIncludeSyncDiagnostics)
         self.presentationMode = presentationMode
         self.onDismiss = onDismiss
     }
@@ -324,13 +327,16 @@ struct ContactSupportView: View {
         }
     }
 
+    @ViewBuilder
     private var syncDiagnosticsSection: some View {
-        Section {
-            Toggle(NSLocalizedString("support.syncDiagnostics.include", comment: ""), isOn: $includeSyncDiagnostics)
-        } header: {
-            Text(NSLocalizedString("support.section.syncDiagnostics", comment: ""))
-        } footer: {
-            Text(NSLocalizedString("support.syncDiagnostics.footer", comment: ""))
+        if presentationMode == .full && reportType == .bug {
+            Section {
+                Toggle(NSLocalizedString("support.syncDiagnostics.include", comment: ""), isOn: $includeSyncDiagnostics)
+            } header: {
+                Text(NSLocalizedString("support.section.syncDiagnostics", comment: ""))
+            } footer: {
+                Text(NSLocalizedString("support.syncDiagnostics.footer", comment: ""))
+            }
         }
     }
 
@@ -424,7 +430,11 @@ struct ContactSupportView: View {
     }
 
     private func currentDiagnosticsSnapshot() -> String {
-        guard includeSyncDiagnostics else { return "" }
+        guard presentationMode == .full,
+              reportType == .bug,
+              includeSyncDiagnostics else {
+            return ""
+        }
         return SupportDiagnosticsSnapshotBuilder.buildSnapshot(modelContext: modelContext)
     }
 

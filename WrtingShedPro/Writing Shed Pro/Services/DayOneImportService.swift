@@ -403,7 +403,9 @@ enum DayOneImportService {
     ) -> [PDFTextEntry] {
         let weekday = "(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)"
         let month = "(January|February|March|April|May|June|July|August|September|October|November|December)"
-        let pattern = #"(?m)^([0-3]?\d)\s*"# + weekday + #"\s*\n"# + month + #"\s+(\d{4})\s*$"#
+        let pattern = #"(?im)^(?:([0-3]?\d)\s*"# + weekday + #"\s*\n"# + month
+            + #"\s+(\d{4})|"# + weekday + #",\s*([0-3]?\d)\s+"# + month
+            + #"\s+(\d{4})(?:\s+(\d{1,2}):(\d{2}))?)\s*$"#
         guard let expression = try? NSRegularExpression(pattern: pattern) else {
             return []
         }
@@ -421,14 +423,23 @@ enum DayOneImportService {
         let matches = expression.matches(in: normalized, range: range)
 
         return matches.enumerated().compactMap { index, match in
-            guard let dayRange = Range(match.range(at: 1), in: normalized),
-                  let monthRange = Range(match.range(at: 2), in: normalized),
-                  let yearRange = Range(match.range(at: 3), in: normalized),
+            let captureOffset = match.range(at: 1).location == NSNotFound ? 3 : 0
+            let hour = integerCapture(at: 7, in: match, text: normalized) ?? 0
+            let minute = integerCapture(at: 8, in: match, text: normalized) ?? 0
+            guard let dayRange = Range(match.range(at: 1 + captureOffset), in: normalized),
+                  let monthRange = Range(match.range(at: 2 + captureOffset), in: normalized),
+                  let yearRange = Range(match.range(at: 3 + captureOffset), in: normalized),
                   let day = Int(normalized[dayRange]),
                   let monthNumber = monthNumber(for: String(normalized[monthRange])),
                   let year = Int(normalized[yearRange]),
                   let entryDate = calendar.date(
-                    from: DateComponents(year: year, month: monthNumber, day: day)
+                    from: DateComponents(
+                        year: year,
+                        month: monthNumber,
+                        day: day,
+                        hour: hour,
+                        minute: minute
+                    )
                   ),
                   let contentStart = Range(match.range, in: normalized)?.upperBound else {
                 return nil
@@ -448,10 +459,25 @@ enum DayOneImportService {
         }
     }
 
+    private static func integerCapture(
+        at index: Int,
+        in match: NSTextCheckingResult,
+        text: String
+    ) -> Int? {
+        guard match.numberOfRanges > index,
+              match.range(at: index).location != NSNotFound,
+              let range = Range(match.range(at: index), in: text) else {
+            return nil
+        }
+        return Int(text[range])
+    }
+
     private static func monthNumber(for month: String) -> Int? {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
-        return formatter.monthSymbols.firstIndex(of: month).map { $0 + 1 }
+        return formatter.monthSymbols.firstIndex {
+            $0.caseInsensitiveCompare(month) == .orderedSame
+        }.map { $0 + 1 }
     }
 
     private static func date(from value: Any?) -> Date? {

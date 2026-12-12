@@ -34,6 +34,14 @@ If you first obtain Writing Shed Pro in version 19 or later, you use the Trial a
 
 When the trial expires, your existing writing and files remain available to read. Creating or changing content, importing, printing, and exporting require Full Access. Your work is not deleted when the trial expires.
 
+### After the Trial Ends
+
+The one-time trial-expiry notice offers **Unlock Full Access** and **Not Now**. Choosing **Unlock Full Access** opens the Store, which remains open until you choose a purchase action or **Not Now**. The Apple purchase confirmation appears only after you explicitly select the Full Access purchase.
+
+The first time you choose **Not Now** after the trial has expired, Writing Shed Pro asks why you are not ready to upgrade. This optional, one-time feedback screen includes reasons such as needing more time, price, a missing feature, difficulty using the app, or experiencing a problem.
+
+Selecting a reason opens a shortened Contact Support feedback form with the reason already included. You can add comments or cancel without sending anything. The trial feedback form does not include report-type tabs or sync diagnostics. After this feedback path has been offered once, later uses of **Not Now** simply close the purchase screen.
+
 ## Restoring Purchases
 
 Use **Restore Purchases** in the Store when reinstalling Writing Shed Pro or using another device with the same Apple Account. Restoring does not charge you again.

@@ -217,6 +217,7 @@ struct FormattedTextEditor: View {
     var onIndexAddRequested: ((String) -> Void)?
     var onTabPressed: (() -> Void)?
     var onShiftTabPressed: (() -> Void)?
+    var zoomScale: CGFloat
     var onZoomScaleChange: ((CGFloat) -> Void)?
     var textViewCoordinator: TextViewCoordinator?
     var project: Project?
@@ -266,6 +267,7 @@ struct FormattedTextEditor: View {
         onIndexAddRequested: ((String) -> Void)? = nil,
         onTabPressed: (() -> Void)? = nil,
         onShiftTabPressed: (() -> Void)? = nil,
+        zoomScale: CGFloat = 1,
         onZoomScaleChange: ((CGFloat) -> Void)? = nil
     ) {
         self._attributedText = attributedText
@@ -301,6 +303,7 @@ struct FormattedTextEditor: View {
         self.onIndexAddRequested = onIndexAddRequested
         self.onTabPressed = onTabPressed
         self.onShiftTabPressed = onShiftTabPressed
+        self.zoomScale = zoomScale
         self.onZoomScaleChange = onZoomScaleChange
     }
 
@@ -343,6 +346,7 @@ struct FormattedTextEditor: View {
             onIndexAddRequested: onIndexAddRequested,
             onTabPressed: onTabPressed,
             onShiftTabPressed: onShiftTabPressed,
+            zoomScale: zoomScale,
             onZoomScaleChange: onZoomScaleChange
         )
     }
@@ -412,7 +416,8 @@ struct LegacyFormattedTextEditor: UIViewRepresentable {
     /// Optional callback when Shift+Tab is pressed (Feature 016 - list outdent)
     var onShiftTabPressed: (() -> Void)?
 
-    /// Optional callback when zoom scale changes via pinch or initial load
+    /// Current zoom scale and optional callback when it changes via pinch.
+    var zoomScale: CGFloat
     var onZoomScaleChange: ((CGFloat) -> Void)?
     
     /// Coordinator for managing textView reference
@@ -493,6 +498,7 @@ struct LegacyFormattedTextEditor: UIViewRepresentable {
         onIndexAddRequested: ((String) -> Void)? = nil,
         onTabPressed: (() -> Void)? = nil,
         onShiftTabPressed: (() -> Void)? = nil,
+        zoomScale: CGFloat = 1,
         onZoomScaleChange: ((CGFloat) -> Void)? = nil
     ) {
         self._attributedText = attributedText
@@ -528,6 +534,7 @@ struct LegacyFormattedTextEditor: UIViewRepresentable {
         self.onIndexAddRequested = onIndexAddRequested
         self.onTabPressed = onTabPressed
         self.onShiftTabPressed = onShiftTabPressed
+        self.zoomScale = zoomScale
         self.onZoomScaleChange = onZoomScaleChange
     }
     
@@ -677,22 +684,7 @@ struct LegacyFormattedTextEditor: UIViewRepresentable {
         pinchGesture.delegate = context.coordinator
         textView.addGestureRecognizer(pinchGesture)
         
-        // Load saved zoom factor from UserDefaults
-        // Use the shared editor zoom key with fallback to the legacy key.
-        let savedZoom = UserDefaults.standard.double(forKey: "editorZoomScale")
-        let legacySavedZoom = UserDefaults.standard.double(forKey: "textViewZoomFactor")
-        let effectiveZoom = savedZoom > 0 ? savedZoom : legacySavedZoom
-        if effectiveZoom > 0 {
-            context.coordinator.currentZoomScale = CGFloat(effectiveZoom)
-            textView.transform = CGAffineTransform(scaleX: context.coordinator.currentZoomScale, y: context.coordinator.currentZoomScale)
-            context.coordinator.parent.onZoomScaleChange?(context.coordinator.currentZoomScale)
-            #if DEBUG
-            print("🔍 Loading saved zoom: \(effectiveZoom)")
-            #endif
-        } else {
-            context.coordinator.currentZoomScale = 1.0
-            context.coordinator.parent.onZoomScaleChange?(1.0)
-        }
+        context.coordinator.currentZoomScale = zoomScale
         
         // Add pan gesture recognizer for drag scrolling (requires 2 fingers to avoid interfering with text selection)
         let panGesture = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handlePan(_:)))
@@ -828,6 +820,7 @@ struct LegacyFormattedTextEditor: UIViewRepresentable {
         // CRITICAL: Update the coordinator's parent reference to ensure callbacks work
         // The FormattedTextEditor struct is recreated on each SwiftUI update with new callbacks
         context.coordinator.parent = self
+        context.coordinator.currentZoomScale = zoomScale
         
         // Also update the CustomTextView's callbacks to use the current parent
         if let customTextView = textView as? CustomTextView {
@@ -1208,6 +1201,7 @@ struct LegacyFormattedTextEditor: UIViewRepresentable {
         var previousSelection: NSRange = NSRange(location: 0, length: 0)
         var previousTextLength: Int = 0  // Track text length to detect paste operations
         var currentZoomScale: CGFloat = 1.0
+        var pinchStartZoomScale: CGFloat = 1.0
         var isProcessingUserTextChange = false
         var pendingChangeRange: NSRange?
         var pendingReplacementText: String?
@@ -2474,38 +2468,27 @@ struct LegacyFormattedTextEditor: UIViewRepresentable {
         // MARK: - Gesture Handlers
         
         @objc func handlePinch(_ gesture: UIPinchGestureRecognizer) {
-            guard let textView = gesture.view as? UITextView else { return }
+            guard gesture.view is UITextView else { return }
             
             switch gesture.state {
             case .began:
-                // Store initial scale
-                break
+                pinchStartZoomScale = currentZoomScale
                 
             case .changed:
                 // Apply zoom with reduced speed (40% of original sensitivity)
                 let scaleDelta = (gesture.scale - 1.0) * 0.4
-                let newScale = currentZoomScale * (1.0 + scaleDelta)
-                // Clamp zoom between 0.5x and 3.0x
-                let clampedScale = max(0.5, min(3.0, newScale))
+                let newScale = pinchStartZoomScale * (1.0 + scaleDelta)
+                let clampedScale = max(0.5, min(4.0, newScale))
                 
-                // Apply transform to scale the view
-                textView.transform = CGAffineTransform(scaleX: clampedScale, y: clampedScale)
                 parent.onZoomScaleChange?(clampedScale)
                 
             case .ended, .cancelled:
-                // Update current scale and save to UserDefaults
                 let scaleDelta = (gesture.scale - 1.0) * 0.4
-                let newScale = currentZoomScale * (1.0 + scaleDelta)
-                currentZoomScale = max(0.5, min(3.0, newScale))
-                
-                // Apply final transform
-                textView.transform = CGAffineTransform(scaleX: currentZoomScale, y: currentZoomScale)
-                
-                // Save zoom factor to UserDefaults
-                UserDefaults.standard.set(Double(currentZoomScale), forKey: "editorZoomScale")
+                let newScale = pinchStartZoomScale * (1.0 + scaleDelta)
+                currentZoomScale = max(0.5, min(4.0, newScale))
                 parent.onZoomScaleChange?(currentZoomScale)
                 #if DEBUG
-                print("🔍 Zoom factor saved: \(currentZoomScale)")
+                print("🔍 Zoom factor changed: \(currentZoomScale)")
                 #endif
                 
             default:

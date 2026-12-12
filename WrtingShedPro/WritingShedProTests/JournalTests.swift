@@ -174,6 +174,36 @@ final class JournalTests: XCTestCase {
         XCTAssertEqual(entries[1].text, "Second entry.")
     }
 
+    func testDayOnePDFTextSplitsUppercaseSingleLineDateHeadings() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let text = """
+        January 2012
+        FRIDAY, 6 JANUARY 2012 12:00
+        First entry.
+        CUDDINGTON, ENGLAND, UNITED KINGDOM
+        WEDNESDAY, 11 JANUARY 2012 12:00
+        Second entry.
+        """
+
+        let entries = DayOneImportService.parsePDFText(text, calendar: calendar)
+
+        XCTAssertEqual(entries.count, 2)
+        XCTAssertEqual(
+            calendar.dateComponents([.year, .month, .day, .hour, .minute], from: entries[0].entryDate),
+            DateComponents(year: 2012, month: 1, day: 6, hour: 12, minute: 0)
+        )
+        XCTAssertEqual(
+            entries[0].text,
+            "First entry.\nCUDDINGTON, ENGLAND, UNITED KINGDOM"
+        )
+        XCTAssertEqual(
+            calendar.dateComponents([.year, .month, .day, .hour, .minute], from: entries[1].entryDate),
+            DateComponents(year: 2012, month: 1, day: 11, hour: 12, minute: 0)
+        )
+        XCTAssertEqual(entries[1].text, "Second entry.")
+    }
+
     func testJournalAssemblyAddsPageBreakBetweenEntries() throws {
         let calendar = Calendar.current
         let journal = Journal(name: "Test", year: 2026)
