@@ -8,6 +8,7 @@
 
 import XCTest
 import SwiftData
+import UIKit
 @testable import Writing_Shed_Pro
 
 final class PrintServiceTests: XCTestCase {
@@ -159,6 +160,36 @@ final class PrintServiceTests: XCTestCase {
         XCTAssertFalse(description!.isEmpty, "Description should not be empty")
         // The description uses String(format:) with NSLocalizedString, so it should contain the error message
         XCTAssertTrue(description!.contains(errorMessage), "Description should include error message '\(errorMessage)'. Got: '\(description!)'")
+    }
+
+    func testOutputRemovesOnlyMarkedSectionEditorColors() {
+        let content = NSMutableAttributedString(string: "Marked\nPoem")
+        content.markSection(.title, in: NSRange(location: 0, length: 6))
+        content.addAttributes(
+            [
+                .foregroundColor: UIColor.systemGray,
+                .backgroundColor: UIColor.systemGray6
+            ],
+            range: NSRange(location: 0, length: 6)
+        )
+        content.addAttribute(
+            .foregroundColor,
+            value: UIColor.systemRed,
+            range: NSRange(location: 7, length: 4)
+        )
+
+        let output = content.removingPoemSectionEditorStyling()
+
+        XCTAssertEqual(
+            output.attribute(.poemSectionType, at: 0, effectiveRange: nil) as? String,
+            PoemSectionType.title.rawValue
+        )
+        XCTAssertNil(output.attribute(.foregroundColor, at: 0, effectiveRange: nil))
+        XCTAssertNil(output.attribute(.backgroundColor, at: 0, effectiveRange: nil))
+        XCTAssertEqual(
+            output.attribute(.foregroundColor, at: 7, effectiveRange: nil) as? UIColor,
+            UIColor.systemRed
+        )
     }
     
     // MARK: - Collection/Submission Structure Tests

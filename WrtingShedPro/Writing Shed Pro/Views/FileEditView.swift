@@ -933,9 +933,7 @@ struct FileEditView: View {
     private func compactInsertMenuContent() -> some View {
         // Pagination mode toggle
         Button(action: {
-            withAnimation(.easeInOut(duration: 0.3)) {
-                isPaginationMode.toggle()
-            }
+            togglePaginationMode()
         }) {
             Label(isPaginationMode ? "Edit Mode" : "Page Preview", systemImage: isPaginationMode ? "pencil" : "document.on.document")
         }
@@ -1345,9 +1343,7 @@ struct FileEditView: View {
 
                     // iPad/Mac: Pagination mode toggle (always available)
                     Button(action: {
-                        withAnimation(.easeInOut(duration: 0.3)) {
-                            isPaginationMode.toggle()
-                        }
+                        togglePaginationMode()
                     }) {
                         Image(systemName: isPaginationMode ? "document.on.document.fill" : "document.on.document")
                     }
@@ -9795,6 +9791,15 @@ struct FileEditView: View {
         }
         saveUndoState()
         WriteCoalescer.shared?.flush()
+    }
+
+    private func togglePaginationMode() {
+        if !isPaginationMode {
+            flushPendingEditorChanges(reason: "pagination-preview-preflight")
+        }
+        withAnimation(.easeInOut(duration: 0.3)) {
+            isPaginationMode.toggle()
+        }
     }
 
     private func handleEditorDidEnterBackground() {

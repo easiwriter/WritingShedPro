@@ -80,6 +80,22 @@ extension NSAttributedString.Key {
 // MARK: - NSAttributedString Helpers
 
 extension NSAttributedString {
+    /// Returns output-ready content while retaining semantic section markers.
+    /// Grey foreground/background colors are editor-only cues for excluded sections.
+    func removingPoemSectionEditorStyling() -> NSAttributedString {
+        let mutable = NSMutableAttributedString(attributedString: self)
+        let fullRange = NSRange(location: 0, length: mutable.length)
+        mutable.enumerateAttribute(.poemSectionType, in: fullRange, options: []) { value, range, _ in
+            guard let rawValue = value as? String,
+                  let sectionType = PoemSectionType(rawValue: rawValue),
+                  !sectionType.isAnalyzed else {
+                return
+            }
+            mutable.removeAttribute(.foregroundColor, range: range)
+            mutable.removeAttribute(.backgroundColor, range: range)
+        }
+        return mutable
+    }
     
     /// Extract only the poem body text, excluding title/epigraph/signature sections
     /// - Returns: Plain text containing only poem sections

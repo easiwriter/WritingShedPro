@@ -1678,17 +1678,7 @@ class PrintService {
             mutable.replaceCharacters(in: range, with: replacement)
         }
 
-        // Marked poem sections are an editor-only visual hint.
-        // Keep the semantic marker, but remove gray foreground/background for output.
-        mutable.enumerateAttribute(.poemSectionType, in: NSRange(location: 0, length: mutable.length), options: []) { value, range, _ in
-            guard let raw = value as? String,
-                  let sectionType = PoemSectionType(rawValue: raw),
-                  !sectionType.isAnalyzed else {
-                return
-            }
-            mutable.removeAttribute(.foregroundColor, range: range)
-            mutable.removeAttribute(.backgroundColor, range: range)
-        }
+        mutable.setAttributedString(mutable.removingPoemSectionEditorStyling())
         
         // Remove background colors (editing-only tints)
         mutable.removeAttribute(.backgroundColor, range: NSRange(location: 0, length: mutable.length))
@@ -1968,7 +1958,9 @@ class PrintService {
     /// Remove platform-specific font scaling to get actual print size
     /// Database contains Mac-rendered fonts (22.1pt), both platforms need to scale down for print
     private static func removePlatformScaling(from attributedString: NSAttributedString) -> NSAttributedString {
-        let mutable = NSMutableAttributedString(attributedString: attributedString)
+        let mutable = NSMutableAttributedString(
+            attributedString: attributedString.removingPoemSectionEditorStyling()
+        )
         let fullRange = NSRange(location: 0, length: mutable.length)
         
         mutable.enumerateAttribute(.font, in: fullRange) { value, range, _ in
