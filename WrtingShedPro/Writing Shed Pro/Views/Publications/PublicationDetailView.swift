@@ -22,6 +22,7 @@ struct PublicationDetailView: View {
     @State private var showReminderPermissionAlert = false
     @State private var showReminderSaveError = false
     @State private var reminderSaveErrorMessage = ""
+    @State private var isSavingReminder = false
 
     init(publication: Publication, onDismiss: (() -> Void)? = nil) {
         self.publication = publication
@@ -91,11 +92,19 @@ struct PublicationDetailView: View {
                                 Button(NSLocalizedString("button.cancel", comment: "Cancel")) {
                                     showReminderPicker = false
                                 }
+                                .disabled(isSavingReminder)
                                 Spacer()
-                                Button(NSLocalizedString("reminder.save", comment: "Save Reminder")) {
+                                Button {
                                     scheduleDeadlineReminder()
+                                } label: {
+                                    if isSavingReminder {
+                                        ProgressView()
+                                    } else {
+                                        Text(NSLocalizedString("reminder.save", comment: "Save Reminder"))
+                                    }
                                 }
                                 .fontWeight(.semibold)
+                                .disabled(isSavingReminder)
                             }
                         } else if let existingReminder = publication.reminderDate {
                             LabeledContent(NSLocalizedString("reminder.scheduled.label", comment: "Reminder")) {
@@ -224,21 +233,34 @@ struct PublicationDetailView: View {
     }
     
     private func scheduleDeadlineReminder() {
+        guard !isSavingReminder else { return }
+        isSavingReminder = true
+
         Task {
             let granted = await NotificationReminderService.shared.requestPermission()
             guard granted else {
                 await MainActor.run {
                     showReminderPermissionAlert = true
-                    showReminderPicker = false
+                    isSavingReminder = false
                 }
                 return
             }
             
-            let notificationId = await NotificationReminderService.shared.scheduleDeadlineReminder(
-                publicationId: UUID().uuidString,
+            guard let notificationId = await NotificationReminderService.shared.scheduleDeadlineReminder(
+                publicationId: publication.id.uuidString,
                 publicationName: publication.name,
                 reminderDate: reminderDate
-            )
+            ) else {
+                await MainActor.run {
+                    reminderSaveErrorMessage = NSLocalizedString(
+                        "reminder.scheduleFailed.message",
+                        comment: "Reminder scheduling failed"
+                    )
+                    showReminderSaveError = true
+                    isSavingReminder = false
+                }
+                return
+            }
             
             await MainActor.run {
                 let previousReminderDate = publication.reminderDate
@@ -264,12 +286,11 @@ struct PublicationDetailView: View {
                     if let previousProjectModifiedDate {
                         publication.project?.modifiedDate = previousProjectModifiedDate
                     }
-                    if let notificationId {
-                        NotificationReminderService.shared.cancelReminder(notificationId: notificationId)
-                    }
+                    NotificationReminderService.shared.cancelReminder(notificationId: notificationId)
                     reminderSaveErrorMessage = error.localizedDescription
                     showReminderSaveError = true
                 }
+                isSavingReminder = false
             }
         }
     }

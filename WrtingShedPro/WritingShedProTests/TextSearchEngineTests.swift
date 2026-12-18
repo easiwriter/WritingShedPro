@@ -369,6 +369,26 @@ final class TextSearchEngineTests: XCTestCase {
         
         XCTAssertEqual(matches.count, 1)
     }
+
+    func testBoundedSearchStopsBeforeRetainingExcessMatches() {
+        let text = String(repeating: "word ", count: 100)
+        let query = SearchQuery(searchText: "word")
+
+        let result = engine.search(in: text, query: query, maximumMatches: 10)
+
+        XCTAssertEqual(result.matches.count, 10)
+        XCTAssertTrue(result.reachedLimit)
+    }
+
+    func testBoundedRegexSearchReportsCompleteResultAtExactLimit() {
+        let text = "one two three"
+        let query = SearchQuery(searchText: "\\w+", isRegex: true)
+
+        let result = engine.search(in: text, query: query, maximumMatches: 3)
+
+        XCTAssertEqual(result.matches.count, 3)
+        XCTAssertFalse(result.reachedLimit)
+    }
     
     func testSearchWithOverlappingMatches() {
         let text = "aaa"

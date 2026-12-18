@@ -191,6 +191,27 @@ final class PrintServiceTests: XCTestCase {
             UIColor.systemRed
         )
     }
+
+    func testOutputStylingCanBeRemovedInPlace() {
+        let content = NSMutableAttributedString(string: "Marked")
+        content.markSection(.title, in: NSRange(location: 0, length: content.length))
+        content.addAttributes(
+            [
+                .foregroundColor: UIColor.systemGray,
+                .backgroundColor: UIColor.systemGray6
+            ],
+            range: NSRange(location: 0, length: content.length)
+        )
+
+        content.removePoemSectionEditorStyling()
+
+        XCTAssertNil(content.attribute(.foregroundColor, at: 0, effectiveRange: nil))
+        XCTAssertNil(content.attribute(.backgroundColor, at: 0, effectiveRange: nil))
+        XCTAssertEqual(
+            content.attribute(.poemSectionType, at: 0, effectiveRange: nil) as? String,
+            PoemSectionType.title.rawValue
+        )
+    }
     
     // MARK: - Collection/Submission Structure Tests
     

@@ -8,6 +8,11 @@
 
 import Foundation
 
+struct BoundedSearchMatches {
+    let matches: [SearchMatch]
+    let reachedLimit: Bool
+}
+
 /// Core text search engine for finding matches in text content
 class TextSearchEngine {
     
@@ -19,16 +24,32 @@ class TextSearchEngine {
     ///   - query: The search query with options
     /// - Returns: Array of SearchMatch objects
     func search(in text: String, query: SearchQuery) -> [SearchMatch] {
-        guard query.isValidForSearch else { return [] }
+        search(in: text, query: query, maximumMatches: .max).matches
+    }
+
+    func search(
+        in text: String,
+        query: SearchQuery,
+        maximumMatches: Int
+    ) -> BoundedSearchMatches {
+        precondition(maximumMatches >= 0)
+        guard query.isValidForSearch else {
+            return BoundedSearchMatches(matches: [], reachedLimit: false)
+        }
         
         if query.isRegex {
-            return searchWithRegex(in: text, pattern: query.searchText)
+            return searchWithRegex(
+                in: text,
+                pattern: query.searchText,
+                maximumMatches: maximumMatches
+            )
         } else {
             return searchPlainText(
                 in: text,
                 searchText: query.searchText,
                 caseSensitive: query.isCaseSensitive,
-                wholeWord: query.isWholeWord
+                wholeWord: query.isWholeWord,
+                maximumMatches: maximumMatches
             )
         }
     }
@@ -40,11 +61,9 @@ class TextSearchEngine {
         in text: String,
         searchText: String,
         caseSensitive: Bool,
-        wholeWord: Bool
-    ) -> [SearchMatch] {
-        // CRITICAL PERFORMANCE: Use NSRegularExpression to find ALL matches in one pass
-        // This is 100x faster than repeated NSString.range(of:) calls
-        
+        wholeWord: Bool,
+        maximumMatches: Int
+    ) -> BoundedSearchMatches {
         // Escape special regex characters in the search text
         let escapedSearch = NSRegularExpression.escapedPattern(for: searchText)
         
@@ -59,52 +78,63 @@ class TextSearchEngine {
         
         // Create regex
         guard let regex = try? NSRegularExpression(pattern: pattern, options: regexOptions) else {
-            return []
+            return BoundedSearchMatches(matches: [], reachedLimit: false)
         }
         
-        // Find all matches in ONE pass (O(n) instead of O(n²))
-        let nsText = text as NSString
-        let fullRange = NSRange(location: 0, length: nsText.length)
-        let regexMatches = regex.matches(in: text, range: fullRange)
-        
-        // CRITICAL PERFORMANCE: Don't calculate context/line numbers during search!
-        // These are O(n) operations per match = O(n²) total for 1959 matches
-        // Only calculate them lazily when needed for display
-        var matches: [SearchMatch] = []
-        matches.reserveCapacity(regexMatches.count)
-        
-        for regexMatch in regexMatches {
-            let match = SearchMatch(
-                range: regexMatch.range,
-                context: "",  // Calculate lazily when needed
-                lineNumber: 0  // Calculate lazily when needed
-            )
-            matches.append(match)
-        }
-        
-        return matches
+        return collectMatches(
+            using: regex,
+            in: text,
+            maximumMatches: maximumMatches
+        )
     }
     
     // MARK: - Regex Search
     
     /// Search using regular expressions
-    private func searchWithRegex(in text: String, pattern: String) -> [SearchMatch] {
+    private func searchWithRegex(
+        in text: String,
+        pattern: String,
+        maximumMatches: Int
+    ) -> BoundedSearchMatches {
         guard let regex = try? NSRegularExpression(pattern: pattern) else {
-            return []
+            return BoundedSearchMatches(matches: [], reachedLimit: false)
         }
         
-        let nsText = text as NSString
-        let range = NSRange(location: 0, length: nsText.length)
-        let regexMatches = regex.matches(in: text, range: range)
-        
-        // CRITICAL PERFORMANCE: Don't calculate context/line numbers during search!
-        return regexMatches.map { match in
-            SearchMatch(
-                range: match.range,
-                context: "",  // Calculate lazily when needed
-                lineNumber: 0  // Calculate lazily when needed
+        return collectMatches(
+            using: regex,
+            in: text,
+            maximumMatches: maximumMatches
+        )
+    }
+
+    private func collectMatches(
+        using regex: NSRegularExpression,
+        in text: String,
+        maximumMatches: Int
+    ) -> BoundedSearchMatches {
+        var matches: [SearchMatch] = []
+        matches.reserveCapacity(min(maximumMatches, 1_024))
+        var reachedLimit = false
+        let range = NSRange(location: 0, length: text.utf16.count)
+
+        regex.enumerateMatches(in: text, range: range) { result, _, stop in
+            guard let result else { return }
+            guard matches.count < maximumMatches else {
+                reachedLimit = true
+                stop.pointee = true
+                return
+            }
+
+            matches.append(
+                SearchMatch(
+                    range: result.range,
+                    context: "",
+                    lineNumber: 0
+                )
             )
         }
+
+        return BoundedSearchMatches(matches: matches, reachedLimit: reachedLimit)
     }
     
     // MARK: - Whole Word Detection

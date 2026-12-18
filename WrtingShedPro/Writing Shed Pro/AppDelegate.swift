@@ -65,13 +65,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
     
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable : Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
-        // When a CKDatabaseSubscription push arrives, the persistent store
-        // coordinator processes it automatically.  We just need to tell the
-        // system we received it.
         #if DEBUG
-        print("☁️ [AppDelegate] Received remote notification — CloudKit will process")
+        print("☁️ [AppDelegate] Received remote notification — scheduling controlled sync")
         #endif
-        completionHandler(.newData)
+        Task { @MainActor in
+            let didSync = await Write_App.performControlledEnsemblesSync(reason: "remote notification")
+            completionHandler(didSync ? .newData : .noData)
+        }
     }
     
     override func buildMenu(with builder: UIMenuBuilder) {

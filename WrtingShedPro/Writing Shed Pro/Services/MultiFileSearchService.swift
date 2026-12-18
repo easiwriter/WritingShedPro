@@ -53,6 +53,7 @@ struct MultiFileSearchResult: Identifiable {
 @MainActor
 @Observable
 class MultiFileSearchService {
+    private static let maximumRetainedMatches = 50_000
     
     // MARK: - Properties
     
@@ -148,6 +149,7 @@ class MultiFileSearchService {
         }
         
         // Search each file
+        var retainedMatchCount = 0
         for file in uniqueFiles {
             let version = file.currentVersion
             let text: String
@@ -159,17 +161,31 @@ class MultiFileSearchService {
                 text = file.name
             }
             
-            // Search for matches
-            let matches = searchEngine.search(in: text, query: query)
+            let searchResult = searchEngine.search(
+                in: text,
+                query: query,
+                maximumMatches: Self.maximumRetainedMatches - retainedMatchCount
+            )
+
+            guard !searchResult.reachedLimit else {
+                results = []
+                errorMessage = NSLocalizedString(
+                    "multiFileSearch.tooManyMatches",
+                    comment: "Error shown when a multi-file search has too many matches to retain safely"
+                )
+                isSearching = false
+                return
+            }
             
             // If there are matches, add to results
-            if !matches.isEmpty {
+            if !searchResult.matches.isEmpty {
                 let result = MultiFileSearchResult(
                     file: file,
                     version: version,
-                    matches: matches
+                    matches: searchResult.matches
                 )
                 results.append(result)
+                retainedMatchCount += searchResult.matches.count
             }
         }
         

@@ -42,6 +42,7 @@ fastlane/test_output/
 node_modules/
 # Environment
 .env*
+WrtingShedPro/EnsemblesLicense.xcconfig
 # Coverage
 coverage/
 cloudflare-worker/node_modules/

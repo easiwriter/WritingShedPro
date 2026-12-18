@@ -156,26 +156,6 @@ struct SettingsSheet: View {
                     } label: {
                         Label("Sync Now", systemImage: "arrow.clockwise.icloud")
                     }
-
-                    #if DEBUG || targetEnvironment(simulator)
-                    Button {
-                        dismissSheet()
-                        state.showSyncDiagnostics = true
-                    } label: {
-                        Label("Sync Troubleshooting", systemImage: "arrow.triangle.2.circlepath")
-                    }
-                    #else
-                    if Write_App.isLocalRecoveryModeEnabled ||
-                        Write_App.partialStoreBlockedThisLaunch ||
-                        UserDefaults.standard.bool(forKey: Write_App.sourceReseedPendingKey) {
-                        Button {
-                            dismissSheet()
-                            state.showSyncDiagnostics = true
-                        } label: {
-                            Label("Sync Troubleshooting", systemImage: "arrow.triangle.2.circlepath")
-                        }
-                    }
-                    #endif
                     
                     Button {
                         dismissSheet()

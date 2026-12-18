@@ -81,47 +81,17 @@ body > *:first-child { margin-top: 0 !important; }
 <li><strong>Force quit and reopen</strong> — On the device that seems behind, force-quit the app and reopen it. This triggers a fresh sync check.</li>
 <li><strong>Check Apple's system status</strong> — Visit <a href="https://apple.com/support/systemstatus">apple.com/support/systemstatus</a> to see if iCloud is experiencing a known outage.</li>
 </ol>
-<h3 id="using-sync-troubleshooting">Using Sync Troubleshooting</h3>
-<p>If normal steps haven't helped, Writing Shed Pro has a built-in recovery tool. Go to <strong>Settings → Sync Troubleshooting</strong>.</p>
-<p>The screen shows you:</p>
-<ul>
-<li><strong>iCloud Sync Status</strong> — A green checkmark means recent syncs succeeded. An orange warning means sync may need attention.</li>
-<li><strong>Sync Actions</strong> — Steps you can take to nudge or reset sync.</li>
-<li><strong>Guided Recovery</strong> — A one-tap recovery sequence that safely resolves most persistent sync problems.</li>
-</ul>
-<h4 id="run-guided-recovery">Run Guided Recovery</h4>
-<p><strong>Guided Recovery</strong> is the recommended first step for any stubborn sync issue. Tap <strong>Run Guided Recovery</strong> and the app will:</p>
-<ol>
-<li>Clear any rate-limiting backoff so sync can proceed at full speed.</li>
-<li>Ask iCloud to deliver any pending changes immediately.</li>
-<li>Wait for the sync activity to settle.</li>
-<li>Check whether your writing match the expected state and report any mismatches.</li>
-</ol>
-<p>This process takes 1–2 minutes. A status message tells you what happened. If your writing is now fully synced, the status will show a green "Converged" result. If a problem was found, the status message describes it.</p>
-<p>After Guided Recovery completes, you can tap <strong>Copy Guided Recovery Report</strong> to copy a detailed report to your clipboard. This report is useful if you need to contact support.</p>
-<h4 id="force-sync-now">Force Sync Now</h4>
-<p>If you want to manually trigger an iCloud check without running the full Guided Recovery, tap <strong>Force Sync Now</strong>. This tells iCloud to deliver pending changes immediately. It is safe to use at any time.</p>
-<h4 id="reset-sync-backoff-state">Reset Sync Backoff State</h4>
-<p>If the app has encountered repeated network errors, it temporarily slows down sync attempts to avoid overloading iCloud. <strong>Reset Sync Backoff State</strong> clears this delay so normal sync speed resumes. This button only appears when a backoff is active.</p>
-<h4 id="reset-sync-database">Reset Sync Database</h4>
-<blockquote>
-<p><strong>Warning: this deletes all local data on this device.</strong> Only use this as a last resort.</p>
-</blockquote>
-<p><strong>Reset Sync Database</strong> removes the local copy of your data and re-downloads everything fresh from iCloud. Your iCloud data is not affected — nothing is deleted from iCloud. After resetting, the app will re-import all your writing from iCloud when it next launches.</p>
-<p>Use this only when:
-- Guided Recovery has not fixed the problem.
-- You are confident that iCloud holds a complete, up-to-date copy of your data.
-- Support has advised this step.</p>
-<p>After tapping Reset Sync Database, quit and relaunch the app. Re-import begins automatically. Depending on how much data you have, it may take a few minutes.</p>
+<h3 id="contacting-support-about-sync">Contacting Support About Sync</h3>
+<p>If normal steps haven't helped, go to <strong>Settings → Contact Support</strong>. Describe which devices are affected, which device has the most complete copy of your writing, and approximately when the problem began. Do not delete or reinstall the app on any device unless support advises you to do so.</p>
 <h3 id="a-writing-disappeared">A Writing Disappeared</h3>
 <p>If a piece of writing that existed on one device doesn't appear on another:</p>
 <ol>
 <li>Scroll through the full writing list — it may have moved.</li>
 <li>Check the Trash within the app (swipe left on a piece of writing or use the writing menu).</li>
 <li>Wait a few minutes and check again — the writing may still be syncing.</li>
-<li>Open <strong>Sync Troubleshooting → Run Guided Recovery</strong> and check the result.</li>
+<li>Go to <strong>Settings → Contact Support</strong> if the writing is still missing.</li>
 </ol>
-<p>If the writing is still missing after Guided Recovery, tap <strong>Copy Guided Recovery Report</strong> and <a href="guide:115-contact-support">contact support</a> with the report attached.</p>
+<p>When contacting support, identify the device that still has the most complete copy of the writing.</p>
 <h3 id="duplicate-writing-appearing">Duplicate Writing Appearing</h3>
 <p>Occasionally iCloud can deliver the same writing twice during a sync catch-up. Writing Shed Pro detects and removes true duplicates automatically. If you see duplicates:</p>
 <ol>
@@ -137,7 +107,7 @@ body > *:first-child { margin-top: 0 !important; }
 <ol>
 <li>Force-quit and reopen the app.</li>
 <li>If still missing, try <strong>rebooting your device</strong> — this restarts the iCloud sync service and often resolves stalled imports.</li>
-<li>If still missing, open <strong>Sync Troubleshooting → Run Guided Recovery</strong>.</li>
+<li>If writing is still missing, go to <strong>Settings → Contact Support</strong>.</li>
 </ol>
 <h3 id="sync-conflicts">Sync Conflicts</h3>
 <p><strong>Symptoms</strong>: Duplicate files appear, or you see a message about conflicting versions.</p>

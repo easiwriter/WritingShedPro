@@ -122,6 +122,13 @@ struct ContentView: View {
             .padding(.top, 8)
         }
         .task {
+            if Write_App.isAutomaticLargeStoreRecoveryEnabled {
+                showSyncRecoveryBannerTemporarily(
+                    messageKey: "sync.recovery.largeStore",
+                    isBlocking: true
+                )
+            }
+
             if scenePhase == .active {
                 startPeriodicSyncTimer()
             }
@@ -133,6 +140,7 @@ struct ContentView: View {
                 EntitlementManager.shared.refreshTimeState()
                 let shouldReconcile = syncOnForegroundResume()
                 startPeriodicSyncTimer()
+                Write_App.scheduleControlledEnsemblesSync(reason: "foreground resume")
                 if shouldReconcile {
                     scheduleRemoteReconcile(reason: "foreground-resume")
                 }
@@ -312,6 +320,7 @@ struct ContentView: View {
     /// Passive periodic local maintenance.
     private func performPeriodicSyncWatchdogTick() {
         EntitlementManager.shared.refreshTimeState()
+        Write_App.scheduleControlledEnsemblesSync(reason: "foreground timer")
         reconcileProjectListIfNeeded()
         autoNormalizeProjectOrderIfNeeded()
     }
@@ -436,11 +445,9 @@ struct ContentView: View {
             Write_App.logToFile("🔄 [Ensembles] Manual sync started from Settings (hadLocalData=\(storeHadData), attached=\(container.isAttached), activity=\(String(describing: container.currentActivity)))")
 
             do {
-                if storeHadData {
-                    try await container.sync(options: .none)
-                } else {
-                    try await container.sync(options: .suppressCloudFileDeposition)
-                }
+                try await container.sync(
+                    options: Write_App.ensemblesSyncOptions(storeHasData: storeHadData)
+                )
                 if Write_App.recordFirstEnsemblesDataAvailableIfNeeded(
                     modelContainer: modelContext.container,
                     reason: "settings manual sync"

@@ -501,16 +501,13 @@ final class Version {
     // MARK: - Text Formatting (Phase 005)
     /// Formatted content stored as RTF data
     @Attribute(.externalStorage) var formattedContent: Data?
-    /// Inline mirror of formattedContent for sync engines that do not reliably
-    /// transport external-storage blobs. Prefer this when reading if present.
-    var formattedContentSyncData: Data?
-    /// Inline fingerprint of the plain text that formattedContentSyncData was encoded from.
+    /// Fingerprint of the plain text that formattedContent was encoded from.
     /// Lets the editor block writes when plain text arrives before the rich payload.
     var formattedContentSourceTextHash: String?
     var formattedContentSourceTextLength: Int?
 
     var effectiveFormattedContent: Data? {
-        formattedContentSyncData ?? formattedContent
+        formattedContent
     }
 
     var hasFormattedContentSyncMismatch: Bool {
@@ -568,7 +565,6 @@ final class Version {
 
     func setFormattedContentData(_ data: Data?, sourceText: String? = nil) {
         formattedContent = data
-        formattedContentSyncData = data
 
         if data != nil {
             let text = sourceText ?? content

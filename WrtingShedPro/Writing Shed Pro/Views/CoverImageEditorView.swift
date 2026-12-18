@@ -220,31 +220,67 @@ struct CoverImageEditorView: View {
     
     // MARK: - Image Compression
     
-    /// Compress image to reasonable size for storage.
-    /// Uses JPEG at 0.85 quality with a max width of 2048px.
-    static func compressImage(_ image: UIImage, maxWidth: CGFloat = 2048) -> Data? {
-        var scaledImage = image
-        
-        // Downscale if wider than maxWidth
-        if image.size.width > maxWidth {
-            let scale = maxWidth / image.size.width
-            let newSize = CGSize(width: maxWidth, height: image.size.height * scale)
-            UIGraphicsBeginImageContextWithOptions(newSize, false, 1.0)
-            image.draw(in: CGRect(origin: .zero, size: newSize))
-            if let resized = UIGraphicsGetImageFromCurrentImageContext() {
-                scaledImage = resized
+    /// Compress image to reasonable size for storage and synchronization.
+    static func compressImage(
+        _ image: UIImage,
+        maxDimension: CGFloat = 2048,
+        maxByteCount: Int = 1_000_000
+    ) -> Data? {
+        var scaledImage = resizedImage(image, maximumDimension: maxDimension)
+
+        if let pngData = scaledImage.pngData(),
+           pngData.count <= maxByteCount {
+            return pngData
+        }
+
+        var smallestJPEG: Data?
+        let compressionQualities: [CGFloat] = [0.85, 0.7, 0.55, 0.4]
+        for quality in compressionQualities {
+            guard let jpegData = scaledImage.jpegData(compressionQuality: quality) else { continue }
+            if smallestJPEG.map({ jpegData.count < $0.count }) ?? true {
+                smallestJPEG = jpegData
             }
-            UIGraphicsEndImageContext()
+            if jpegData.count <= maxByteCount {
+                return jpegData
+            }
         }
-        
-        // Try JPEG first (good for photos)
-        if let jpegData = scaledImage.jpegData(compressionQuality: 0.85),
-           jpegData.count < 1_000_000 {
-            return jpegData
+
+        while let currentData = smallestJPEG,
+              currentData.count > maxByteCount,
+              max(scaledImage.size.width, scaledImage.size.height) > 512 {
+            let targetScale = sqrt(CGFloat(maxByteCount) / CGFloat(currentData.count)) * 0.9
+            let scale = min(max(targetScale, 0.5), 0.9)
+            let nextDimension = max(scaledImage.size.width, scaledImage.size.height) * scale
+            scaledImage = resizedImage(scaledImage, maximumDimension: nextDimension)
+
+            guard let jpegData = scaledImage.jpegData(compressionQuality: 0.7) else { break }
+            if jpegData.count < currentData.count {
+                smallestJPEG = jpegData
+            } else {
+                break
+            }
         }
-        
-        // Fall back to PNG (better for graphics)
-        return scaledImage.pngData()
+
+        return smallestJPEG
+    }
+
+    private static func resizedImage(_ image: UIImage, maximumDimension: CGFloat) -> UIImage {
+        let currentMaximum = max(image.size.width, image.size.height)
+        guard currentMaximum > maximumDimension else { return image }
+
+        let scale = maximumDimension / currentMaximum
+        let newSize = CGSize(
+            width: max(1, floor(image.size.width * scale)),
+            height: max(1, floor(image.size.height * scale))
+        )
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        return UIGraphicsImageRenderer(size: newSize, format: format).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(origin: .zero, size: newSize))
+            image.draw(in: CGRect(origin: .zero, size: newSize))
+        }
     }
 }
 

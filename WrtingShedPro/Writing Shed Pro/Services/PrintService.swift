@@ -1004,25 +1004,27 @@ class PrintService {
         
         return await withCheckedContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
-                let result = createPDFWithProgress(
-                    from: bgContent,
-                    pageSetup: bgSetup,
-                    title: bgProject.name ?? "Manuscript",
-                    version: nil,
-                    project: bgProject,
-                    context: bgContext,
-                    layoutProgress: layoutProgress,
-                    renderProgress: renderProgress,
-                    hasFrontCover: bgHasFrontCover,
-                    hasBackCover: bgHasBackCover,
-                    frontMatterFileCount: bgFrontMatterFileCount,
-                    frontMatterCharacterLength: bgFrontMatterCharacterLength,
-                    assembledFootnotes: bgAssembledFootnotes,
-                    frontCoverImageData: bgFrontCoverImageData,
-                    backCoverImageData: bgBackCoverImageData,
-                    verticallyCenteredChunkIndices: bgCenteredChunks,
-                    fileCollectionMap: bgFileCollectionMap
-                )
+                let result = autoreleasepool {
+                    createPDFWithProgress(
+                        from: bgContent,
+                        pageSetup: bgSetup,
+                        title: bgProject.name ?? "Manuscript",
+                        version: nil,
+                        project: bgProject,
+                        context: bgContext,
+                        layoutProgress: layoutProgress,
+                        renderProgress: renderProgress,
+                        hasFrontCover: bgHasFrontCover,
+                        hasBackCover: bgHasBackCover,
+                        frontMatterFileCount: bgFrontMatterFileCount,
+                        frontMatterCharacterLength: bgFrontMatterCharacterLength,
+                        assembledFootnotes: bgAssembledFootnotes,
+                        frontCoverImageData: bgFrontCoverImageData,
+                        backCoverImageData: bgBackCoverImageData,
+                        verticallyCenteredChunkIndices: bgCenteredChunks,
+                        fileCollectionMap: bgFileCollectionMap
+                    )
+                }
                 continuation.resume(returning: result)
             }
         }
@@ -1318,9 +1320,11 @@ class PrintService {
         
         let totalRenderPages = renderer.numberOfPages
         for pageIndex in 0..<totalRenderPages {
-            UIGraphicsBeginPDFPage()
-            let bounds = UIGraphicsGetPDFContextBounds()
-            renderer.drawPage(at: pageIndex, in: bounds)
+            autoreleasepool {
+                UIGraphicsBeginPDFPage()
+                let bounds = UIGraphicsGetPDFContextBounds()
+                renderer.drawPage(at: pageIndex, in: bounds)
+            }
             
             // Report render progress every 5 pages (throttle to avoid flooding main actor)
             let done = pageIndex + 1
@@ -1507,9 +1511,10 @@ class PrintService {
         var fastPathLastNumberForStyle: [String: Int] = [:]
         
         for (pageIndex, slice) in allPages.enumerated() {
+            autoreleasepool {
             UIGraphicsBeginPDFPage()
             
-            guard let cgContext = UIGraphicsGetCurrentContext() else { continue }
+            guard let cgContext = UIGraphicsGetCurrentContext() else { return }
             
             // Skip headers/footers on cover pages
             let isFrontCoverPage = hasFrontCover && pageIndex == 0
@@ -1645,6 +1650,7 @@ class PrintService {
             let done = pageIndex + 1
             if done % 5 == 0 || done == totalPages {
                 progress(done, totalPages)
+            }
             }
         }
         

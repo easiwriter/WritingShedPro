@@ -2,6 +2,24 @@ import SwiftUI
 import SwiftData
 import UniformTypeIdentifiers
 
+enum WritingSectionDisclosureState {
+    private static let storageKey = "writingSectionCollapsedIDs"
+
+    static func restore(defaults: UserDefaults = .standard) -> Set<UUID> {
+        Set(
+            defaults.stringArray(forKey: storageKey)?
+                .compactMap(UUID.init(uuidString:)) ?? []
+        )
+    }
+
+    static func save(_ collapsedSectionIDs: Set<UUID>, defaults: UserDefaults = .standard) {
+        defaults.set(
+            collapsedSectionIDs.map(\.uuidString).sorted(),
+            forKey: storageKey
+        )
+    }
+}
+
 /// A specialized EditableList for Project items
 struct ProjectEditableList: View {
     private enum ProjectExportTarget {
@@ -128,6 +146,8 @@ struct ProjectEditableList: View {
         let onSearch: () -> Void
         let onCheckSpelling: () -> Void
         let onExport: () -> Void
+        let writingSections: [WritingListSection]
+        let onMoveToWritingSection: (WritingListSection?) -> Void
         @Query(sort: \StyleSheet.name) private var allStyleSheets: [StyleSheet]
         @State private var upgradePromptReason: UpgradePromptReason?
 
@@ -209,6 +229,38 @@ struct ProjectEditableList: View {
                         NSLocalizedString("journal.spelling.all", comment: "Check Journal spelling"),
                         systemImage: "text.badge.checkmark"
                     )
+                }
+                if !writingSections.isEmpty {
+                    Menu {
+                        ForEach(writingSections) { section in
+                            Button {
+                                onMoveToWritingSection(section)
+                            } label: {
+                                HStack {
+                                    Text(section.name)
+                                    if journal.writingListSection?.id == section.id {
+                                        Image(systemName: "checkmark")
+                                    }
+                                }
+                            }
+                        }
+                        Divider()
+                        Button {
+                            onMoveToWritingSection(nil)
+                        } label: {
+                            HStack {
+                                Text(NSLocalizedString("writingSections.unassigned", comment: "Unassigned"))
+                                if journal.writingListSection == nil {
+                                    Image(systemName: "checkmark")
+                                }
+                            }
+                        }
+                    } label: {
+                        Label(
+                            NSLocalizedString("writingSections.moveToSection", comment: "Move Writing to section"),
+                            systemImage: "folder"
+                        )
+                    }
                 }
                 Menu {
                     ForEach(styleSheets, id: \.id) { styleSheet in
@@ -511,6 +563,7 @@ struct ProjectEditableList: View {
                 }
             }
             .onAppear {
+                collapsedWritingSectionIDs = WritingSectionDisclosureState.restore()
                 trackProjectNameTransitions(reason: "onAppear")
                 logProjectInventory(reason: "onAppear")
             }
@@ -785,7 +838,15 @@ struct ProjectEditableList: View {
                 onPageSetup: { journalSheet = .pageSetup(journal) },
                 onSearch: { journalSheet = .search(journal) },
                 onCheckSpelling: { journalSheet = .spelling(journal) },
-                onExport: { journalSheet = .export(journal) }
+                onExport: { journalSheet = .export(journal) },
+                writingSections: sortedWritingSections,
+                onMoveToWritingSection: { section in
+                    _ = moveWriting(
+                        draggedID: WritingListItem.journal(journal).id,
+                        to: section,
+                        before: nil
+                    )
+                }
             )
             .listRowSeparator(.hidden)
             .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
@@ -922,6 +983,14 @@ struct ProjectEditableList: View {
             },
             onExportTapped: {
                 projectForExportOptions = project
+            },
+            writingSections: sortedWritingSections,
+            onMoveToWritingSection: { section in
+                _ = moveWriting(
+                    draggedID: WritingListItem.project(project).id,
+                    to: section,
+                    before: nil
+                )
             },
             isDuplicate: duplicateIDs.contains(project.id)
         )
@@ -1394,6 +1463,7 @@ struct ProjectEditableList: View {
         }
 
         collapsedWritingSectionIDs.remove(section.id)
+        WritingSectionDisclosureState.save(collapsedWritingSectionIDs)
         sectionToDelete = nil
         for (index, remainingSection) in sortedWritingSections
             .filter({ $0.id != section.id })
@@ -1431,6 +1501,7 @@ struct ProjectEditableList: View {
             } else {
                 collapsedWritingSectionIDs.insert(sectionID)
             }
+            WritingSectionDisclosureState.save(collapsedWritingSectionIDs)
         }
     }
 
@@ -1573,6 +1644,7 @@ struct ProjectEditableList: View {
         } else {
             collapsedWritingSectionIDs.remove(unassignedSectionID)
         }
+        WritingSectionDisclosureState.save(collapsedWritingSectionIDs)
         selectedSortOrder = .byUserOrder
         saveWritingOrganization(reason: "writing-section-item-move")
         return true

@@ -620,6 +620,7 @@ class CustomPDFPageRenderer: UIPrintPageRenderer {
         let nsLayoutManager = NumberingLayoutManager()
         nsLayoutManager.project = project
         nsLayoutManager.isPaginatedView = false
+        nsLayoutManager.drawsPageBreakIndicators = false
         nsLayoutManager.drawsTrailingEmptyParagraphNumber = false
         if let styleSheet = project.styleSheet {
             let pageStart = layoutResult.pageInfos[pageIndex].characterRange.location

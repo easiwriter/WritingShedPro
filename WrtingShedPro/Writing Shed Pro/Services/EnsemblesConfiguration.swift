@@ -9,14 +9,23 @@ import Foundation
 import Ensembles
 
 enum EnsemblesConfiguration {
-    private static var didActivateLicense = false
+    private static var didConfigure = false
 
-    static func activateLicense() {
-        guard !didActivateLicense else { return }
-        EnsemblesLicense.activate("eyJlbWFpbCI6ImVhc2l3cml0ZXJAd3JpdGluZy1zaGVkLmNvbSIsImV4cGlyZXMiOiIyMDI2LTA4LTAzIiwiaXNzdWVkIjoiMjAyNi0wNy0wMyIsInR5cGUiOiJ0cmlhbCJ9.85UJZpy4MMyD67BBWkM25EvaOmhibMUjYLMlM7+FWbRHGiF7MFSoBoN+qu+YvrykiUx2eMQIsmoDkDOvKh3N9g==")
+    static func configure() {
+        guard !didConfigure else { return }
+
+        if let licenseKey = Bundle.main.object(forInfoDictionaryKey: "EnsemblesLicenseKey") as? String,
+           !licenseKey.isEmpty,
+           !licenseKey.hasPrefix("$(") {
+            EnsemblesLicense.activate(licenseKey)
+        } else {
+            assertionFailure("EnsemblesLicenseKey is missing from the app configuration")
+        }
+
         #if DEBUG
         setLoggingLevel(.verbose)
         #endif
-        didActivateLicense = true
+
+        didConfigure = true
     }
 }

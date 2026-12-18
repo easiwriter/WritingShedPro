@@ -15,7 +15,8 @@
 "about.ensembles.credit" = "Sync support powered by Ensembles.";
 
 /* Sync Recovery */
-"sync.recovery.banner" = "Sync delayed. Go to Settings → Sync Troubleshooting before making more changes.";
+"sync.recovery.banner" = "Sync delayed. Go to Settings → Contact Support before making more changes.";
+"sync.recovery.largeStore" = "Sync paused because the previous attempt did not finish and this device may run out of memory while synchronizing this large Writing library. Your local writing remains available; contact Support before retrying.";
 
 /* Missing File Body */
 "fileEditor.missingBody.title" = "Content is still missing on this device";
@@ -129,6 +130,8 @@
 "manuscript.preview.layouting" = "Laying out pages…";
 "manuscript.preview.layoutingPage" = "Laying out page %d…";
 "manuscript.preview.renderingPage" = "Rendering page %d of %d…";
+"manuscript.preview.previousPage" = "Previous Page";
+"manuscript.preview.nextPage" = "Next Page";
 "manuscript.export" = "Export";
 "manuscript.share" = "Share";
 "manuscript.saveAs" = "Save As…";
@@ -518,6 +521,7 @@
 "writingSections.delete.message" = "Delete “%@”? Its Writing items will move to Unassigned.";
 "writingSections.moveUp" = "Move Up";
 "writingSections.moveDown" = "Move Down";
+"writingSections.moveToSection" = "Move to Section";
 "writingSections.options" = "Options for %@";
 "writingSections.unassigned" = "Unassigned";
 
@@ -2608,6 +2612,9 @@
 "sceneList.search.accessibility" = "Search scenes";
 "search.accessibility" = "Search files";
 "search.help" = "Search and replace across all files";
+
+// MARK: - Multi-File Search
+"multiFileSearch.tooManyMatches" = "This search has too many matches to display safely. Refine the search and try again.";
 "section.collapse.hint" = "Tap to collapse";
 "section.expand.hint" = "Tap to expand";
 "submissions.create" = "Create submission";
@@ -3156,6 +3163,7 @@
 "reminder.save" = "Save Reminder";
 "reminder.permission.title" = "Notifications Disabled";
 "reminder.permission.message" = "Please enable notifications in Settings to use reminders.";
+"reminder.scheduleFailed.message" = "The reminder could not be scheduled. Your selected date has been kept so you can try again.";
 "reminder.submission.title" = "Submission Reminder";
 "reminder.submission.body" = "Check on your submission \"%@\" to %@";
 "reminder.deadline.title" = "Deadline Reminder";
@@ -3248,7 +3256,7 @@
 "sync.status.recovering" = "Restoring sync…";
 "sync.status.blocked" = "Sync blocked";
 "sync.status.lastSynced" = "Last synced %@";
-"sync.recovery.blocked.banner" = "Sync blocked. CloudKit rejected the last export. Go to Settings → Sync Troubleshooting → Contact Support before making more changes.";
+"sync.recovery.blocked.banner" = "Sync blocked. CloudKit rejected the last export. Go to Settings → Contact Support before making more changes.";
 "project.deleteForever.saveFailed.title" = "Delete Failed";
 "project.deleteForever.saveFailed.message" = "The writing was not permanently deleted because the local save failed: %@";
 

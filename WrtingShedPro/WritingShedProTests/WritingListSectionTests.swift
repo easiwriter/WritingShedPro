@@ -4,6 +4,44 @@ import XCTest
 
 @MainActor
 final class WritingListSectionTests: XCTestCase {
+    func testDisclosureStatePersistsCollapsedSections() {
+        let suiteName = "WritingListSectionTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let collapsedSectionIDs = Set([UUID(), UUID()])
+
+        WritingSectionDisclosureState.save(collapsedSectionIDs, defaults: defaults)
+
+        XCTAssertEqual(
+            WritingSectionDisclosureState.restore(defaults: defaults),
+            collapsedSectionIDs
+        )
+    }
+
+    func testDisclosureStatePersistsAllSectionsOpen() {
+        let suiteName = "WritingListSectionTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        WritingSectionDisclosureState.save([UUID()], defaults: defaults)
+
+        WritingSectionDisclosureState.save([], defaults: defaults)
+
+        XCTAssertTrue(WritingSectionDisclosureState.restore(defaults: defaults).isEmpty)
+    }
+
+    func testDisclosureStateIgnoresInvalidStoredIdentifiers() {
+        let suiteName = "WritingListSectionTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let validSectionID = UUID()
+        defaults.set([validSectionID.uuidString, "not-a-uuid"], forKey: "writingSectionCollapsedIDs")
+
+        XCTAssertEqual(
+            WritingSectionDisclosureState.restore(defaults: defaults),
+            [validSectionID]
+        )
+    }
+
     func testSectionCanContainProjectsAndJournals() throws {
         let container = try TestModelContainerFactory.make()
         let context = container.mainContext

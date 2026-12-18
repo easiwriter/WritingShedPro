@@ -494,9 +494,8 @@ struct PaginatedDocumentView: View {
         // Divide by kCatalystFontScale to get true print size on all platforms.
         let scaleFactor: CGFloat = 1.0 / kCatalystFontScale
         
-        let mutableString = NSMutableAttributedString(
-            attributedString: attributedString.removingPoemSectionEditorStyling()
-        )
+        let mutableString = NSMutableAttributedString(attributedString: attributedString)
+        mutableString.removePoemSectionEditorStyling()
         let fullRange = NSRange(location: 0, length: mutableString.length)
         
         var fontSizesFound: Set<CGFloat> = []

@@ -14,6 +14,32 @@ import EnsemblesCloudKit
 import EnsemblesSwiftData
 import os
 
+enum LargeStoreRecoveryPolicy {
+    static func shouldUseRecovery(
+        storeByteCount: UInt64,
+        physicalMemoryByteCount: UInt64,
+        isIOSDevice: Bool,
+        previousSyncAttemptDidNotComplete: Bool
+    ) -> Bool {
+        guard isIOSDevice,
+              previousSyncAttemptDidNotComplete,
+              physicalMemoryByteCount > 0 else {
+            return false
+        }
+        return storeByteCount >= physicalMemoryByteCount / 4
+    }
+}
+
+enum EnsemblesSyncExecutionPolicy {
+    static func usesControlledSync(isIOSDevice: Bool) -> Bool {
+        isIOSDevice
+    }
+
+    static func suppressesRebase(isIOSDevice: Bool) -> Bool {
+        isIOSDevice
+    }
+}
+
 @main
 struct Write_App: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
@@ -37,6 +63,15 @@ struct Write_App: App {
     static let minimumEnsemblesStartupWriteDelay: TimeInterval = 15
     static let ensemblesPostMergeSaveCooldown: TimeInterval = 10
     static let ensemblesMergeConflictSaveCooldown: TimeInterval = 90
+    private static let ensemblesMergeBatchSizes = [
+        "Version": 10,
+        "TextFile": 50,
+        "CommentModel": 50,
+        "FootnoteModel": 50,
+        "SubmittedFile": 50,
+        "JournalEntry": 50,
+        "NoteEntry": 50
+    ]
     private static let ensemblesAutoSyncUserDefaultsKey = "ensemblesAutoSyncEnabled"
     static let localRecoveryModeOnNextLaunchKey = "localRecoveryModeOnNextLaunch"
     static let resetLocalEnsemblesStoreOnNextLaunchKey = "resetLocalEnsemblesStoreOnNextLaunch"
@@ -45,23 +80,60 @@ struct Write_App: App {
     static let sourceReseedPendingKey = "sourceReseedPending"
     static let verifiedSourceCountsKey = "WritingShedProConfigurationV5VerifiedSourceCounts"
     static let v3BaselinePublishedKey = "WritingShedProConfigurationV5BaselinePublished"
+    private static let legacyLargeStoreSyncAttemptInProgressKey = "largeStoreSyncAttemptInProgress"
+    private static let largeStoreSyncAttemptInProgressKey = "largeStoreSyncAttemptInProgressV2"
     private static let modelConfigurationName = "WritingShedProConfigurationV2"
+    private static let localStoreURL = URL.documentsDirectory.appending(path: "writingshed.sqlite")
     #if DEBUG
     static let ensembleIdentifier = "WritingShedProConfigurationV5Debug"
     #else
     static let ensembleIdentifier = "WritingShedProConfigurationV5"
     #endif
 
+    private static let largeStoreByteCountAtLaunch: UInt64? = {
+        #if os(iOS) && !targetEnvironment(macCatalyst)
+        let arguments = ProcessInfo.processInfo.arguments
+        guard !arguments.contains("--wsp-force-ensembles"),
+              let attributes = try? FileManager.default.attributesOfItem(atPath: localStoreURL.path),
+              let size = attributes[.size] as? NSNumber else {
+            return nil
+        }
+
+        let storeByteCount = size.uint64Value
+        return LargeStoreRecoveryPolicy.shouldUseRecovery(
+            storeByteCount: storeByteCount,
+            physicalMemoryByteCount: ProcessInfo.processInfo.physicalMemory,
+            isIOSDevice: true,
+            previousSyncAttemptDidNotComplete: true
+        ) ? storeByteCount : nil
+        #else
+        return nil
+        #endif
+    }()
+
+    static let automaticLargeStoreRecoveryStoreByteCount: UInt64? = {
+        guard UserDefaults.standard.bool(forKey: largeStoreSyncAttemptInProgressKey) else {
+            return nil
+        }
+        return largeStoreByteCountAtLaunch
+    }()
+
+    static var isAutomaticLargeStoreRecoveryEnabled: Bool {
+        automaticLargeStoreRecoveryStoreByteCount != nil
+    }
+
     static let isLocalRecoveryModeEnabled: Bool = {
         let environment = ProcessInfo.processInfo.environment
         let arguments = ProcessInfo.processInfo.arguments
         return arguments.contains("--wsp-local-recovery") ||
             environment["WSP_LOCAL_RECOVERY"] == "1" ||
-            UserDefaults.standard.bool(forKey: localRecoveryModeOnNextLaunchKey)
+            UserDefaults.standard.bool(forKey: localRecoveryModeOnNextLaunchKey) ||
+            isAutomaticLargeStoreRecoveryEnabled
     }()
 
     private static var shouldAutoSyncEnsembles: Bool {
         if UserDefaults.standard.bool(forKey: detachLocalEnsemblesBeforeResetOnNextLaunchKey) { return false }
+        if EnsemblesSyncExecutionPolicy.usesControlledSync(isIOSDevice: isPhysicalIOSDevice) { return false }
         let environment = ProcessInfo.processInfo.environment
         let arguments = ProcessInfo.processInfo.arguments
         if arguments.contains("--ensembles-manual-sync") { return false }
@@ -70,6 +142,24 @@ struct Write_App: App {
         if environment["WSP_ENSEMBLES_AUTOSYNC"] == "0" { return false }
         if UserDefaults.standard.object(forKey: ensemblesAutoSyncUserDefaultsKey) == nil { return true }
         return UserDefaults.standard.bool(forKey: ensemblesAutoSyncUserDefaultsKey)
+    }
+
+    private static var isPhysicalIOSDevice: Bool {
+        #if os(iOS) && !targetEnvironment(macCatalyst)
+        true
+        #else
+        false
+        #endif
+    }
+
+    static func ensemblesSyncOptions(storeHasData: Bool) -> SyncOptions {
+        var options: SyncOptions = EnsemblesSyncExecutionPolicy.suppressesRebase(
+            isIOSDevice: isPhysicalIOSDevice
+        ) ? .suppressRebase : .none
+        if !storeHasData {
+            options.insert(.suppressCloudFileDeposition)
+        }
+        return options
     }
 
     private static var isUsingEnsemblesSync: Bool {
@@ -135,7 +225,8 @@ struct Write_App: App {
     ]
     
     var sharedModelContainer: ModelContainer = {
-        EnsemblesConfiguration.activateLicense()
+        EnsemblesConfiguration.configure()
+        UserDefaults.standard.removeObject(forKey: Write_App.legacyLargeStoreSyncAttemptInProgressKey)
 
         // Register early so the CloudKit-backed sync layer can receive pushes.
         if Thread.isMainThread {
@@ -160,7 +251,7 @@ struct Write_App: App {
         print("☁️ [Write_App] Initializing ModelContainer with Ensembles CloudKit sync")
         #endif
         
-        let storeURL = URL.documentsDirectory.appending(path: "writingshed.sqlite")
+        let storeURL = Write_App.localStoreURL
         let eventDataDirectory = URL.documentsDirectory.appending(path: "EnsemblesEventData", directoryHint: .isDirectory)
 
         if UserDefaults.standard.bool(forKey: Write_App.resetLocalEnsemblesStoreOnNextLaunchKey) {
@@ -171,6 +262,11 @@ struct Write_App: App {
         if Write_App.isLocalRecoveryModeEnabled {
             do {
                 let container = try Write_App.makeLocalModelContainer(schema: schema, storeURL: storeURL)
+                if let storeByteCount = Write_App.automaticLargeStoreRecoveryStoreByteCount {
+                    Write_App.logErrorToFile(
+                        "🛟 [Ensembles] Automatic large-store recovery enabled; opening \(storeByteCount) byte local store without sync to avoid iOS memory termination"
+                    )
+                }
                 #if DEBUG
                 print("🛟 [Write_App] Local recovery mode active — opening local store without Ensembles")
                 #endif
@@ -181,6 +277,13 @@ struct Write_App: App {
                 Write_App.logErrorToFile("❌ [Ensembles] Local recovery mode failed to open local store: domain=\(nsError.domain) code=\(nsError.code) \(nsError.localizedDescription)")
                 fatalError("❌ [Write_App] Local Recovery Mode cannot open the local ModelContainer: \(error)")
             }
+        }
+
+        if let storeByteCount = Write_App.largeStoreByteCountAtLaunch {
+            UserDefaults.standard.set(true, forKey: Write_App.largeStoreSyncAttemptInProgressKey)
+            Write_App.logToFile(
+                "ℹ️ [Ensembles] Monitoring large-store sync attempt for \(storeByteCount) byte local store"
+            )
         }
 
         UserDefaults.standard.removeObject(forKey: "refreshEnsemblesCloudListingOnNextLaunch")
@@ -218,7 +321,11 @@ struct Write_App: App {
             timerInterval: 120,
             seedPolicy: seedPolicy,
             compatibilityMode: .ensembles3,
+            mergeBatchSizes: Write_App.ensemblesMergeBatchSizes,
             localDataRootDirectoryURL: eventDataDirectory
+        )
+        Write_App.logToFile(
+            "✅ [Ensembles] Configured merge batch sizes: Version=10, TextFile=50, CommentModel=50, FootnoteModel=50, SubmittedFile=50, JournalEntry=50, NoteEntry=50"
         )
 
         let ensemblesContainer = Write_App.makePreopenedEnsemblesContainer(
@@ -722,7 +829,7 @@ struct Write_App: App {
             reason: "\(reason) preflight"
         )
         do {
-            try await container.sync(options: storeHadData ? .none : .suppressCloudFileDeposition)
+            try await container.sync(options: Write_App.ensemblesSyncOptions(storeHasData: storeHadData))
             let storeHasData = Write_App.recordFirstEnsemblesDataAvailableIfNeeded(
                 modelContainer: container.modelContainer,
                 reason: reason
@@ -769,6 +876,7 @@ struct Write_App: App {
     }
 
     static func recordFirstSuccessfulEnsemblesSyncThisLaunch(reason: String) {
+        UserDefaults.standard.removeObject(forKey: largeStoreSyncAttemptInProgressKey)
         if storeUnregisteredBlockedThisLaunch {
             storeUnregisteredBlockedThisLaunch = false
             logToFile("✅ [Ensembles] Cleared recovered store-unregistered block after successful sync (reason=\(reason))")
@@ -1024,11 +1132,16 @@ struct Write_App: App {
 
     @MainActor
     static func scheduleEnsemblesSyncAfterLocalSave(reason: String) {
+        scheduleControlledEnsemblesSync(reason: "local save: \(reason)")
+    }
+
+    @MainActor
+    static func scheduleControlledEnsemblesSync(reason: String) {
         // Auto-sync observes store saves itself. Calling sync() as an additional
         // nudge can overlap an automatic merge and cause CDE error 206/207.
-                  guard !storeUnregisteredBlockedThisLaunch,
-                      !partialStoreBlockedThisLaunch,
-                            !shouldAutoSyncEnsembles,
+        guard !storeUnregisteredBlockedThisLaunch,
+              !partialStoreBlockedThisLaunch,
+              !shouldAutoSyncEnsembles,
               let ensemblesContainer = activeEnsemblesContainer else {
             return
         }
@@ -1037,37 +1150,57 @@ struct Write_App: App {
         pendingLocalChangeSyncTask = Task { @MainActor in
             try? await Task.sleep(nanoseconds: 2_000_000_000)
             guard !Task.isCancelled else { return }
-            await runDebouncedEnsemblesSyncAfterLocalSave(ensemblesContainer, reason: reason)
+            await runControlledEnsemblesSync(ensemblesContainer, reason: reason)
         }
     }
 
     @MainActor
-    private static func runDebouncedEnsemblesSyncAfterLocalSave(_ ensemblesContainer: SwiftDataEnsembleContainer, reason: String) async {
-        guard !storeUnregisteredBlockedThisLaunch, !partialStoreBlockedThisLaunch else { return }
-        guard !localChangeSyncInProgress else { return }
-        guard ensemblesContainer.isAttached else { return }
+    @discardableResult
+    static func performControlledEnsemblesSync(reason: String) async -> Bool {
+        guard let ensemblesContainer = activeEnsemblesContainer else {
+            return false
+        }
+        return await runControlledEnsemblesSync(ensemblesContainer, reason: reason)
+    }
+
+    @MainActor
+    private static func runControlledEnsemblesSync(
+        _ ensemblesContainer: SwiftDataEnsembleContainer,
+        reason: String
+    ) async -> Bool {
+        guard !storeUnregisteredBlockedThisLaunch, !partialStoreBlockedThisLaunch else { return false }
+        guard !localChangeSyncInProgress else { return false }
+        guard ensemblesContainer.isAttached else { return false }
 
         localChangeSyncInProgress = true
         defer { localChangeSyncInProgress = false }
 
         for _ in 0..<15 {
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled else { return false }
             let activity = String(describing: ensemblesContainer.currentActivity)
             if activity.lowercased() == "none" {
-                logToFile("🔄 [Ensembles] Local-change sync started (reason=\(reason), attached=\(ensemblesContainer.isAttached))")
-                let didSync = await ensemblesContainer.sync()
-                if didSync {
-                    recordFirstSuccessfulEnsemblesSyncThisLaunch(reason: "local save: \(reason)")
-                    logToFile("✅ [Ensembles] Local-change sync completed (reason=\(reason))")
-                } else {
-                    logToFile("⚠️ [Ensembles] Local-change sync completed without transfer (reason=\(reason), attached=\(ensemblesContainer.isAttached), activity=\(String(describing: ensemblesContainer.currentActivity)))")
+                let storeHasData = recordFirstEnsemblesDataAvailableIfNeeded(
+                    modelContainer: ensemblesContainer.modelContainer,
+                    reason: "\(reason) preflight"
+                )
+                let options = ensemblesSyncOptions(storeHasData: storeHasData)
+                logToFile("🔄 [Ensembles] Controlled sync started (reason=\(reason), suppressRebase=\(options.contains(.suppressRebase)), attached=\(ensemblesContainer.isAttached))")
+                do {
+                    try await ensemblesContainer.sync(options: options)
+                    recordFirstSuccessfulEnsemblesSyncThisLaunch(reason: reason)
+                    NotificationCenter.default.post(name: .writingShedProSyncDidUpdateLocalData, object: nil)
+                    logToFile("✅ [Ensembles] Controlled sync completed (reason=\(reason))")
+                    return true
+                } catch {
+                    logErrorToFile("❌ [Ensembles] Controlled sync failed (reason=\(reason)): \(detailedErrorDescription(error))")
+                    return false
                 }
-                return
             }
             try? await Task.sleep(nanoseconds: 1_000_000_000)
         }
 
-        logToFile("⚠️ [Ensembles] Local-change sync skipped because Ensembles stayed busy (reason=\(reason), attached=\(ensemblesContainer.isAttached), activity=\(String(describing: ensemblesContainer.currentActivity)))")
+        logToFile("⚠️ [Ensembles] Controlled sync skipped because Ensembles stayed busy (reason=\(reason), attached=\(ensemblesContainer.isAttached), activity=\(String(describing: ensemblesContainer.currentActivity)))")
+        return false
     }
 
     static func canProceedWithStartupMaintenanceAfterIdle(modelContainer: ModelContainer, reason: String) -> Bool {

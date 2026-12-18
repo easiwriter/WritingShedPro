@@ -625,6 +625,8 @@ struct FileEditView: View {
             } else {
                 // iPad: Use GeometryReader for percentage-based padding
                 GeometryReader { geometry in
+                    let editorWidth = geometry.size.width * 0.9
+
                     ZStack(alignment: .topLeading) {
                         if forceRefresh {
                             FormattedTextEditor(
@@ -703,12 +705,12 @@ struct FileEditView: View {
                                 }
                             )
                             .frame(
-                                width: geometry.size.width / editorZoomScale,
+                                width: editorWidth / editorZoomScale,
                                 height: geometry.size.height / editorZoomScale
                             )
                             .scaleEffect(editorZoomScale, anchor: .topLeading)
                             .frame(
-                                width: geometry.size.width,
+                                width: editorWidth,
                                 height: geometry.size.height,
                                 alignment: .topLeading
                             )
@@ -793,12 +795,12 @@ struct FileEditView: View {
                                 }
                             )
                             .frame(
-                                width: geometry.size.width / editorZoomScale,
+                                width: editorWidth / editorZoomScale,
                                 height: geometry.size.height / editorZoomScale
                             )
                             .scaleEffect(editorZoomScale, anchor: .topLeading)
                             .frame(
-                                width: geometry.size.width,
+                                width: editorWidth,
                                 height: geometry.size.height,
                                 alignment: .topLeading
                             )
@@ -3212,14 +3214,6 @@ struct FileEditView: View {
                 print("⚠️ [FileEditView] Detected unrecognized U+FFFC placeholder(s) — suppressing saves until sync completes")
             }
             #endif
-
-            if isFormattedPayloadComplete,
-               file.currentVersion?.formattedContentSyncData == nil,
-               let existingFormattedContent = file.currentVersion?.formattedContent {
-                file.currentVersion?.setFormattedContentData(existingFormattedContent, sourceText: file.currentVersion?.content)
-                file.modifiedDate = Date()
-                WriteCoalescer.shared?.requestSave(reason: "backfill-formatted-content-sync-data")
-            }
 
             let shouldPersistInlineHeadingRepair: Bool = {
                 guard let raw = file.currentVersion?.effectiveFormattedContent else { return false }

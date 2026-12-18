@@ -12,6 +12,8 @@ struct ProjectItemView: View {
     var onConvertBlankTapped: (() -> Void)? = nil
     var onDuplicateTapped: (() -> Void)? = nil
     var onExportTapped: (() -> Void)? = nil
+    var writingSections: [WritingListSection] = []
+    var onMoveToWritingSection: ((WritingListSection?) -> Void)? = nil
     var isDuplicate: Bool = false
     
     @Environment(\.modelContext) var modelContext
@@ -85,12 +87,6 @@ struct ProjectItemView: View {
                         Text(projectTypeDisplayName)
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                        if Write_App.isLocalRecoveryModeEnabled {
-                            Text(recoveryIdentitySummary)
-                                .font(.caption2.monospaced())
-                                .foregroundStyle(.orange)
-                                .textSelection(.enabled)
-                        }
                     }
 
                     Spacer()
@@ -108,16 +104,6 @@ struct ProjectItemView: View {
         .accessibilityHint("Double tap to view project details")
     }
 
-    private var recoveryIdentitySummary: String {
-        let id = String(project.id.uuidString.prefix(8))
-        let modified = project.modifiedDate?.formatted(
-            .dateTime.year().month(.twoDigits).day(.twoDigits).hour().minute()
-        ) ?? "unknown"
-        let folderCount = project.folders?.count ?? 0
-        let styleStatus = project.styleSheet == nil ? "no style" : "style linked"
-        return "ID \(id) | modified \(modified) | roots \(folderCount) | \(styleStatus)"
-    }
-    
     private var projectOptionsMenu: some View {
         Menu {
                 Button(action: onInfoTapped) {
@@ -143,6 +129,39 @@ struct ProjectItemView: View {
                 if supportsPoetrySettings, let onPoetrySettingsTapped = onPoetrySettingsTapped {
                     Button(action: onPoetrySettingsTapped) {
                         Label(NSLocalizedString("settings.poetrySettings", comment: "Poetry Settings"), systemImage: "waveform.path")
+                    }
+                }
+
+                if !writingSections.isEmpty, let onMoveToWritingSection {
+                    Menu {
+                        ForEach(writingSections) { section in
+                            Button {
+                                onMoveToWritingSection(section)
+                            } label: {
+                                HStack {
+                                    Text(section.name)
+                                    if project.writingListSection?.id == section.id {
+                                        Image(systemName: "checkmark")
+                                    }
+                                }
+                            }
+                        }
+                        Divider()
+                        Button {
+                            onMoveToWritingSection(nil)
+                        } label: {
+                            HStack {
+                                Text(NSLocalizedString("writingSections.unassigned", comment: "Unassigned"))
+                                if project.writingListSection == nil {
+                                    Image(systemName: "checkmark")
+                                }
+                            }
+                        }
+                    } label: {
+                        Label(
+                            NSLocalizedString("writingSections.moveToSection", comment: "Move Writing to section"),
+                            systemImage: "folder"
+                        )
                     }
                 }
                 

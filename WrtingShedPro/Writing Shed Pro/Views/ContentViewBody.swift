@@ -431,9 +431,6 @@ struct ContentViewBody: View {
             .sheet(isPresented: $state.showSupportMessages) {
                 SupportMessagesView { state.showSupportMessages = false }
             }
-            .sheet(isPresented: $state.showSyncDiagnostics) {
-                SyncDiagnosticsView()
-            }
             .sheet(isPresented: $state.showHTMLManual, onDismiss: {
                 state.htmlManualSection = nil
             }) {

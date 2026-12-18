@@ -30,6 +30,9 @@ class NumberingLayoutManager: NSLayoutManager {
     /// Whether to draw invisible characters (spaces, tabs, paragraph marks, page breaks)
     var showInvisibles: Bool = false
 
+    /// Page-break indicators are editor chrome and must not appear in generated output.
+    var drawsPageBreakIndicators: Bool = true
+
     /// Whether to draw editor line numbers in the right margin
     var showDocumentLineNumbers: Bool = false
 
@@ -1071,8 +1074,9 @@ class NumberingLayoutManager: NSLayoutManager {
             return
         }
         
-        // Always draw page break lines regardless of showInvisibles
-        drawPageBreakLines(forGlyphRange: glyphsToShow, at: origin)
+        if drawsPageBreakIndicators {
+            drawPageBreakLines(forGlyphRange: glyphsToShow, at: origin)
+        }
         
         guard showInvisibles, let textStorage = textStorage else { return }
         
