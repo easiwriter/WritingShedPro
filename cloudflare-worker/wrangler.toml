@@ -4,6 +4,9 @@ compatibility_date = "2024-09-23"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 
+[vars]
+LLM_MODEL = "gpt-6-luna"
+
 [triggers]
 crons = ["15 16 * * *"]
 
@@ -33,6 +36,4 @@ fallthrough = true
 #   npx wrangler secret put APP_STORE_CONNECT_PRIVATE_KEY
 #   npx wrangler secret put APP_STORE_CONNECT_VENDOR_NUMBER
 #
-# Or SYSTEM_PROMPT can be set as a plain-text variable here if preferred:
-# [vars]
-# SYSTEM_PROMPT = "..."
+# SYSTEM_PROMPT can also be added to [vars] above as plain text if preferred.

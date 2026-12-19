@@ -34,6 +34,7 @@ import {
     salesRangeTimestampRangeEndingOn,
 } from "./sales-ranges.mjs";
 import { buildAnalystReadingStyleGuidance } from "./analyst-reading-style.mjs";
+import { createChatCompletionBody, resolveLLMModel } from "./llm-config.mjs";
 
 // In-memory rate limiting (per-worker instance). For production with
 // multiple edge locations, consider Cloudflare KV or Rate Limiting rules.
@@ -47,7 +48,7 @@ const TRIAL_RATE_LIMIT_WINDOW_MS = 24 * 60 * 60 * 1000;
 const MAX_QUERY_LENGTH = 2000;
 const MAX_DIAGNOSTICS_LENGTH = 12000;
 const MAX_ANALYST_CONTENT_LENGTH = 120000;
-const ANALYST_CACHE_VERSION = "v9";
+const ANALYST_CACHE_VERSION = "v10";
 const ANALYST_CACHE_TTL_SECONDS = 60 * 60 * 24 * 30;
 const MAX_MESSAGE_TITLE_LENGTH = 200;
 const MAX_MESSAGE_BODY_LENGTH = 4000;
@@ -127,17 +128,6 @@ function normalizeAnalystMetadata(metadata) {
             ? safeMetadata.preservePoetryForm
             : undefined,
     };
-}
-
-function stableSeedFromString(value) {
-    // Deterministic 32-bit FNV-1a hash, clamped to signed positive int range.
-    let hash = 2166136261;
-    const text = String(value || "");
-    for (let i = 0; i < text.length; i++) {
-        hash ^= text.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-    }
-    return Math.abs(hash >>> 0) % 2147483647;
 }
 
 async function sha256Hex(value) {
@@ -504,16 +494,8 @@ async function handleManuscriptAnalystReview(request, env) {
             });
         }
 
-        const stableSeed = stableSeedFromString([
-            analysisMode,
-            projectType,
-            fictionClass || "",
-            analysisProfile,
-            safeMetadata.fileName || "",
-            content,
-        ].join("|"));
-
         const startTime = Date.now();
+        const llmModel = resolveLLMModel(env);
 
         const llmResponse = await fetch("https://api.openai.com/v1/chat/completions", {
             method: "POST",
@@ -521,12 +503,11 @@ async function handleManuscriptAnalystReview(request, env) {
                 "Authorization": `Bearer ${apiKey}`,
                 "Content-Type": "application/json",
             },
-            body: JSON.stringify({
-                model: "gpt-4o-mini",
-                max_tokens: 7000,
+            body: JSON.stringify(createChatCompletionBody({
+                model: llmModel,
+                maxCompletionTokens: 7000,
                 temperature: 0,
-                seed: stableSeed,
-                response_format: { type: "json_object" },
+                responseFormat: { type: "json_object" },
                 messages: [
                     {
                         role: "system",
@@ -537,7 +518,7 @@ async function handleManuscriptAnalystReview(request, env) {
                         content: userPrompt,
                     },
                 ],
-            }),
+            })),
         });
 
         if (!llmResponse.ok) {
@@ -577,7 +558,7 @@ async function handleManuscriptAnalystReview(request, env) {
                     contentAnalyzed: content.length,
                     tokensUsed: tokensUsed,
                     analysisTimeMs: analysisTimeMs,
-                    model: "gpt-4o-mini",
+                    model: llmModel,
                     softCapState: calculateSoftCapState(tokensUsed, "analyst.monthly"),
                 },
             },
@@ -646,15 +627,16 @@ async function handleSupport(request, env) {
     }
 
     try {
+        const llmModel = resolveLLMModel(env);
         const llmResponse = await fetch("https://api.openai.com/v1/chat/completions", {
             method: "POST",
             headers: {
                 "Authorization": `Bearer ${apiKey}`,
                 "Content-Type": "application/json",
             },
-            body: JSON.stringify({
-                model: "gpt-4o-mini",
-                max_tokens: 800,
+            body: JSON.stringify(createChatCompletionBody({
+                model: llmModel,
+                maxCompletionTokens: 800,
                 temperature: 0.3,
                 messages: [
                     { role: "system", content: SYSTEM_PROMPT },
@@ -663,7 +645,7 @@ async function handleSupport(request, env) {
                         content: `[${reportType}] ${trimmedQuery}\n\nDevice: ${safeDeviceInfo}\nApp Version: ${safeAppVersion}${diagnosticsBlock}`,
                     },
                 ],
-            }),
+            })),
         });
 
         if (!llmResponse.ok) {

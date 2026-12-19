@@ -6,6 +6,7 @@ workers_dev = true
 
 [vars]
 APPLE_IAP_ENVIRONMENT = "Sandbox"
+LLM_MODEL = "gpt-6-luna"
 
 [[rules]]
 type = "Text"
