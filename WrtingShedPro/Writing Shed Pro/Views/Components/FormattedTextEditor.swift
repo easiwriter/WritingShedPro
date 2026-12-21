@@ -1097,7 +1097,8 @@ struct LegacyFormattedTextEditor: UIViewRepresentable {
             // Also update selection when content changed (e.g., after undo/redo).
             // During live typing, UIKit owns the caret; applying the SwiftUI binding can
             // briefly restore an older range and make the caret appear to lag behind text.
-            if !context.coordinator.isLiveTypingSimpleInsertion,
+            if !context.coordinator.isProcessingUserTextChange,
+               !context.coordinator.isLiveTypingSimpleInsertion,
                textView.selectedRange != selectedRange && selectedRange.location != NSNotFound {
                 if selectedRange.location <= textView.attributedText.length {
                     textView.selectedRange = selectedRange
