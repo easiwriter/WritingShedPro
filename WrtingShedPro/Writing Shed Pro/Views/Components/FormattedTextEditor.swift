@@ -144,6 +144,14 @@ enum FormattedTextEditorAttachmentComparison {
 }
 
 enum FormattedTextEditorContentComparison {
+    static func shouldPreserveUncommittedTyping(
+        stringsMatch: Bool,
+        bindingObjectChanged: Bool,
+        hasUncommittedSimpleTyping: Bool
+    ) -> Bool {
+        !stringsMatch && !bindingObjectChanged && hasUncommittedSimpleTyping
+    }
+
     static func hasExternalAttributeChange(
         current: NSAttributedString,
         incoming: NSAttributedString,
@@ -563,6 +571,7 @@ struct LegacyFormattedTextEditor: UIViewRepresentable {
         context.coordinator.textView = textView
         textViewCoordinator?.textView = textView
         textViewCoordinator?.flushPendingTyping = { [weak coordinator = context.coordinator] in
+            coordinator?.cancelPendingSimpleTypingSelection()
             #if targetEnvironment(macCatalyst)
             coordinator?.flushPendingSimpleTypingChange()
             #endif
@@ -895,6 +904,16 @@ struct LegacyFormattedTextEditor: UIViewRepresentable {
         let textViewString = textViewAttrs.string
         let newString = attributedText.string
         let stringsMatch = textViewString == newString
+        if FormattedTextEditorContentComparison.shouldPreserveUncommittedTyping(
+            stringsMatch: stringsMatch,
+            bindingObjectChanged: bindingObjectChanged,
+            hasUncommittedSimpleTyping: context.coordinator.hasUncommittedSimpleTyping
+        ) {
+            return
+        }
+        if stringsMatch || bindingObjectChanged {
+            context.coordinator.hasUncommittedSimpleTyping = false
+        }
         let shouldCheckAttachments = !stringsMatch || !context.coordinator.isProcessingUserTextChange
         let attachmentsMatch = shouldCheckAttachments
             ? FormattedTextEditorAttachmentComparison.attachmentsMatch(textViewAttrs, attributedText, includeLocation: stringsMatch)
@@ -1209,6 +1228,7 @@ struct LegacyFormattedTextEditor: UIViewRepresentable {
         var pendingInsertionAttributes: [NSAttributedString.Key: Any]?
         var lastUserTextChangeTime: Date?
         var isLiveTypingSimpleInsertion = false
+        var hasUncommittedSimpleTyping = false
         var selectionEditMenuInteraction: UIEditMenuInteraction?
         fileprivate static let simpleTypingIdleDelay: TimeInterval = 1.5
         private var pendingSimpleTypingSelectionWorkItem: DispatchWorkItem?
@@ -1337,6 +1357,7 @@ struct LegacyFormattedTextEditor: UIViewRepresentable {
         }
 
         private func emitSimpleTypingChange(from textView: UITextView, range: NSRange, replacementText: String) {
+            hasUncommittedSimpleTyping = true
             #if targetEnvironment(macCatalyst)
             lastUserTextChangeTime = Date()
             WriteCoalescer.shared?.noteEditingActivity()
@@ -1366,6 +1387,11 @@ struct LegacyFormattedTextEditor: UIViewRepresentable {
             }
             pendingSimpleTypingSelectionWorkItem = workItem
             DispatchQueue.main.asyncAfter(deadline: .now() + Self.simpleTypingIdleDelay, execute: workItem)
+        }
+
+        func cancelPendingSimpleTypingSelection() {
+            pendingSimpleTypingSelectionWorkItem?.cancel()
+            pendingSimpleTypingSelectionWorkItem = nil
         }
 
         #if targetEnvironment(macCatalyst)

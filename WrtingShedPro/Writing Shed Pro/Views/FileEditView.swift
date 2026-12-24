@@ -7585,16 +7585,16 @@ struct FileEditView: View {
             return
         }
         
-        // Ensure we have a valid selection
-        guard selectedRange.location != NSNotFound else {
-            #if DEBUG
-            print("⚠️ selectedRange.location is NSNotFound")
-            #endif
+        guard !suppressEditorWriteForIncompleteSync(reason: "inline formatting") else { return }
+        guard let snapshot = textViewCoordinator.snapshotForInlineFormatting() else {
+            print("⚠️ Cannot apply inline formatting: editor or selection is unavailable")
             return
         }
+        let formattingRange = snapshot.selection
+        selectedRange = formattingRange
         
         // If no text is selected (cursor only), modify typing attributes
-        if selectedRange.length == 0 {
+        if formattingRange.length == 0 {
             #if DEBUG
             print("🎨 Modifying typing attributes for \(formatType)")
             #endif
@@ -7607,23 +7607,23 @@ struct FileEditView: View {
         #endif
         
         // Store before state for undo
-        let beforeContent = attributedContent
+        let beforeContent = snapshot.content
         
         // Apply the appropriate formatting
         let newAttributedContent: NSAttributedString
         let actionDescription: String
         switch formatType {
         case .bold:
-            newAttributedContent = TextFormatter.toggleBold(in: attributedContent, range: selectedRange)
+            newAttributedContent = TextFormatter.toggleBold(in: beforeContent, range: formattingRange)
             actionDescription = "Bold"
         case .italic:
-            newAttributedContent = TextFormatter.toggleItalic(in: attributedContent, range: selectedRange)
+            newAttributedContent = TextFormatter.toggleItalic(in: beforeContent, range: formattingRange)
             actionDescription = "Italic"
         case .underline:
-            newAttributedContent = TextFormatter.toggleUnderline(in: attributedContent, range: selectedRange)
+            newAttributedContent = TextFormatter.toggleUnderline(in: beforeContent, range: formattingRange)
             actionDescription = "Underline"
         case .strikethrough:
-            newAttributedContent = TextFormatter.toggleStrikethrough(in: attributedContent, range: selectedRange)
+            newAttributedContent = TextFormatter.toggleStrikethrough(in: beforeContent, range: formattingRange)
             actionDescription = "Strikethrough"
         }
         
@@ -7637,11 +7637,10 @@ struct FileEditView: View {
         // CRITICAL: Also update the UITextView directly since state binding is one-way
         if let textView = textViewCoordinator.textView {
             // Preserve selection range
-            let currentSelection = textView.selectedRange
             textView.attributedText = newAttributedContent
             // Restore selection (if valid)
-            if currentSelection.location + currentSelection.length <= newAttributedContent.length {
-                textView.selectedRange = currentSelection
+            if NSMaxRange(formattingRange) <= newAttributedContent.length {
+                textView.selectedRange = formattingRange
             }
         }
         
@@ -7652,7 +7651,7 @@ struct FileEditView: View {
         // Create formatting command for undo/redo
         let command = FormatApplyCommand(
             description: actionDescription,
-            range: selectedRange,
+            range: formattingRange,
             beforeContent: beforeContent,
             afterContent: newAttributedContent,
             targetFile: file

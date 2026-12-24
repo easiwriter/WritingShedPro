@@ -3,6 +3,24 @@ import UIKit
 @testable import Writing_Shed_Pro
 
 final class FormattedTextEditorAttachmentComparisonTests: XCTestCase {
+    func testUncommittedTypingIsNotReplacedByUnchangedBinding() {
+        XCTAssertTrue(FormattedTextEditorContentComparison.shouldPreserveUncommittedTyping(
+            stringsMatch: false,
+            bindingObjectChanged: false,
+            hasUncommittedSimpleTyping: true
+        ))
+        XCTAssertFalse(FormattedTextEditorContentComparison.shouldPreserveUncommittedTyping(
+            stringsMatch: false,
+            bindingObjectChanged: true,
+            hasUncommittedSimpleTyping: true
+        ))
+        XCTAssertFalse(FormattedTextEditorContentComparison.shouldPreserveUncommittedTyping(
+            stringsMatch: false,
+            bindingObjectChanged: false,
+            hasUncommittedSimpleTyping: false
+        ))
+    }
+
     func testParagraphSpacingChangeRequiresExternalAttributeRefresh() {
         let originalParagraphStyle = NSMutableParagraphStyle()
         let updatedParagraphStyle = NSMutableParagraphStyle()

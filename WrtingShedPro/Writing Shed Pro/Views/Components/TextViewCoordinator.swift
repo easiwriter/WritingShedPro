@@ -75,6 +75,21 @@ class TextViewCoordinator: NSObject, ObservableObject, UIDocumentPickerDelegate,
     weak var presentingViewController: UIViewController?
     var documentPicker: UIDocumentPickerViewController? // Strong reference for Mac Catalyst
     var phPicker: PHPickerViewController? // Strong reference for PHPicker
+
+    func snapshotForInlineFormatting() -> (content: NSAttributedString, selection: NSRange)? {
+        guard let textView else { return nil }
+        let selection = textView.selectedRange
+        flushPendingTyping?()
+        let content = NSAttributedString(attributedString: textView.textStorage)
+        guard selection.location != NSNotFound,
+              selection.location >= 0,
+              selection.length >= 0,
+              selection.location <= content.length,
+              selection.length <= content.length - selection.location else {
+            return nil
+        }
+        return (content, selection)
+    }
     
     /// Modify typing attributes without triggering SwiftUI updates
     func modifyTypingAttributes(_ modifier: @escaping (UITextView) -> Void) {

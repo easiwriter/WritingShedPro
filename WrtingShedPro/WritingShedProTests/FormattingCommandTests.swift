@@ -1,5 +1,6 @@
 import XCTest
 import SwiftData
+import UIKit
 @testable import Writing_Shed_Pro
 
 final class FormattingCommandTests: XCTestCase {
@@ -80,6 +81,45 @@ final class FormattingCommandTests: XCTestCase {
     }
     
     // MARK: - FormatApplyCommand Execution Tests
+
+    @MainActor
+    func testItalicUsesLiveEditorContentAndUndoRestoresIt() throws {
+        let textView = UITextView()
+        textView.attributedText = createAttributedString("First paragraph\nNew paragraph")
+        let selection = (textView.text as NSString).range(of: "New paragraph")
+        textView.selectedRange = selection
+
+        let coordinator = TextViewCoordinator()
+        coordinator.textView = textView
+        coordinator.flushPendingTyping = {
+            textView.selectedRange = NSRange(location: textView.textStorage.length, length: 0)
+        }
+        testFile.currentVersion?.attributedContent = createAttributedString("First paragraph\n")
+
+        let snapshot = try XCTUnwrap(coordinator.snapshotForInlineFormatting())
+        XCTAssertEqual(snapshot.selection, selection)
+        let formatted = TextFormatter.toggleItalic(in: snapshot.content, range: snapshot.selection)
+        let command = FormatApplyCommand(
+            description: "Italic",
+            range: snapshot.selection,
+            beforeContent: snapshot.content,
+            afterContent: formatted,
+            targetFile: testFile
+        )
+        undoManager.execute(command)
+        XCTAssertEqual(testFile.currentVersion?.attributedContent?.string, "First paragraph\nNew paragraph")
+        XCTAssertTrue(isItalic(in: formatted, range: selection))
+
+        undoManager.undo()
+        let restored = try XCTUnwrap(testFile.currentVersion?.attributedContent)
+        XCTAssertEqual(restored.string, "First paragraph\nNew paragraph")
+        XCTAssertFalse(isItalic(in: restored, range: selection))
+
+        undoManager.redo()
+        let redone = try XCTUnwrap(testFile.currentVersion?.attributedContent)
+        XCTAssertEqual(redone.string, restored.string)
+        XCTAssertTrue(isItalic(in: redone, range: selection))
+    }
     
     func testFormatApplyCommand_ExecuteAddsBoldFormatting() {
         // Given: "Hello World" with no formatting
