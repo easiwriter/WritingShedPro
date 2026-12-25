@@ -51,37 +51,6 @@ private enum PendingSettingsImport {
     case writing
 }
 
-private struct WritingTerminologyNoticeView: View {
-    let onContinue: () -> Void
-
-    var body: some View {
-        VStack(spacing: 24) {
-            Image(systemName: "pencil.and.outline")
-                .font(.system(size: 52))
-                .foregroundStyle(.tint)
-
-            VStack(spacing: 12) {
-                Text(NSLocalizedString("writingTerminology.title", comment: "Writing terminology notice title"))
-                    .font(.title2.bold())
-                    .multilineTextAlignment(.center)
-
-                Text(NSLocalizedString("writingTerminology.message", comment: "Writing terminology notice message"))
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(.secondary)
-            }
-
-            Button(NSLocalizedString("writingTerminology.continue", comment: "Continue to writing button")) {
-                onContinue()
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-        }
-        .padding(32)
-        .frame(maxWidth: 520)
-        .interactiveDismissDisabled()
-    }
-}
-
 // MARK: - Custom UTTypes for Writing Shed files
 extension UTType {
     /// Writing Shed legacy export format (.wsd)
@@ -135,7 +104,6 @@ struct ContentViewBody: View {
     @State private var isConfirmingTrialMilestone = false
     @State private var hasConfirmedTrialMilestoneEntitlements = false
     @State private var appUpdateNotice: AppUpdateNotice?
-    @State private var showWritingTerminologyNotice = false
     @State private var dayOneImportSummary: DayOneImportSummary?
     @State private var showDayOneImportSummary = false
     @State private var lastImportPickerKind: ImportPickerKind?
@@ -225,7 +193,6 @@ struct ContentViewBody: View {
                 evaluateOnboardingWhenAccessIsReady()
                 evaluateTrialStartNotice()
                 evaluateTrialMilestones()
-                evaluateWritingTerminologyNotice()
                 evaluateAppUpdateNotice()
             }
             .task {
@@ -255,42 +222,31 @@ struct ContentViewBody: View {
             .onChange(of: entitlementManager.isLoaded) { _, _ in
                 evaluateOnboardingWhenAccessIsReady()
                 evaluateTrialStartNotice()
-                evaluateWritingTerminologyNotice()
                 evaluateAppUpdateNotice()
             }
             .onChange(of: state.showOnboarding) { _, _ in
                 evaluateTrialStartNotice()
-                evaluateWritingTerminologyNotice()
                 evaluateAppUpdateNotice()
             }
             .onChange(of: state.showNewSupportMessagesAlert) { _, isPresented in
                 if !isPresented {
                     evaluateTrialStartNotice()
-                    evaluateWritingTerminologyNotice()
                     evaluateAppUpdateNotice()
                 }
             }
             .onChange(of: state.hasCompletedSupportMessageCheck) { _, hasCompleted in
                 if hasCompleted {
                     evaluateTrialStartNotice()
-                    evaluateWritingTerminologyNotice()
                     evaluateAppUpdateNotice()
                 }
             }
             .onChange(of: showTrialStartNotice) { _, isPresented in
                 if !isPresented {
-                    evaluateWritingTerminologyNotice()
                     evaluateAppUpdateNotice()
                 }
             }
             .onChange(of: trialWarning?.id) { _, warningID in
                 if warningID == nil {
-                    evaluateWritingTerminologyNotice()
-                    evaluateAppUpdateNotice()
-                }
-            }
-            .onChange(of: showWritingTerminologyNotice) { _, isPresented in
-                if !isPresented {
                     evaluateAppUpdateNotice()
                 }
             }
@@ -362,12 +318,6 @@ struct ContentViewBody: View {
                     },
                     onCreate: createOnboardingProjectAndFile
                 )
-            }
-            .sheet(isPresented: $showWritingTerminologyNotice) {
-                WritingTerminologyNoticeView {
-                    AppUpdateDetector.markWritingTerminologyNoticePresented()
-                    showWritingTerminologyNotice = false
-                }
             }
             .sheet(isPresented: $state.showManageStyles) {
                 StyleSheetListView { state.showManageStyles = false }
@@ -730,7 +680,6 @@ struct ContentViewBody: View {
               entitlementManager.isLoaded,
               entitlementManager.coreAccessState.allowsAppEntry,
               !state.showOnboarding,
-              !showWritingTerminologyNotice,
               !state.showNewSupportMessagesAlert,
               state.hasCompletedSupportMessageCheck,
               !showTrialStartNotice,
@@ -738,23 +687,6 @@ struct ContentViewBody: View {
               let version = AppUpdateDetector.pendingVersion() else { return }
 
         appUpdateNotice = AppUpdateNotice(version: version)
-    }
-
-    private func evaluateWritingTerminologyNotice() {
-        guard !showWritingTerminologyNotice,
-              appUpdateNotice == nil,
-              entitlementManager.isLoaded,
-              entitlementManager.coreAccessState.allowsAppEntry,
-              !state.showOnboarding,
-              !state.showNewSupportMessagesAlert,
-              state.hasCompletedSupportMessageCheck,
-              !showTrialStartNotice,
-              trialWarning == nil,
-              AppUpdateDetector.shouldPresentWritingTerminologyNotice(
-                hasExistingWriting: storedActiveProjectCount > 0
-              ) else { return }
-
-        showWritingTerminologyNotice = true
     }
 
     private func evaluateTrialStartNotice() {
@@ -831,15 +763,15 @@ struct ContentViewBody: View {
         VStack(spacing: 0) {
             if state.hideAllProjects && storedActiveProjectCount > visibleActiveProjectCount {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Writing is hidden")
+                    Text("Projects are hidden")
                         .font(.headline)
-                    Text("\(storedActiveProjectCount - visibleActiveProjectCount) items are hidden by the demo visibility setting.")
+                    Text("\(storedActiveProjectCount - visibleActiveProjectCount) project(s) are hidden by the demo visibility setting.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Button {
                         state.showAllProjects()
                     } label: {
-                        Label("Show Hidden Writing", systemImage: "eye")
+                        Label("Show Hidden Projects", systemImage: "eye")
                     }
                 }
                 .padding()

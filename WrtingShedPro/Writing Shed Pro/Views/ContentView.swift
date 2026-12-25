@@ -48,10 +48,7 @@ struct ContentView: View {
     @State private var remoteReconcileTask: Task<Void, Never>?
     @State private var lastReconcileTriggerLogDate: Date = .distantPast
 
-    @State private var showSyncRecoveryBanner = false
-    @State private var syncRecoveryBannerKey = "sync.recovery.banner"
-    @State private var syncRecoveryBannerIsBlocking = false
-    @State private var syncRecoveryBannerTask: Task<Void, Never>?
+    @State private var showLargeStoreRetryInstructions = false
 
     @State private var offlinePurchaseBannerDismissed = false
 
@@ -79,22 +76,31 @@ struct ContentView: View {
                 state.showProject(project)
             }
         )
-        .overlay(alignment: .top) {
-            VStack(spacing: 6) {
-                if showSyncRecoveryBanner {
-                    HStack(spacing: 8) {
-                        Image(systemName: syncRecoveryBannerIsBlocking ? "xmark.icloud.fill" : "arrow.triangle.2.circlepath.icloud")
-                            .foregroundStyle(syncRecoveryBannerIsBlocking ? .red : .primary)
-                        Text(NSLocalizedString(syncRecoveryBannerKey, comment: "Sync recovery status"))
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if Write_App.isAutomaticLargeStoreRecoveryEnabled {
+                HStack(spacing: 8) {
+                    Image(systemName: "xmark.icloud.fill")
+                        .foregroundStyle(.red)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(NSLocalizedString("sync.recovery.largeStore", comment: "Large-store sync paused"))
                             .font(.caption)
                             .multilineTextAlignment(.leading)
+                        Button(NSLocalizedString("sync.recovery.retry", comment: "Retry sync")) {
+                            requestLargeStoreSyncRetry()
+                        }
+                        .font(.caption.weight(.semibold))
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 10)
-                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .padding(.horizontal, 12)
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                    Spacer(minLength: 0)
                 }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .padding(.horizontal, 12)
+                .padding(.top, 8)
+            }
+        }
+        .overlay(alignment: .top) {
+            VStack(spacing: 6) {
                 if #available(macCatalyst 15, iOS 17.4, *) {
                     if EntitlementManager.shared.showOfflinePurchaseWarning && !offlinePurchaseBannerDismissed {
                         HStack(spacing: 8) {
@@ -121,14 +127,15 @@ struct ContentView: View {
             }
             .padding(.top, 8)
         }
+        .alert(
+            NSLocalizedString("sync.recovery.retry.title", comment: "Retry sync"),
+            isPresented: $showLargeStoreRetryInstructions
+        ) {
+            Button(NSLocalizedString("common.ok", comment: "OK"), role: .cancel) {}
+        } message: {
+            Text(NSLocalizedString("sync.recovery.retry.message", comment: "How to retry sync"))
+        }
         .task {
-            if Write_App.isAutomaticLargeStoreRecoveryEnabled {
-                showSyncRecoveryBannerTemporarily(
-                    messageKey: "sync.recovery.largeStore",
-                    isBlocking: true
-                )
-            }
-
             if scenePhase == .active {
                 startPeriodicSyncTimer()
             }
@@ -427,10 +434,15 @@ struct ContentView: View {
         print("🔄 [ContentView] Refresh requested from Settings")
         #endif
         Task { @MainActor in
+            if Write_App.isAutomaticLargeStoreRecoveryEnabled {
+                requestLargeStoreSyncRetry()
+                return
+            }
             guard let container = Write_App.activeEnsemblesContainer else {
                 scheduleRemoteReconcile(reason: "sync-now-no-container")
                 return
             }
+
             guard !Write_App.storeUnregisteredBlockedThisLaunch,
                   !Write_App.partialStoreBlockedThisLaunch else {
                 syncHealthMonitor.recordExportFailure(isBlocking: true)
@@ -467,6 +479,11 @@ struct ContentView: View {
 
             scheduleRemoteReconcile(reason: "sync-now")
         }
+    }
+
+    private func requestLargeStoreSyncRetry() {
+        Write_App.requestLargeStoreSyncRetry()
+        showLargeStoreRetryInstructions = true
     }
 
     /// `@Query` can occasionally miss newly synced rows, or return
@@ -597,31 +614,6 @@ struct ContentView: View {
         #endif
     }
     
-    private func showSyncRecoveryBannerTemporarily(messageKey: String = "sync.recovery.banner", isBlocking: Bool = false) {
-        syncRecoveryBannerTask?.cancel()
-        withAnimation {
-            syncRecoveryBannerKey = messageKey
-            syncRecoveryBannerIsBlocking = isBlocking
-            showSyncRecoveryBanner = true
-        }
-
-        syncRecoveryBannerTask = Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 8_000_000_000)
-            withAnimation {
-                showSyncRecoveryBanner = false
-            }
-        }
-    }
-
-    private func dismissSyncRecoveryBanner() {
-        syncRecoveryBannerTask?.cancel()
-        syncRecoveryBannerTask = nil
-        guard showSyncRecoveryBanner else { return }
-        withAnimation {
-            showSyncRecoveryBanner = false
-        }
-    }
-
     /// AsyncStream that emits whenever EntitlementManager clears the offline warning,
     /// so the banner can be shown again if it reappears on a subsequent connection loss.
     @available(macCatalyst 15, iOS 17.4, *)

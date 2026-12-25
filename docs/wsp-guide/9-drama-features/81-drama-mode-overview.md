@@ -10,11 +10,11 @@ Drama mode understands script writing needs:
 - **DML markup**: Easy-to-write source that renders professionally
 - **Scene structure**: Organize your script logically
 
-## Creating a Drama Writing
+## Creating a Drama Project
 
-1. From the writing list, tap **+**
-2. Enter a piece of writing name
-3. Select **Drama** as the writing type
+1. From the project list, tap **+**
+2. Enter a project name
+3. Select **Drama** as the project type
 4. Optionally select a story structure
 5. Tap **Create**
 
@@ -51,21 +51,21 @@ Christopher Vogler's 12-stage adaptation of the Hero's Journey from *The Writer'
 11. Resurrection
 12. Return with the Elixir
 
-You can change the structure at any time in Writing Settings.
+You can change the structure at any time in Project Settings.
 
 ### Using Structures in Drama
 
-Plot elements in your drama writing can be linked to structure stages:
+Plot elements in your drama project can be linked to structure stages:
 
 - Create plot elements for key story beats
 - Assign each to a monomyth stage or three-act stage
 - Connect plot elements to scenes
 - Use the structure to track your script's arc
 
-## Drama Writing Structure
+## Drama Project Structure
 
 ```
-Writing
+Project
 ├── Manuscript (Front Matter, Body Matter, Back Matter)
 ├── Scenes (filtered by workflow status)
 ├── Acts (group scenes into acts)
@@ -103,7 +103,7 @@ Traditional theatrical format:
 - Different margin conventions
 
 ### Changing Format
-1. Open Writing Settings
+1. Open Project Settings
 2. Select **Script Format**
 3. Choose Film or Stage
 4. Your DML source renders in the new format
@@ -150,7 +150,7 @@ The equivalent of chapters:
 
 ### Scene Grouping by Act
 
-When viewing all scenes in a Drama writing, scenes are automatically grouped under their assigned act in collapsible sections:
+When viewing all scenes in a Drama project, scenes are automatically grouped under their assigned act in collapsible sections:
 
 - Each section shows a theater masks icon, act name, and scene count
 - Tap a section header to expand or collapse it

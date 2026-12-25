@@ -99,7 +99,7 @@ struct ProjectItemView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Writing: \(project.name ?? NSLocalizedString("projectItem.untitledProject", comment: "Untitled writing"))")
+        .accessibilityLabel("Project: \(project.name ?? NSLocalizedString("projectItem.untitledProject", comment: "Untitled project"))")
         .accessibilityValue(projectTypeDisplayName)
         .accessibilityHint("Double tap to view project details")
     }

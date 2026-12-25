@@ -28,7 +28,7 @@ public enum ImportError: Error, LocalizedError {
         case .invalidData:
             return "The selected file contains invalid import data."
         case .decodingFailed:
-            return "The selected file could not be decoded as Writing Shed Pro writing."
+            return "The selected file could not be decoded as a Writing Shed Pro project."
         case .fileNotFound:
             return "The selected file could not be found."
         case .projectLimit:
@@ -41,7 +41,7 @@ public enum ImportError: Error, LocalizedError {
                 comment: "Unable to verify project import access"
             )
         case .unknownError:
-            return "The writing could not be imported."
+            return "The project could not be imported."
         }
     }
 }

@@ -55,4 +55,65 @@ final class LargeStoreRecoveryPolicyTests: XCTestCase {
             )
         )
     }
+
+    func testInterruptedAttemptGetsOneAutomaticRetry() {
+        XCTAssertEqual(
+            LargeStoreRecoveryPolicy.launchAction(
+                previousSyncAttemptDidNotComplete: true,
+                automaticRetryUsed: false,
+                manualRetryRequested: false
+            ),
+            .automaticRetry
+        )
+        XCTAssertEqual(
+            LargeStoreRecoveryPolicy.launchAction(
+                previousSyncAttemptDidNotComplete: true,
+                automaticRetryUsed: true,
+                manualRetryRequested: false
+            ),
+            .recovery
+        )
+    }
+
+    func testManualRetryAfterInterruptedAutomaticRetry() {
+        XCTAssertEqual(
+            LargeStoreRecoveryPolicy.launchAction(
+                previousSyncAttemptDidNotComplete: true,
+                automaticRetryUsed: true,
+                manualRetryRequested: true
+            ),
+            .manualRetry
+        )
+    }
+
+    func testSuccessfulSyncStartsNormallyEvenWithStaleRetryState() {
+        XCTAssertEqual(
+            LargeStoreRecoveryPolicy.launchAction(
+                previousSyncAttemptDidNotComplete: false,
+                automaticRetryUsed: true,
+                manualRetryRequested: true
+            ),
+            .normal
+        )
+    }
+
+    func testRetryStatePersistsAndSuccessfulSyncResetsTheBudget() throws {
+        let suiteName = "LargeStoreRecoveryPolicyTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        XCTAssertEqual(LargeStoreRecoveryPolicy.prepareForLaunch(defaults: defaults), .normal)
+        LargeStoreRecoveryPolicy.markSyncAttempt(defaults: defaults)
+        XCTAssertEqual(LargeStoreRecoveryPolicy.prepareForLaunch(defaults: defaults), .automaticRetry)
+        XCTAssertEqual(LargeStoreRecoveryPolicy.prepareForLaunch(defaults: defaults), .recovery)
+
+        LargeStoreRecoveryPolicy.requestManualRetry(defaults: defaults)
+        XCTAssertEqual(LargeStoreRecoveryPolicy.prepareForLaunch(defaults: defaults), .manualRetry)
+        XCTAssertEqual(LargeStoreRecoveryPolicy.prepareForLaunch(defaults: defaults), .recovery)
+
+        LargeStoreRecoveryPolicy.recordSyncSuccess(defaults: defaults)
+        XCTAssertEqual(LargeStoreRecoveryPolicy.prepareForLaunch(defaults: defaults), .normal)
+        LargeStoreRecoveryPolicy.markSyncAttempt(defaults: defaults)
+        XCTAssertEqual(LargeStoreRecoveryPolicy.prepareForLaunch(defaults: defaults), .automaticRetry)
+    }
 }

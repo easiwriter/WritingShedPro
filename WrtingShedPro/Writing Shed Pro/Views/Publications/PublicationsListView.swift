@@ -49,27 +49,38 @@ struct PublicationsListView: View {
     private var showToolbar: Bool {
         isEditMode && !selectedPublicationIDs.isEmpty
     }
+
+    private var deleteConfirmationTitle: String {
+        let itemName = publicationsToDelete.count == 1 ? "publication" : "publications"
+        return "Delete \(publicationsToDelete.count) \(itemName)?"
+    }
     
     var body: some View {
+        publicationListWithAlerts
+            .onChange(of: editMode?.wrappedValue) { _, newValue in
+                if newValue == EditMode.inactive {
+                    selectedPublicationIDs.removeAll()
+                }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(Text("accessibility.publications.list"))
+    }
+
+    private var publicationList: some View {
         List {
             if filteredPublications.isEmpty {
                 emptyStateView
             } else {
                 ForEach(filteredPublications) { publication in
                     publicationRow(for: publication)
-                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                            if !isEditMode {
-                                Button(role: .destructive) {
-                                    prepareDelete([publication])
-                                } label: {
-                                    Label("publications.button.delete", systemImage: "trash")
-                                }
-                            }
-                        }
                 }
                 .onDelete(perform: handleDelete)
             }
         }
+    }
+
+    private var publicationListWithToolbar: some View {
+        publicationList
         .navigationTitle(navigationTitle)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
@@ -99,8 +110,16 @@ struct PublicationsListView: View {
                 }
             }
         }
+    }
+
+    private var publicationListWithSheets: some View {
+        publicationListWithToolbar
         .sheet(isPresented: $showingAddSheet) {
-            PublicationFormView(project: project, publication: nil) {
+            PublicationFormView(
+                project: project,
+                publication: nil,
+                initialType: publicationType
+            ) {
                 showingAddSheet = false
             }
         }
@@ -109,8 +128,12 @@ struct PublicationsListView: View {
                 selectedPublication = nil
             }
         }
+    }
+
+    private var publicationListWithAlerts: some View {
+        publicationListWithSheets
         .alert(
-            "Delete \(publicationsToDelete.count) \(publicationsToDelete.count == 1 ? "publication" : "publications")?",
+            deleteConfirmationTitle,
             isPresented: $showDeleteConfirmation
         ) {
             Button("button.cancel", role: .cancel) {
@@ -130,13 +153,6 @@ struct PublicationsListView: View {
         } message: {
             Text(deleteErrorMessage)
         }
-        .onChange(of: editMode?.wrappedValue) { _, newValue in
-            if newValue == .inactive {
-                selectedPublicationIDs.removeAll()
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("accessibility.publications.list"))
     }
     
     @ViewBuilder
@@ -148,6 +164,15 @@ struct PublicationsListView: View {
                     toggleSelection(for: publication)
                 } else {
                     selectedPublication = publication
+                }
+            }
+            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                if !isEditMode {
+                    Button(role: .destructive) {
+                        prepareDelete([publication])
+                    } label: {
+                        Label("publications.button.delete", systemImage: "trash")
+                    }
                 }
             }
     }

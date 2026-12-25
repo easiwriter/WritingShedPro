@@ -15,6 +15,17 @@ import EnsemblesSwiftData
 import os
 
 enum LargeStoreRecoveryPolicy {
+    private static let syncAttemptInProgressKey = "largeStoreSyncAttemptInProgressV2"
+    private static let automaticRetryUsedKey = "largeStoreAutomaticRetryUsed"
+    private static let manualRetryRequestedKey = "largeStoreManualRetryRequested"
+
+    enum LaunchAction: Equatable {
+        case normal
+        case automaticRetry
+        case manualRetry
+        case recovery
+    }
+
     static func shouldUseRecovery(
         storeByteCount: UInt64,
         physicalMemoryByteCount: UInt64,
@@ -27,6 +38,48 @@ enum LargeStoreRecoveryPolicy {
             return false
         }
         return storeByteCount >= physicalMemoryByteCount / 4
+    }
+
+    static func launchAction(
+        previousSyncAttemptDidNotComplete: Bool,
+        automaticRetryUsed: Bool,
+        manualRetryRequested: Bool
+    ) -> LaunchAction {
+        guard previousSyncAttemptDidNotComplete else { return .normal }
+        if manualRetryRequested { return .manualRetry }
+        return automaticRetryUsed ? .recovery : .automaticRetry
+    }
+
+    static func prepareForLaunch(defaults: UserDefaults) -> LaunchAction {
+        let action = launchAction(
+            previousSyncAttemptDidNotComplete: defaults.bool(forKey: syncAttemptInProgressKey),
+            automaticRetryUsed: defaults.bool(forKey: automaticRetryUsedKey),
+            manualRetryRequested: defaults.bool(forKey: manualRetryRequestedKey)
+        )
+        defaults.removeObject(forKey: manualRetryRequestedKey)
+        switch action {
+        case .automaticRetry, .manualRetry:
+            defaults.set(true, forKey: automaticRetryUsedKey)
+        case .normal:
+            defaults.removeObject(forKey: automaticRetryUsedKey)
+        case .recovery:
+            break
+        }
+        return action
+    }
+
+    static func markSyncAttempt(defaults: UserDefaults) {
+        defaults.set(true, forKey: syncAttemptInProgressKey)
+    }
+
+    static func requestManualRetry(defaults: UserDefaults) {
+        defaults.set(true, forKey: manualRetryRequestedKey)
+    }
+
+    static func recordSyncSuccess(defaults: UserDefaults) {
+        defaults.removeObject(forKey: syncAttemptInProgressKey)
+        defaults.removeObject(forKey: automaticRetryUsedKey)
+        defaults.removeObject(forKey: manualRetryRequestedKey)
     }
 }
 
@@ -81,7 +134,6 @@ struct Write_App: App {
     static let verifiedSourceCountsKey = "WritingShedProConfigurationV5VerifiedSourceCounts"
     static let v3BaselinePublishedKey = "WritingShedProConfigurationV5BaselinePublished"
     private static let legacyLargeStoreSyncAttemptInProgressKey = "largeStoreSyncAttemptInProgress"
-    private static let largeStoreSyncAttemptInProgressKey = "largeStoreSyncAttemptInProgressV2"
     private static let modelConfigurationName = "WritingShedProConfigurationV2"
     private static let localStoreURL = URL.documentsDirectory.appending(path: "writingshed.sqlite")
     #if DEBUG
@@ -111,25 +163,32 @@ struct Write_App: App {
         #endif
     }()
 
-    static let automaticLargeStoreRecoveryStoreByteCount: UInt64? = {
-        guard UserDefaults.standard.bool(forKey: largeStoreSyncAttemptInProgressKey) else {
-            return nil
-        }
-        return largeStoreByteCountAtLaunch
+    private static let largeStoreRecoveryLaunchAction: LargeStoreRecoveryPolicy.LaunchAction = {
+        guard largeStoreByteCountAtLaunch != nil else { return .normal }
+        return LargeStoreRecoveryPolicy.prepareForLaunch(defaults: .standard)
     }()
 
     static var isAutomaticLargeStoreRecoveryEnabled: Bool {
-        automaticLargeStoreRecoveryStoreByteCount != nil
+        !isExplicitLocalRecoveryModeEnabled && largeStoreRecoveryLaunchAction == .recovery
     }
 
-    static let isLocalRecoveryModeEnabled: Bool = {
+    static func requestLargeStoreSyncRetry() {
+        guard isAutomaticLargeStoreRecoveryEnabled else { return }
+        LargeStoreRecoveryPolicy.requestManualRetry(defaults: .standard)
+        logToFile("🔄 [Ensembles] User requested a large-store sync retry on next launch")
+    }
+
+    private static let isExplicitLocalRecoveryModeEnabled: Bool = {
         let environment = ProcessInfo.processInfo.environment
         let arguments = ProcessInfo.processInfo.arguments
         return arguments.contains("--wsp-local-recovery") ||
             environment["WSP_LOCAL_RECOVERY"] == "1" ||
-            UserDefaults.standard.bool(forKey: localRecoveryModeOnNextLaunchKey) ||
-            isAutomaticLargeStoreRecoveryEnabled
+            UserDefaults.standard.bool(forKey: localRecoveryModeOnNextLaunchKey)
     }()
+
+    static var isLocalRecoveryModeEnabled: Bool {
+        isExplicitLocalRecoveryModeEnabled || isAutomaticLargeStoreRecoveryEnabled
+    }
 
     private static var shouldAutoSyncEnsembles: Bool {
         if UserDefaults.standard.bool(forKey: detachLocalEnsemblesBeforeResetOnNextLaunchKey) { return false }
@@ -262,9 +321,10 @@ struct Write_App: App {
         if Write_App.isLocalRecoveryModeEnabled {
             do {
                 let container = try Write_App.makeLocalModelContainer(schema: schema, storeURL: storeURL)
-                if let storeByteCount = Write_App.automaticLargeStoreRecoveryStoreByteCount {
+                if Write_App.isAutomaticLargeStoreRecoveryEnabled,
+                   let storeByteCount = Write_App.largeStoreByteCountAtLaunch {
                     Write_App.logErrorToFile(
-                        "🛟 [Ensembles] Automatic large-store recovery enabled; opening \(storeByteCount) byte local store without sync to avoid iOS memory termination"
+                        "🛟 [Ensembles] Automatic large-store recovery enabled after interrupted retry; opening \(storeByteCount) byte local store without sync"
                     )
                 }
                 #if DEBUG
@@ -280,7 +340,15 @@ struct Write_App: App {
         }
 
         if let storeByteCount = Write_App.largeStoreByteCountAtLaunch {
-            UserDefaults.standard.set(true, forKey: Write_App.largeStoreSyncAttemptInProgressKey)
+            LargeStoreRecoveryPolicy.markSyncAttempt(defaults: .standard)
+            switch Write_App.largeStoreRecoveryLaunchAction {
+            case .automaticRetry:
+                Write_App.logToFile("🔄 [Ensembles] Automatically retrying interrupted large-store sync")
+            case .manualRetry:
+                Write_App.logToFile("🔄 [Ensembles] Retrying large-store sync at user request")
+            case .normal, .recovery:
+                break
+            }
             Write_App.logToFile(
                 "ℹ️ [Ensembles] Monitoring large-store sync attempt for \(storeByteCount) byte local store"
             )
@@ -876,7 +944,7 @@ struct Write_App: App {
     }
 
     static func recordFirstSuccessfulEnsemblesSyncThisLaunch(reason: String) {
-        UserDefaults.standard.removeObject(forKey: largeStoreSyncAttemptInProgressKey)
+        LargeStoreRecoveryPolicy.recordSyncSuccess(defaults: .standard)
         if storeUnregisteredBlockedThisLaunch {
             storeUnregisteredBlockedThisLaunch = false
             logToFile("✅ [Ensembles] Cleared recovered store-unregistered block after successful sync (reason=\(reason))")

@@ -5,26 +5,26 @@ This tutorial walks you through writing a Shakespearean sonnet in Writing Shed P
 [Watch the video](wspvideo:tutorial-1)
 
 **Time**: 20–30 minutes<br>
-**Writing Type**: Poetry<br>
+**Project type**: Poetry<br>
 **Difficulty**: Beginner
 
 ## What You'll Learn
 
-- Creating a Poetry writing
+- Creating a Poetry project
 - Using a form template (Shakespearean Sonnet)
 - Writing with the syllable counter
 - Checking stress patterns and meter
 - Using the rhyme tool
 - Moving a finished poem from Draft to Ready
 
-## Step 1: Create a Poetry Writing
+## Step 1: Create a Poetry Project
 
-1. From the writing list, tap **+**
+1. From the project list, tap **+**
 2. Name it **"Sonnet Practice"**
-3. Select **Poetry** as the writing type
+3. Select **Poetry** as the project type
 4. Tap **Create**
 
-Your writing opens with the standard Poetry folder structure: Poems, Collections, Submissions, Manuscript, Research, and more.
+Your project opens with the standard Poetry folder structure: Poems, Collections, Submissions, Manuscript, Research, and more.
 
 ## Step 2: Create a Poem with a Form Template
 
@@ -140,7 +140,7 @@ Your poem moves from Draft to Ready status, signaling that it's complete.
 
 ## What You've Learned
 
-- Creating a Poetry writing and choosing a form template
+- Creating a Poetry project and choosing a form template
 - Writing with real-time syllable counting
 - Using stress pattern display to check meter
 - Finding rhymes with the rhyme tool

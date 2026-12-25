@@ -16,7 +16,7 @@ The support form automatically includes your device and app version. For faster 
 1. **Description**: What happened, what you expected, or what you want to know
 2. **Steps**: How to reproduce the problem, if there is one
 3. **Frequency**: Whether it happens every time, sometimes, or only once
-4. **Context**: The writing type, file, export, sync, or purchase screen involved
+4. **Context**: The project type, file, export, sync, or purchase screen involved
 5. **Screenshots**: If helpful, mention that you can provide screenshots
 
 ## How to Contact Us
@@ -63,7 +63,7 @@ Helpful feedback includes:
 1. What you would like to change or add
 2. How you would use it
 3. Why it would help your writing workflow
-4. Whether it affects a specific writing type, such as Poetry, Prose, Fiction, or Drama
+4. Whether it affects a specific project type, such as Poetry, Prose, Fiction, or Drama
 
 Every piece of feedback is read. Not every idea can be implemented, but feedback helps shape priorities.
 

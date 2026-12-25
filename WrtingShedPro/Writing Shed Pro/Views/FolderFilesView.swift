@@ -1495,7 +1495,7 @@ struct FolderFilesView: View {
         exportAttributedStrings = attributedStrings
         exportCombinedContent = combinedContent
         // Use the project name for the exported file, not the folder name
-        exportFilename = folder.project?.name ?? folder.name ?? "Writing"
+        exportFilename = folder.project?.name ?? folder.name ?? "Project"
         
         // Show format selection dialog
         showExportFolderMenu = true

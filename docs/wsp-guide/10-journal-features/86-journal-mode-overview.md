@@ -16,7 +16,7 @@ Choose another Writing type when you need folders, filenames, versions, submissi
 
 ## Creating a Journal
 
-1. Choose **Add Writing**.
+1. Choose **Add Project**.
 2. Select **Journal**.
 3. Enter a name.
 4. Confirm or change the year, which defaults to the current year.
@@ -37,7 +37,7 @@ Each entry:
 
 ## Journal Controls
 
-Journals appear in the main Writing list with **Journal** and their year beneath the name. Use the Journal row's options menu for:
+Journals appear in the main Projects list with **Journal** and their year beneath the name. Use the Journal row's options menu for:
 
 - **Show Journal Details**
 - **Page Setup**
@@ -46,7 +46,7 @@ Journals appear in the main Writing list with **Journal** and their year beneath
 - **Select Stylesheet**
 - **Export Journal**
 
-Journal Details contains the Journal name, year, author, and other metadata. Journal deletion, restoration, and permanent deletion use the shared **Deleted Writing** workflow.
+Journal Details contains the Journal name, year, author, and other metadata. Journal deletion, restoration, and permanent deletion use the shared **Project Trash** workflow.
 
 ## Access
 

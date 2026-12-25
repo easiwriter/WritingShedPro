@@ -1,6 +1,6 @@
 # Stylesheet Editor
 
-Every piece of writing in Writing Shed Pro has a stylesheet that defines how text looks. The Stylesheet Editor lets you customize fonts, sizes, colors, and more.
+Every project in Writing Shed Pro has a stylesheet that defines how text looks. The Stylesheet Editor lets you customize fonts, sizes, colors, and more.
 
 ## Understanding Stylesheets
 
@@ -13,8 +13,8 @@ Instead of formatting each paragraph manually, you apply a style. Change the sty
 
 ## Accessing the Stylesheet Editor
 
-1. Open your writing
-2. Go to **Writing Settings**
+1. Open your project
+2. Go to **Project Settings**
 3. Select **Stylesheet**
 4. The Stylesheet Editor opens
 
@@ -141,10 +141,10 @@ This removes all customizations.
 
 ## Exporting Stylesheets
 
-Your stylesheet travels with your writing:
+Your stylesheet travels with your project:
 - Exports include style definitions
 - Other devices see the same formatting
-- Share writing with formatting intact
+- Share projects with formatting intact
 
 ## Best Practices
 

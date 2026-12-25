@@ -14,7 +14,8 @@ struct PublicationFormView: View {
     
     let project: Project
     let publication: Publication? // nil = add, non-nil = edit
-    var onDismiss: (() -> Void)? = nil
+    let initialType: PublicationType?
+    var onDismiss: (() -> Void)?
     
     @Query private var allPublications: [Publication]
     
@@ -32,6 +33,18 @@ struct PublicationFormView: View {
     @State private var errorMessage = ""
     @State private var showingDuplicateWarning = false
     @State private var pendingSaveName: String = ""
+
+    init(
+        project: Project,
+        publication: Publication?,
+        initialType: PublicationType? = nil,
+        onDismiss: (() -> Void)? = nil
+    ) {
+        self.project = project
+        self.publication = publication
+        self.initialType = initialType
+        self.onDismiss = onDismiss
+    }
     
     var isEditing: Bool { publication != nil }
     
@@ -208,8 +221,12 @@ struct PublicationFormView: View {
                 return Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: dayBefore) ?? dayBefore
             }()
         } else {
-            // Creating new publication - set default type for project
-            selectedType = availableTypes.first ?? .other
+            // Creating new publication - use the type of the list it was opened from.
+            if let initialType, availableTypes.contains(initialType) {
+                selectedType = initialType
+            } else {
+                selectedType = availableTypes.first ?? .other
+            }
             let dayBefore = Calendar.current.date(byAdding: .day, value: -1, to: deadline) ?? deadline
             reminderDate = Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: dayBefore) ?? dayBefore
         }
@@ -294,6 +311,8 @@ struct PublicationFormView: View {
             #if DEBUG
             print("[PublicationFormView] Error saving publication: \(error)")
             #endif
+            errorMessage = error.localizedDescription
+            showingError = true
         }
     }
 

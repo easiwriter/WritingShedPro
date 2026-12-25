@@ -1,10 +1,10 @@
 # Prose Mode Overview
 
-Prose is the most flexible writing type in Writing Shed Pro. It is designed for essays, articles, blog posts, technical documentation, and work that does not require the specialized tools of Poetry, Fiction, or Drama.
+Prose is the most flexible project type in Writing Shed Pro. It is designed for essays, articles, blog posts, technical documentation, and work that does not require the specialized tools of Poetry, Fiction, or Drama.
 
-## When to Use Prose Writing
+## When to Use Prose Projects
 
-Choose a Prose writing when writing:
+Choose a Prose project when writing:
 - Essays and academic papers
 - Blog posts and articles
 - Personal journals and diaries
@@ -12,9 +12,9 @@ Choose a Prose writing when writing:
 - Business documents
 - Any general-purpose writing
 
-## Prose Writing Structure
+## Prose Project Structure
 
-When you create a Prose writing, you get these folders:
+When you create a Prose project, you get these folders:
 
 | Folder | Purpose |
 |--------|---------|
@@ -30,7 +30,7 @@ When you create a Prose writing, you get these folders:
 | **Trash** | Deleted files (recoverable until emptied) |
 
 ### The Prose Folder
-Like other writing types, Prose uses **workflow status** (Draft, Ready, Set Aside, Published) on files rather than separate status folders. In Prose, files live in a single **Prose** folder.
+Like other project types, Prose uses **workflow status** (Draft, Ready, Set Aside, Published) on files rather than separate status folders. In Prose, files live in a single **Prose** folder.
 
 ## Workflow Status
 
@@ -58,7 +58,7 @@ At the top of the file list, tap status tabs to filter:
 
 ## Sections
 
-Sections let you organize files into logical groups within a Prose writing.
+Sections let you organize files into logical groups within a Prose project.
 
 ### What Are Sections?
 Sections are like chapters or parts—they group related files together:
@@ -90,7 +90,7 @@ See [Working with Sections](52-working-with-sections.md) for detailed instructio
 ### Flexible Organization
 - No enforced structure—organize however works for you
 - Files can be ordered manually or sorted alphabetically
-- Optional section grouping for larger writing
+- Optional section grouping for larger projects
 
 ### Full Text Formatting
 - All text styles (headings, body, captions, etc.)
@@ -104,11 +104,11 @@ See [Working with Sections](52-working-with-sections.md) for detailed instructio
 - Batch export multiple files at once
 
 ### Search and Replace
-- Search across all files in the writing
+- Search across all files in the project
 - Find and replace with preview
 - Regular expression support
 
-## Prose vs. Other Writing Types
+## Prose vs. Other Project Types
 
 | Feature | Prose | Poetry | Fiction | Drama |
 |---------|-------|--------|---------|-------|
@@ -124,8 +124,8 @@ See [Working with Sections](52-working-with-sections.md) for detailed instructio
 ### Start Writing First
 Don't worry about organization initially. Create files, write content, then organize later.
 
-### Use Sections for Larger Writing
-If your writing has 10+ files, consider grouping them into sections.
+### Use Sections for Larger Projects
+If your project has 10+ files, consider grouping them into sections.
 
 ### Leverage Workflow Status
 Use Draft → Ready → Published to track progress. Filter by status to focus on current work.
@@ -137,7 +137,7 @@ Export finished work to PDF or other formats for backup and sharing.
 - [Working with Sections](52-working-with-sections.md)
 - [File Organization](53-file-organization.md)
 - [Manuscript and Export](54-manuscript-and-export.md)
-- [Writing Types Overview](../4-projects/31-project-types-overview.md)
+- [Project Types Overview](../4-projects/31-project-types-overview.md)
 - [The Editor](../5-writing/41-the-editor.md)
 
 ---

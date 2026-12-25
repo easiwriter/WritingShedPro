@@ -189,7 +189,7 @@ struct FolderListView: View {
 
     private func publicationDestination(for folderName: String) -> AnyView? {
         guard let publicationType = publicationTypeForFolder(folderName) else { return nil }
-        return AnyView(PublicationsListView(project: project, publicationType: publicationType).id(projectContentRefreshID))
+        return AnyView(PublicationsListView(project: project, publicationType: publicationType))
     }
 
     private func standardFolderDestination(for folderName: String, folder: Folder) -> AnyView? {

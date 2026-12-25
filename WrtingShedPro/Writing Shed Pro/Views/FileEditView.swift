@@ -1047,10 +1047,7 @@ struct FileEditView: View {
             }
         }
         
-        // Section marking menu (poetry projects only)
-        if isPoetryProject {
-            sectionMarkingMenu
-        }
+        sectionMarkingMenu
         
         Divider()
         
@@ -1706,9 +1703,7 @@ struct FileEditView: View {
                 }
             }
 
-            if isPoetryProject {
-                sectionMarkingMenu
-            }
+            sectionMarkingMenu
 
             Divider()
 
@@ -1721,7 +1716,7 @@ struct FileEditView: View {
         .accessibilityLabel("fileEdit.insertMenu.accessibility")
     }
     
-    /// Menu for marking text sections in poetry files
+    /// Menu for marking text sections
     /// Marked sections are excluded from poetry analysis and shown in grey
     @ViewBuilder
     private var sectionMarkingMenu: some View {
@@ -7383,7 +7378,7 @@ struct FileEditView: View {
             #if DEBUG
             print("❌ Could not find project for file")
             #endif
-            printErrorMessage = "Unable to find writing"
+            printErrorMessage = "Unable to find project"
             showPrintError = true
             return
         }

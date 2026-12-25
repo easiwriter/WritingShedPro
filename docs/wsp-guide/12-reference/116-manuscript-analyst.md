@@ -22,7 +22,7 @@ The First Reading is deliberately readerly rather than clinical. A quiet, conver
 
 ### Second Reading
 
-The Second Reading looks more closely at the elements that genuinely shape the piece. Depending on the writing type and the submitted text, it may discuss:
+The Second Reading looks more closely at the elements that genuinely shape the piece. Depending on the project type and the submitted text, it may discuss:
 
 - Voice, tone, diction, and clarity
 - Structure, pacing, lineation, or scene movement
@@ -36,9 +36,9 @@ Each section can include a source location, close reading, something worth prese
 
 The Second Reading ends with an overall assessment of the piece's distinctive qualities and, where appropriate, its most important revision priority.
 
-### Adapting to the Writing Type
+### Adapting to the Project type
 
-The Analyst changes its emphasis to suit the writing:
+The Analyst changes its emphasis to suit the project:
 
 - **Poetry**: voice, imagery, diction, line breaks, rhythm, sound, form, restraint, and emotional coherence
 - **Prose**: clarity, organisation, transitions, exposition, voice, and reader engagement

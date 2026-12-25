@@ -3,13 +3,13 @@
 A verse novel tells a story through poetry — combining the narrative arc of fiction with the precision and rhythm of verse. This tutorial shows you how to use Writing Shed Pro's Verse Novel mode to plan, write, and assemble one.
 
 **Time**: 30–40 minutes<br>
-**Writing Type**: Fiction (Verse Novel)<br>
+**Project type**: Fiction (Verse Novel)<br>
 **Difficulty**: Intermediate<br>
 **Prerequisites**: Familiarity with Poetry editing tools (see [Tutorial: Your First Poem](131-tutorial-first-poem.md))
 
 ## What You'll Learn
 
-- Creating a Verse Novel writing
+- Creating a Verse Novel project
 - Understanding the Books → Episodes hierarchy
 - Writing episodes using the poetry editor
 - Organizing episodes into books
@@ -25,16 +25,16 @@ In Writing Shed Pro, a verse novel uses:
 - **Episodes** instead of scenes (each episode is a poem or verse passage)
 - **The poetry editor** with syllable counting, stress analysis, and rhyme tools
 
-## Step 1: Create a Verse Novel Writing
+## Step 1: Create a Verse Novel Project
 
-1. From the writing list, tap **+**
+1. From the project list, tap **+**
 2. Name it **"Salt Roads"**
-3. Select **Fiction** as the writing type
+3. Select **Fiction** as the project type
 4. Choose **Verse Novel** as the fiction class
 5. Optionally select a story structure (or leave as Freeform)
 6. Tap **Create**
 
-The writing opens with Verse Novel folders: Episodes (instead of Scenes), Books (instead of Chapters), Plot Elements, Characters, Locations, and more.
+The project opens with Verse Novel folders: Episodes (instead of Scenes), Books (instead of Chapters), Plot Elements, Characters, Locations, and more.
 
 ## Step 2: Understand the Structure
 
@@ -200,7 +200,7 @@ The poetry formatting is preserved in the export — line breaks, stanza spacing
 
 ## What You've Learned
 
-- Creating a Verse Novel writing (Fiction with poetry tools)
+- Creating a Verse Novel project (Fiction with poetry tools)
 - The Books → Episodes hierarchy
 - Writing episodes with the poetry editor's full toolkit
 - Organizing episodes into books with meaningful order

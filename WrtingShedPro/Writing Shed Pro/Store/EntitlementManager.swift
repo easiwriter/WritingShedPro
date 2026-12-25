@@ -1012,7 +1012,7 @@ enum UpgradePromptReason {
     var title: String {
         switch self {
         case .projectLimit:
-            return "Writing Limit Reached"
+            return "Project Limit Reached"
         case .journalLimit:
             return NSLocalizedString("journal.upgrade.title", comment: "Journal limit upgrade title")
         case .fileLimit:

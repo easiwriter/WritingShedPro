@@ -4,15 +4,15 @@ Solutions to common issues in Writing Shed Pro.
 
 ## Sync Issues
 
-Writing Shed Pro keeps your writing in sync across all your devices using iCloud. Sync happens automatically in the background — you don't need to do anything to keep devices up to date. Most sync delays resolve on their own within a few minutes.
+Writing Shed Pro keeps your projects in sync across all your devices using iCloud. Sync happens automatically in the background — you don't need to do anything to keep devices up to date. Most sync delays resolve on their own within a few minutes.
 
 ### How Sync Works
 
-When you create or edit a piece of writing on one device, the changes are uploaded to iCloud. Your other devices download those changes when they are online and the app is running (or shortly after you open it). There is no manual sync button you need to press in normal use.
+When you create or edit a project on one device, the changes are uploaded to iCloud. Your other devices download those changes when they are online and the app is running (or shortly after you open it). There is no manual sync button you need to press in normal use.
 
 Because iCloud is a cloud service, sync speed depends on your internet connection, Apple's servers, and how much has changed. After a long period offline, a device may take several minutes to catch up.
 
-### Writing or Changes Not Appearing on Another Device
+### Projects or Changes Not Appearing on Another Device
 
 **Before troubleshooting**: Wait at least 5–10 minutes with the app open and a good Wi-Fi connection. Most delays resolve on their own.
 
@@ -29,20 +29,20 @@ If changes still don't appear:
 
 If normal steps haven't helped, go to **Settings → Contact Support**. Describe which devices are affected, which device has the most complete copy of your writing, and approximately when the problem began. Do not delete or reinstall the app on any device unless support advises you to do so.
 
-### A Writing Disappeared
+### A Project Disappeared
 
-If a piece of writing that existed on one device doesn't appear on another:
+If a project that existed on one device doesn't appear on another:
 
-1. Scroll through the full writing list — it may have moved.
-2. Check the Trash within the app (swipe left on a piece of writing or use the writing menu).
-3. Wait a few minutes and check again — the writing may still be syncing.
+1. Scroll through the full project list — it may have moved.
+2. Check the Trash within the app (swipe left on a project or use the writing menu).
+3. Wait a few minutes and check again — the project may still be syncing.
 4. Go to **Settings → Contact Support** if the writing is still missing.
 
 When contacting support, identify the device that still has the most complete copy of the writing.
 
-### Duplicate Writing Appearing
+### Duplicate Projects Appearing
 
-Occasionally iCloud can deliver the same writing twice during a sync catch-up. Writing Shed Pro detects and removes true duplicates automatically. If you see duplicates:
+Occasionally iCloud can deliver the same project twice during a sync catch-up. Writing Shed Pro detects and removes true duplicates automatically. If you see duplicates:
 
 1. Wait a few minutes — automatic deduplication usually runs within a minute or two of opening the app.
 2. Force-quit and reopen the app to trigger deduplication immediately.
@@ -54,7 +54,7 @@ iCloud limits how often apps can send updates when a large volume of changes is 
 
 ### After Reinstalling the App
 
-After reinstalling Writing Shed Pro, your writing re-import from iCloud automatically when you open the app. This can take several minutes depending on how much data you have. Keep the app in the foreground with a good Wi-Fi connection while the import completes.
+After reinstalling Writing Shed Pro, your projects re-import from iCloud automatically when you open the app. This can take several minutes depending on how much data you have. Keep the app in the foreground with a good Wi-Fi connection while the import completes.
 
 If writing is missing after 10–15 minutes:
 
@@ -83,7 +83,7 @@ To avoid conflicts in future, wait for the sync indicator to clear before switch
 2. Restart the app
 3. Restart your device
 4. Check available storage space
-5. Large writing may need more time
+5. Large projects may need more time
 
 ### App Crashes
 
@@ -232,7 +232,7 @@ To avoid conflicts in future, wait for the sync indicator to clear before switch
 
 **Solutions**:
 1. Check Film vs Stage setting
-2. Settings are per-writing
+2. Settings are per-project
 3. Toggle and toggle back if stuck
 
 ## Recovery

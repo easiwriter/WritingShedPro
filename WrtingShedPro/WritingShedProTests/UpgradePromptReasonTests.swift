@@ -120,7 +120,7 @@ final class UpgradePromptReasonTests: XCTestCase {
     }
     
     func testTitlesAreDistinct() {
-        XCTAssertEqual(UpgradePromptReason.projectLimit(projectType: .prose).title, "Writing Limit Reached")
+        XCTAssertEqual(UpgradePromptReason.projectLimit(projectType: .prose).title, "Project Limit Reached")
         XCTAssertEqual(UpgradePromptReason.fileLimit(projectType: .prose).title, "File Limit Reached")
         XCTAssertEqual(UpgradePromptReason.exportBlocked(projectType: .prose).title, "Export Unavailable")
         XCTAssertEqual(UpgradePromptReason.printBlocked(projectType: .prose).title, "Print Unavailable")
