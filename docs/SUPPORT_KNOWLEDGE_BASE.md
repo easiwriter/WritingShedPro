@@ -8,17 +8,27 @@ Extracted from the in-app user guide. For use by support agents answering user q
 
 - **Writing Shed Pro** is a professional creative writing app for iPhone, iPad, and Mac (Mac Catalyst).
 - **System requirements**: iOS 17+, iPadOS 17+, macOS 14 (Sonoma)+.
-- **Purchase model**: Core app access is a one-time in-app purchase by project type. The optional Manuscript Analyst feature is a separate monthly subscription.
+- **Purchase model**: In version 24, multiple Blank projects are free. Journal, Poetry, Fiction, Drama, and Prose Studios are separate one-time purchases. Manuscript Analyst is a separate subscription.
 - **Universal**: Same app across iPhone, iPad, and Mac. UI adapts to each platform.
 - **Data storage**: All projects stored in iCloud Drive. Auto-save. Works offline (changes queue for sync).
 - **Privacy**: The developer does not read, analyze, or share user content. Diagnostic logs never contain document content.
+
+### Version 24 Purchases and Access
+- **Free writing**: Create multiple Blank projects with unlimited files. Edit, print, export, and import Blank projects for free. There is no core app trial or time limit.
+- **Studio purchases**: Journal Studio, Poetry Studio, Fiction Studio, Drama Studio, and Prose Studio are separate one-time purchases. Each allows unlimited journals or projects of its type.
+- **Project creation and import**: Creating or importing a Poetry, Fiction, Drama, or Prose project requires the matching Studio. This includes WSP and Scrivener project imports. Converting a Blank project to a specialised type also requires that Studio.
+- **Journal creation and import**: Creating or importing a Journal requires Journal Studio, including Day One imports and WSP Journal backup restores.
+- **Existing writing**: Existing projects and Journals remain available to edit, print, and export without purchasing their Studio.
+- **Previous purchases**: Previous Writer purchases unlock their corresponding Studios. Existing All-in Bundle or Full Access purchases unlock all five Studios, including Journal Studio. These all-in-one products are not sold in version 24.
+- **Restore purchases**: In the Store, choose Restore Purchases using the same Apple Account used for the original purchase. Restoring does not charge again.
+- **Pricing**: Refer users to the App Store for current Studio and subscription prices in their region. Older app versions may have different access rules.
 
 ### Manuscript Analyst (Optional Add-On)
 - **What it is**: AI-powered editorial feedback service for Writing Shed Pro content.
 - **What it does**: Reviews one file or an assembled manuscript and returns categorized suggestions (with severity, observation, suggestion, and rationale).
 - **What it does not do**: It does not auto-edit or rewrite user text.
 - **Coverage**: Poetry, Prose, Fiction, Drama, and Verse Novel with project-type-aware review profiles.
-- **Subscription**: Separate subscription from core app purchase. In current UI: first month free, then $5.99/month.
+- **Subscription**: Separate subscription requiring at least one Studio, Full Access, or All-in Bundle. The App Store shows the current price and any eligible introductory offer.
 - **Exact button location**:
   - iPad/Mac editor: tap **Analyze** (text magnifying-glass icon) in the top-right toolbar.
   - iPhone editor: tap **...** (ellipsis) then tap **Analyze**.
@@ -73,7 +83,7 @@ Writing Shed Pro supports Prose, Poetry, Fiction, Drama, Blank Writing, and Jour
 - **Page setup**: Supports paper, margins, headers, footers, and page breaks between entries. Timeline Page Preview and Print use the same assembled content.
 - **Writing-list menu**: Includes Journal Details, Page Setup, whole-Journal Search and Replace, whole-Journal spelling, Select Stylesheet, and Export Journal.
 - **Deletion**: Uses the shared **Deleted Writing** workflow for restore and permanent deletion.
-- **Access**: Creation, import, and editing require an active trial, qualifying legacy access, or Full Access. Existing Journals remain readable after access expires.
+- **Access**: In version 24, Journal Studio, an existing All-in Bundle, or Full Access is required to create or import Journals. Existing Journals remain available to edit, print, and export without Journal Studio.
 
 ### Importing Journals from Day One
 1. Open **Settings**.
@@ -778,8 +788,10 @@ Access: Main screen → Settings (gear icon)
 - **New device?** Sign into iCloud with same Apple ID. Install app. Projects appear.
 
 ### Purchase
-- **Free trial?** Check App Store for current offerings.
-- **Subscription?** Check App Store for current pricing.
+- **Free trial?** Version 24 has no core app trial. Blank projects are free without a time limit.
+- **One-time purchase?** Purchase the matching Studio to create or import its specialised projects or Journals. Existing projects and Journals remain available to edit, print, and export.
+- **Subscription?** Manuscript Analyst is a separate subscription requiring a Studio or an existing all-in-one purchase. Check the App Store for current pricing and eligibility for an introductory offer.
+- **Restore previous purchases?** Choose Restore Purchases in the Store using the same Apple Account. Previous Writer purchases unlock their matching Studios; All-in Bundle and Full Access unlock all five.
 - **Refund?** Contact Apple for App Store refunds.
 
 ### Support

@@ -16,6 +16,45 @@ import {
     salesRangeTimestampRange,
     salesRangeTimestampRangeEndingOn,
 } from "../src/sales-ranges.mjs";
+import { PRODUCT_SALE_TYPES, TRIAL_PRODUCT_ID } from "../src/sales-products.mjs";
+
+test("recognizes all Studio transactions while retaining legacy product types", () => {
+    const studios = [
+        ["com.writingshedpro.prosewriter", "prose"],
+        ["com.writingshedpro.poetrywriter", "poetry"],
+        ["com.writingshedpro.fictionwriter", "fiction"],
+        ["com.writingshedpro.dramawriter", "drama"],
+        ["com.writingshedpro.journals", "journal"],
+    ];
+    for (const [productID, type] of studios) {
+        assert.equal(PRODUCT_SALE_TYPES.get(productID), type);
+    }
+    assert.equal(PRODUCT_SALE_TYPES.get("com.writingshedpro.allinbundle"), "bundle");
+    assert.equal(PRODUCT_SALE_TYPES.get("com.writingshedpro.fullaccess"), "fullAccess");
+    assert.equal(PRODUCT_SALE_TYPES.get(TRIAL_PRODUCT_ID), "trial");
+    assert.equal(PRODUCT_SALE_TYPES.get("unrelated.app.sku"), undefined);
+});
+
+test("includes Studio purchases and refunds in Apple reports", () => {
+    const report = [
+        "SKU\tUnits\tProduct Type Identifier",
+        "com.writingshedpro.prosewriter\t1\tIA1",
+        "com.writingshedpro.poetrywriter\t2\tIA1",
+        "com.writingshedpro.fictionwriter\t3\tIA1",
+        "com.writingshedpro.dramawriter\t4\tIA1",
+        "com.writingshedpro.journals\t5\tIA1",
+        "com.writingshedpro.journals\t-2\tIA1",
+        `${TRIAL_PRODUCT_ID}\t10\tIA1`,
+    ].join("\n");
+
+    assert.deepEqual(summarizeSalesReport(report), [
+        { productID: "com.writingshedpro.prosewriter", purchases: 1, refunds: 0 },
+        { productID: "com.writingshedpro.poetrywriter", purchases: 2, refunds: 0 },
+        { productID: "com.writingshedpro.fictionwriter", purchases: 3, refunds: 0 },
+        { productID: "com.writingshedpro.dramawriter", purchases: 4, refunds: 0 },
+        { productID: "com.writingshedpro.journals", purchases: 5, refunds: 2 },
+    ]);
+});
 
 test("summarizes Writing Shed purchases and refunds by product SKU", () => {
     const report = [

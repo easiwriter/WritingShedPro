@@ -1,3 +1,5 @@
+import { REPORT_PRODUCT_IDS } from "./sales-products.mjs";
+
 const APP_STORE_CONNECT_BASE_URL = "https://api.appstoreconnect.apple.com";
 const WRITING_SHED_PRO_APPLE_ID = "6747890719";
 const APP_DOWNLOAD_PRODUCT_TYPES = new Set([
@@ -9,16 +11,6 @@ const APP_DOWNLOAD_PRODUCT_TYPES = new Set([
     "1EU",
     "F1",
 ]);
-const REPORT_PRODUCT_IDS = new Set([
-    "com.writingshedpro.prosewriter",
-    "com.writingshedpro.poetrywriter",
-    "com.writingshedpro.fictionwriter",
-    "com.writingshedpro.dramawriter",
-    "com.writingshedpro.allinbundle",
-    "com.writingshedpro.fullaccess",
-    "com.writingshedpro.manuscriptanalyst",
-]);
-
 export class AppStoreConnectError extends Error {
     constructor(status, message) {
         super(message);

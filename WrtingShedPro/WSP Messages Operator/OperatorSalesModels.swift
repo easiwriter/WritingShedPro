@@ -1,5 +1,22 @@
 import Foundation
 
+private enum OperatorProductNames {
+    static func displayName(for productID: String) -> String {
+        switch productID {
+        case "com.writingshedpro.prosewriter": return "Prose Studio"
+        case "com.writingshedpro.poetrywriter": return "Poetry Studio"
+        case "com.writingshedpro.fictionwriter": return "Fiction Studio"
+        case "com.writingshedpro.dramawriter": return "Drama Studio"
+        case "com.writingshedpro.journals": return "Journal Studio"
+        case "com.writingshedpro.allinbundle": return "All-in Bundle"
+        case "com.writingshedpro.trial10day": return "10-day Trial"
+        case "com.writingshedpro.fullaccess": return "Full Access"
+        case "com.writingshedpro.manuscriptanalyst": return "Manuscript Analyst"
+        default: return productID
+        }
+    }
+}
+
 enum OperatorSalesRange: String, CaseIterable, Hashable, Identifiable {
     case oneDay = "1d"
     case sevenDays = "7d"
@@ -32,10 +49,11 @@ struct OperatorSalesRecord: Identifiable, Codable, Equatable {
 
     var displayName: String {
         switch projectType {
-        case "prose": return "Prose"
-        case "poetry": return "Poetry"
-        case "fiction": return "Fiction"
-        case "drama": return "Drama"
+        case "prose": return "Prose Studio"
+        case "poetry": return "Poetry Studio"
+        case "fiction": return "Fiction Studio"
+        case "drama": return "Drama Studio"
+        case "journal": return "Journal Studio"
         case "bundle": return "All-in Bundle"
         case "trial": return "Unconverted Trials"
         case "convertedTrial": return "Converted Trials"
@@ -51,11 +69,12 @@ struct OperatorSalesRecord: Identifiable, Codable, Equatable {
         case "poetry": return 1
         case "fiction": return 2
         case "drama": return 3
-        case "bundle": return 4
-        case "trial": return 5
-        case "convertedTrial": return 6
-        case "fullAccess": return 7
-        case "manuscriptAnalyst": return 8
+        case "journal": return 4
+        case "bundle": return 5
+        case "trial": return 6
+        case "convertedTrial": return 7
+        case "fullAccess": return 8
+        case "manuscriptAnalyst": return 9
         default: return 99
         }
     }
@@ -124,16 +143,7 @@ struct OperatorAppleSalesRecord: Identifiable, Codable, Equatable {
     var id: String { productID }
 
     var displayName: String {
-        switch productID {
-        case "com.writingshedpro.prosewriter": return "Prose Writer"
-        case "com.writingshedpro.poetrywriter": return "Poetry Writer"
-        case "com.writingshedpro.fictionwriter": return "Fiction Writer"
-        case "com.writingshedpro.dramawriter": return "Drama Writer"
-        case "com.writingshedpro.allinbundle": return "All-in Bundle"
-        case "com.writingshedpro.fullaccess": return "Full Access"
-        case "com.writingshedpro.manuscriptanalyst": return "Manuscript Analyst"
-        default: return productID
-        }
+        OperatorProductNames.displayName(for: productID)
     }
 
     var netPurchases: Int {
@@ -188,17 +198,7 @@ struct OperatorVerificationFailure: Identifiable, Codable, Equatable {
     }
 
     var productDisplayName: String {
-        switch productID {
-        case "com.writingshedpro.prosewriter": return "Prose Writer"
-        case "com.writingshedpro.poetrywriter": return "Poetry Writer"
-        case "com.writingshedpro.fictionwriter": return "Fiction Writer"
-        case "com.writingshedpro.dramawriter": return "Drama Writer"
-        case "com.writingshedpro.allinbundle": return "All-in Bundle"
-        case "com.writingshedpro.trial10day": return "10-day Trial"
-        case "com.writingshedpro.fullaccess": return "Full Access"
-        case "com.writingshedpro.manuscriptanalyst": return "Manuscript Analyst"
-        default: return productID
-        }
+        OperatorProductNames.displayName(for: productID)
     }
 
     var categoryDisplayName: String {

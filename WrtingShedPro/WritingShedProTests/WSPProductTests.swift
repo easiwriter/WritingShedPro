@@ -17,7 +17,7 @@ final class WSPProductTests: XCTestCase {
         XCTAssertEqual(WSPProduct.poetryWriter.rawValue, "com.writingshedpro.poetrywriter")
         XCTAssertEqual(WSPProduct.fictionWriter.rawValue, "com.writingshedpro.fictionwriter")
         XCTAssertEqual(WSPProduct.dramaWriter.rawValue, "com.writingshedpro.dramawriter")
-        XCTAssertEqual(WSPProduct.journalStudio.rawValue, "com.writingshedpro.journalstudio")
+        XCTAssertEqual(WSPProduct.journalStudio.rawValue, "com.writingshedpro.journals")
         XCTAssertEqual(WSPProduct.allInBundle.rawValue, "com.writingshedpro.allinbundle")
         XCTAssertEqual(WSPProduct.tenDayTrial.rawValue, "com.writingshedpro.trial10day")
         XCTAssertEqual(WSPProduct.fullAccess.rawValue, "com.writingshedpro.fullaccess")

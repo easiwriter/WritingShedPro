@@ -17,7 +17,7 @@ enum WSPProduct: String, CaseIterable, Identifiable {
     case poetryWriter = "com.writingshedpro.poetrywriter"
     case fictionWriter = "com.writingshedpro.fictionwriter"
     case dramaWriter = "com.writingshedpro.dramawriter"
-    case journalStudio = "com.writingshedpro.journalstudio"
+    case journalStudio = "com.writingshedpro.journals"
     case allInBundle = "com.writingshedpro.allinbundle"
     case tenDayTrial = "com.writingshedpro.trial10day"
     case fullAccess = "com.writingshedpro.fullaccess"

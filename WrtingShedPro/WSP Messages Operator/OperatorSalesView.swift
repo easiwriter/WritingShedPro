@@ -101,7 +101,7 @@ struct OperatorSalesView: View {
                 } header: {
                     Text("Apple Purchases & Refunds")
                 } footer: {
-                    Text("Authoritative Sales and Trends reports from Apple. Purchases and refunds are shown separately. Apple publishes daily reports the following day.")
+                    Text("Authoritative Sales and Trends reports from Apple. Studio totals include earlier Writer purchases using the same product IDs. Purchases and refunds are shown separately. Apple publishes daily reports the following day.")
                 }
 
                 Section {
@@ -121,12 +121,12 @@ struct OperatorSalesView: View {
                             .foregroundStyle(.secondary)
                     }
                 } header: {
-                    Text("Free Trials")
+                    Text("Legacy Free Trials")
                 } footer: {
                     if service.trialMetrics?.isPartial == true {
-                        Text("Partial lifecycle coverage: trial starts, scheduled ends, conversions and period-end activity also use verified StoreKit trial transactions. Observed expiries are available only from 9 November 2026.")
+                        Text("Historical data: version 24 has no core app trial. Partial lifecycle coverage also uses verified StoreKit trial transactions; observed expiries are available only from 9 November 2026.")
                     } else {
-                        Text("Trial totals combine verified StoreKit transactions with anonymous lifecycle reports without double-counting. No Apple ID or personal information is collected.")
+                        Text("Historical data: version 24 has no core app trial. Totals combine verified StoreKit transactions with anonymous lifecycle reports without double-counting.")
                     }
                 }
 
@@ -140,9 +140,9 @@ struct OperatorSalesView: View {
                         }
                     }
                 } header: {
-                    Text("Trial Activation Funnel")
+                    Text("Legacy Trial Activation Funnel")
                 } footer: {
-                    Text("Each row counts anonymous participants whose trial started in the selected range and who reached that stage. Events contain no writing, filenames, Apple ID, or personal information.")
+                    Text("Historical trial participants who reached each stage. Version 24 does not report a core trial funnel. Events contain no writing, filenames, Apple ID, or personal information.")
                 }
 
                 Section {

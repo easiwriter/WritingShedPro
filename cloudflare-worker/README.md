@@ -164,8 +164,11 @@ verification marks the row resolved. The authenticated
 Messages Operator sales screen. `DELETE /api/admin/sales/verification-failures`
 clears these diagnostic rows without deleting sales.
 
-The sales event table is idempotent by StoreKit transaction ID. Legacy module
-and Manuscript Analyst purchases retain their existing monthly totals. StoreKit
+The sales event table is idempotent by StoreKit transaction ID. Poetry, Fiction,
+Drama, Prose and Journal Studio purchases are reported by type. The four
+pre-existing Writer product IDs are shared with their corresponding Studios,
+so their totals also include earlier Writer purchases. Manuscript Analyst and
+legacy all-in-one purchases remain separately reported. Historical StoreKit
 trial product cohorts are reported as:
 
 - `trial`: trials activated in the selected month that have not converted.
@@ -179,7 +182,8 @@ received before server verification was introduced is excluded. Device totals
 can still be lower when customers have not launched a version containing the
 reporter.
 
-Automatic free trials are reported separately from StoreKit. The admin response
+Historical automatic free trials are reported separately from StoreKit. Version
+24 has no core app trial and does not report a new core trial funnel. The admin response
 includes starts, scheduled 10-day ends, expiries observed when the app is opened,
 Full Access conversions, and trials active at the end of the selected period.
 Scheduled ends do not imply that the customer reopened the app.
@@ -201,15 +205,17 @@ npx wrangler secret put APP_STORE_CONNECT_VENDOR_NUMBER
 ```
 
 The scheduled Worker task imports the previous day's report. The operator's
-**Sync Apple Reports** button calls
-`POST /api/admin/sales/apple-sync?month=YYYY-MM` to backfill or refresh all
-published daily reports in a selected month. Refund units are stored and shown
-separately rather than silently subtracted from purchases.
+**Sync Apple Reports** button refreshes the selected rolling range, including
+previously imported days. Use it after deploying a new product mapping to
+backfill any Journal Studio purchases and refunds omitted by earlier imports.
+Refund units are stored and shown separately rather than silently subtracted
+from purchases.
 
 `ensureSalesTables` adds the nullable conversion columns to an existing D1
 database on first use. Apply the schema command when creating a fresh database.
-Deploy the Worker before releasing the app version that reports trial and Full
-Access products:
+Deploy the Worker before releasing the app version that reports Journal Studio
+purchases; otherwise its device reports will be rejected and Apple reports
+will omit that product:
 
 ```bash
 npm run messages:deploy

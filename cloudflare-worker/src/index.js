@@ -35,6 +35,11 @@ import {
 } from "./sales-ranges.mjs";
 import { buildAnalystReadingStyleGuidance } from "./analyst-reading-style.mjs";
 import { createChatCompletionBody, resolveLLMModel } from "./llm-config.mjs";
+import {
+    FULL_ACCESS_PRODUCT_ID,
+    PRODUCT_SALE_TYPES,
+    TRIAL_PRODUCT_ID,
+} from "./sales-products.mjs";
 
 // In-memory rate limiting (per-worker instance). For production with
 // multiple edge locations, consider Cloudflare KV or Rate Limiting rules.
@@ -56,19 +61,6 @@ const TUTORIAL_VIDEO_ORDER_KEY = "tutorials/_order.json";
 const MAX_SINGLE_UPLOAD_BYTES = 95 * 1024 * 1024;
 const DEFAULT_MULTIPART_PART_SIZE_BYTES = 20 * 1024 * 1024;
 
-const PRODUCT_SALE_TYPES = new Map([
-    ["com.writingshedpro.prosewriter", "prose"],
-    ["com.writingshedpro.poetrywriter", "poetry"],
-    ["com.writingshedpro.fictionwriter", "fiction"],
-    ["com.writingshedpro.dramawriter", "drama"],
-    ["com.writingshedpro.allinbundle", "bundle"],
-    ["com.writingshedpro.trial10day", "trial"],
-    ["com.writingshedpro.fullaccess", "fullAccess"],
-    ["com.writingshedpro.manuscriptanalyst", "manuscriptAnalyst"],
-]);
-
-const TRIAL_PRODUCT_ID = "com.writingshedpro.trial10day";
-const FULL_ACCESS_PRODUCT_ID = "com.writingshedpro.fullaccess";
 const TRIAL_TELEMETRY_STARTED_AT = Date.UTC(2026, 10, 9);
 
 const ALLOWED_ANALYSIS_MODES = new Set(["file", "manuscript"]);
