@@ -428,6 +428,7 @@ struct OnboardingView: View {
     let onSkip: () -> Void
     let onCreate: (OnboardingDefaults, String, String) throws -> Void
     @State private var showQuickStartGuide = false
+    @State private var upgradePromptReason: UpgradePromptReason?
 
     var body: some View {
         NavigationStack {
@@ -468,6 +469,9 @@ struct OnboardingView: View {
         .interactiveDismissDisabled(coordinator.isCreating)
         .sheet(isPresented: $showQuickStartGuide) {
             HTMLManualView(section: "13-quick-start-guide")
+        }
+        .upgradePrompt(reason: $upgradePromptReason) {
+            createProjectAndFile()
         }
         .onAppear {
             recordFunnelEvent(.onboardingViewed)
@@ -713,6 +717,8 @@ struct OnboardingView: View {
             try onCreate(defaults, coordinator.projectName, coordinator.fileName)
             recordFunnelEvent(.onboardingCompleted)
             recordFunnelEvent(.starterProjectCreated)
+        } catch OnboardingCreationError.projectLimit(let type) {
+            upgradePromptReason = .projectLimit(projectType: type)
         } catch {
             coordinator.errorMessage = error.localizedDescription
             coordinator.showError = true

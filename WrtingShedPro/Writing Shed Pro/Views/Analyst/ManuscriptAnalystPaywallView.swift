@@ -12,8 +12,7 @@ struct ManuscriptAnalystPaywallView: View {
     var onSubscribe: (() -> Void)?
 
     private var requiresFullAccess: Bool {
-        EntitlementManager.shared.purchaseModel == .trialAndFullAccess
-            && !EntitlementManager.shared.hasFullAccess
+        !EntitlementManager.shared.canPurchaseManuscriptAnalyst
     }
 
     private var purchaseErrorPresented: Binding<Bool> {
@@ -32,7 +31,7 @@ struct ManuscriptAnalystPaywallView: View {
             }
         }
         .fullScreenCover(isPresented: $showFullAccessStore) {
-            StoreView(highlightedProduct: .fullAccess)
+            StoreView()
         }
         .onChange(of: EntitlementManager.shared.canUseManuscriptAnalyst()) { _, canUseAnalyst in
             if canUseAnalyst {
@@ -49,7 +48,7 @@ struct ManuscriptAnalystPaywallView: View {
                 .font(.system(size: 44))
                 .foregroundStyle(.secondary)
 
-            Text(NSLocalizedString("iap.readOnly.title", comment: "Full Access required"))
+            Text(NSLocalizedString("iap.studio.analystTitle", comment: "Studio required"))
                 .font(.title2)
                 .fontWeight(.bold)
 
@@ -62,7 +61,7 @@ struct ManuscriptAnalystPaywallView: View {
             Button {
                 showFullAccessStore = true
             } label: {
-                Text(NSLocalizedString("iap.fullAccess.unlock", comment: "Unlock Full Access"))
+                Text(NSLocalizedString("iap.studio.choose", comment: "Choose a Studio"))
                     .fontWeight(.semibold)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)

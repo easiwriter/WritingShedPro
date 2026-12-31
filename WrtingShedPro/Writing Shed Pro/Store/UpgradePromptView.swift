@@ -141,7 +141,7 @@ struct UpgradePromptView: View {
     }
 
     private var targetProduct: WSPProduct {
-        .fullAccess
+        reason.requiredProduct
     }
     
     var body: some View {
@@ -152,28 +152,19 @@ struct UpgradePromptView: View {
                 .foregroundStyle(iconGradient)
             
             // Title
-            Text(NSLocalizedString("iap.readOnly.title", comment: "Full Access required"))
+            Text(String(format: NSLocalizedString("iap.studio.required", comment: "Studio purchase required"), targetProduct.displayName))
                 .font(.title2)
                 .fontWeight(.semibold)
             
             // Message
-            Text(isNewPurchaseModel ? NSLocalizedString("iap.readOnly.message", comment: "Trial expired read-only message") : NSLocalizedString("iap.fullAccess.legacyMessage", comment: "Legacy feature requires Full Access"))
+            Text(String(format: NSLocalizedString(
+                reason.requiredProduct == .journalStudio ? "iap.studio.journalMessage" : "iap.studio.message",
+                comment: "Studio purchase explanation"
+            ), targetProduct.displayName))
                 .font(.body)
                 .multilineTextAlignment(.center)
                 .foregroundColor(.secondary)
                 .padding(.horizontal)
-            
-            // Benefit highlight
-            VStack(alignment: .leading, spacing: 8) {
-                benefitRow(icon: "folder.badge.gearshape", textKey: "iap.fullAccess.benefit.organize")
-                benefitRow(icon: "rectangle.stack", textKey: "iap.fullAccess.benefit.plan")
-                benefitRow(icon: "doc.on.doc", textKey: "iap.fullAccess.benefit.manuscript")
-                benefitRow(icon: "paperplane", textKey: "iap.fullAccess.benefit.submissions")
-                benefitRow(icon: "square.and.arrow.up", textKey: "iap.fullAccess.benefit.export")
-            }
-            .padding()
-            .background(Color(uiColor: .secondarySystemBackground))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
             
             Spacer()
             
@@ -183,7 +174,7 @@ struct UpgradePromptView: View {
                     showStore = true
                 } label: {
                     Text(
-                        NSLocalizedString("iap.fullAccess.unlock", comment: "Unlock Full Access")
+                        String(format: NSLocalizedString("iap.studio.unlock", comment: "Unlock Studio"), targetProduct.displayName)
                     )
                         .fontWeight(.semibold)
                         .frame(maxWidth: .infinity)
@@ -257,7 +248,13 @@ struct UpgradePromptView: View {
                 Task {
                     await EntitlementManager.shared.refreshEntitlements()
                     await MainActor.run {
-                        if EntitlementManager.shared.isProjectTypeUnlocked(reason.projectType) {
+                        let isUnlocked: Bool
+                        if case .journalLimit = reason {
+                            isUnlocked = EntitlementManager.shared.canCreateJournal()
+                        } else {
+                            isUnlocked = EntitlementManager.shared.isProjectTypeUnlocked(reason.projectType)
+                        }
+                        if isUnlocked {
                             // User purchased! Dismiss the upgrade prompt and notify caller
                             isPresented = false
                             onPurchaseCompleted?()
@@ -362,6 +359,9 @@ struct UpgradePromptView: View {
     private var productColor: Color {
         if isNewPurchaseModel {
             return .green
+        }
+        if case .journalLimit = reason {
+            return .teal
         }
         switch reason.projectType {
         case .blank:

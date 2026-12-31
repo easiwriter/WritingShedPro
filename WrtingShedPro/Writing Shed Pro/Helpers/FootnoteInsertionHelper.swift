@@ -12,6 +12,39 @@ import SwiftData
 
 /// Helper methods for inserting and managing footnote attachments in attributed text
 struct FootnoteInsertionHelper {
+
+    /// Reconstruct only unambiguous markers already present as placeholder characters.
+    static func restoringMissingMarkers(
+        in content: NSAttributedString,
+        footnotes: [FootnoteModel],
+        markerStyle: FootnoteMarkerStyle
+    ) -> NSAttributedString? {
+        let text = content.string as NSString
+        let existingIDs = Set(content.footnoteAttachments().map { $0.0.footnoteID })
+        let byPosition = Dictionary(grouping: footnotes, by: \.characterPosition)
+        let byID = Dictionary(grouping: footnotes, by: \.attachmentID)
+        let result = NSMutableAttributedString(attributedString: content)
+        var restored = false
+
+        for position in 0..<text.length where text.character(at: position) == 0xFFFC {
+            if content.attribute(.attachment, at: position, effectiveRange: nil) != nil ||
+                content.attribute(.referenceType, at: position, effectiveRange: nil) != nil ||
+                content.attribute(.referenceID, at: position, effectiveRange: nil) != nil {
+                continue
+            }
+            guard let matches = byPosition[position], matches.count == 1,
+                  let footnote = matches.first,
+                  byID[footnote.attachmentID]?.count == 1,
+                  !existingIDs.contains(footnote.attachmentID) else {
+                return nil
+            }
+            let attachment = FootnoteAttachment(footnoteID: footnote.attachmentID, number: footnote.number)
+            attachment.markerStyle = markerStyle
+            result.addAttribute(.attachment, value: attachment, range: NSRange(location: position, length: 1))
+            restored = true
+        }
+        return restored ? result : nil
+    }
     
     // MARK: - Insertion
     

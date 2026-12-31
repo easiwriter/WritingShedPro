@@ -76,8 +76,12 @@ enum DayOneImportService {
     static func importJournal(
         from selectedURL: URL,
         existingJournals: [Journal],
-        modelContext: ModelContext
+        modelContext: ModelContext,
+        canCreateJournal: @MainActor () -> Bool = { EntitlementManager.shared.canCreateJournal() }
     ) throws -> DayOneImportSummary {
+        guard canCreateJournal() else {
+            throw DayOneImportError.journalLimit
+        }
         let accessed = selectedURL.startAccessingSecurityScopedResource()
         defer {
             if accessed {
@@ -145,13 +149,6 @@ enum DayOneImportService {
             calendar.component(.year, from: $0.entryDate)
         }
         let years = entriesByYear.keys.sorted()
-        let existingCount = existingJournals.filter { !$0.isTrashed }.count
-        for offset in years.indices {
-            guard EntitlementManager.shared.canCreateJournal(existingCount: existingCount + offset) else {
-                throw DayOneImportError.journalLimit
-            }
-        }
-
         var createdJournals: [Journal] = []
         var importedEntries = 0
         var importedPhotos = 0

@@ -50,6 +50,6 @@ Journal Details contains the Journal name, year, author, and other metadata. Jou
 
 ## Access
 
-Journal creation, import, and editing require an active trial, qualifying legacy access, or Full Access. After access expires, existing Journals remain readable, but they cannot be created, imported, or changed until access is restored.
+Creating or importing journals requires the one-time Journal Studio purchase, an existing All-in Bundle, or Full Access. Existing journals remain available to edit, print, and export without a purchase.
 
 See [Writing Journal Entries](87-writing-journal-entries.md) to begin writing.

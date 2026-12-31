@@ -144,6 +144,11 @@ Check footnotes in pagination view before exporting to ensure they appear correc
 
 ## Troubleshooting
 
+### Missing Marker and Read-Only Text
+- Let all devices finish syncing and make a backup before attempting a repair.
+- If the editor reports a missing attachment, choose **Repair Missing Footnotes** to restore markers that can be matched safely to existing notes.
+- If the repair cannot match every missing attachment, the editor stays read-only. Let syncing finish or restore the file from a backup.
+
 ### Footnotes Not Showing in Export
 - Ensure export format supports footnotes
 - Check pagination view first

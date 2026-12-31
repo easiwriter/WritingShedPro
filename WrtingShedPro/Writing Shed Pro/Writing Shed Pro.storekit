@@ -15,6 +15,81 @@
   ],
   "products" : [
     {
+      "displayPrice" : "9.99",
+      "familyShareable" : true,
+      "internalID" : "D04C3645-F602-4F03-B7B3-78E7A8F0E341",
+      "localizations" : [
+        {
+          "description" : "Create Poetry projects",
+          "displayName" : "Poetry Studio",
+          "locale" : "en_GB"
+        }
+      ],
+      "productID" : "com.writingshedpro.poetrywriter",
+      "referenceName" : "Poetry Studio",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "9.99",
+      "familyShareable" : true,
+      "internalID" : "ACD0A168-3640-47B9-BA3A-C198FB8390C6",
+      "localizations" : [
+        {
+          "description" : "Create Fiction projects",
+          "displayName" : "Fiction Studio",
+          "locale" : "en_GB"
+        }
+      ],
+      "productID" : "com.writingshedpro.fictionwriter",
+      "referenceName" : "Fiction Studio",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "9.99",
+      "familyShareable" : true,
+      "internalID" : "B0DB9357-0426-4583-AF0F-689342E13F06",
+      "localizations" : [
+        {
+          "description" : "Create Drama projects",
+          "displayName" : "Drama Studio",
+          "locale" : "en_GB"
+        }
+      ],
+      "productID" : "com.writingshedpro.dramawriter",
+      "referenceName" : "Drama Studio",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "9.99",
+      "familyShareable" : true,
+      "internalID" : "3D9CF527-1AAA-4B89-86B4-C834A35073C8",
+      "localizations" : [
+        {
+          "description" : "Create Prose projects",
+          "displayName" : "Prose Studio",
+          "locale" : "en_GB"
+        }
+      ],
+      "productID" : "com.writingshedpro.prosewriter",
+      "referenceName" : "Prose Studio",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : true,
+      "internalID" : "05F25136-B4A0-43F8-9291-E3FB082C09D3",
+      "localizations" : [
+        {
+          "description" : "Create and import Journals",
+          "displayName" : "Journal Studio",
+          "locale" : "en_GB"
+        }
+      ],
+      "productID" : "com.writingshedpro.journalstudio",
+      "referenceName" : "Journal Studio",
+      "type" : "NonConsumable"
+    },
+    {
       "displayPrice" : "0.0",
       "familyShareable" : true,
       "internalID" : "6811794605",

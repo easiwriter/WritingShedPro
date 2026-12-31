@@ -33,7 +33,7 @@ enum OfferCodeRedemptionPresenter {
     }
 }
 
-/// Main store view for Full Access and Manuscript Analyst.
+/// Main store view for Studios and Manuscript Analyst.
 @available(macCatalyst 15, macOS 14.4, iOS 17.4, *)
 struct StoreView: View {
     @Environment(\.dismiss) private var dismiss
@@ -134,9 +134,7 @@ struct StoreView: View {
                 .fontWeight(.bold)
             
             Text(
-                EntitlementManager.shared.purchaseModel == .trialAndFullAccess
-                    ? NSLocalizedString("iap.new.subheading", comment: "New IAP subheading")
-                    : NSLocalizedString("iap.fullAccess.legacySubheading", comment: "Full Access upgrade for legacy users")
+                NSLocalizedString("iap.studio.storeDescription", comment: "Studio store explanation")
             )
                 .font(.caption)
                 .foregroundColor(.secondary)
@@ -147,16 +145,22 @@ struct StoreView: View {
 
     private var purchaseContent: some View {
         VStack(spacing: 16) {
-            if let fullAccessProduct = product(for: .fullAccess) {
-                ModuleCardView(
-                    wspProduct: .fullAccess,
-                    storeProduct: fullAccessProduct,
-                    isPurchased: EntitlementManager.shared.hasFullAccess,
-                    isHighlighted: true,
-                    isLoading: purchaseInProgress == fullAccessProduct.id,
-                    onPurchase: { await purchase(fullAccessProduct) },
-                    onRedeemCode: { presentOfferCodeRedemption() }
-                )
+            ForEach(WSPProduct.studios) { module in
+                if let storeProduct = product(for: module) {
+                    ModuleCardView(
+                        wspProduct: module,
+                        storeProduct: storeProduct,
+                        isPurchased: EntitlementManager.shared.isModulePurchased(module),
+                        isHighlighted: highlightedProduct == module,
+                        isLoading: purchaseInProgress == storeProduct.id,
+                        onPurchase: { await purchase(storeProduct) },
+                        onRedeemCode: { presentOfferCodeRedemption() }
+                    )
+                } else {
+                    Text(String(format: NSLocalizedString("iap.studio.unavailable", comment: "Studio unavailable"), module.displayName))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
 
             if EntitlementManager.shared.canPurchaseManuscriptAnalyst {
@@ -296,8 +300,8 @@ struct StoreView: View {
                 loadedProducts = products
                 isLoading = false
                 
-                if !products.contains(where: { $0.id == WSPProduct.fullAccess.rawValue }) {
-                    errorMessage = NSLocalizedString("iap.fullAccess.unavailable", comment: "Full Access product unavailable")
+                if products.isEmpty {
+                    errorMessage = NSLocalizedString("iap.studio.storeUnavailable", comment: "Store products unavailable")
                 }
                 
                 #if DEBUG
@@ -412,9 +416,7 @@ struct StoreView: View {
             await EntitlementManager.shared.refreshEntitlements(refreshPurchaseModel: true)
             showRestoreSuccess = true
         } catch {
-            #if DEBUG
-            print("❌ Restore failed: \(error.localizedDescription)")
-            #endif
+            purchaseError = error.localizedDescription
         }
     }
 }

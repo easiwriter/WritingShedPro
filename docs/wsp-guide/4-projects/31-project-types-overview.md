@@ -22,9 +22,8 @@ A Blank project is the quickest way to start writing. It opens directly to a fla
 
 - Create and edit as many files as you need
 - Use the standard rich text editor, formatting, images, comments, footnotes, and iCloud sync
-- Keep one Blank project free, even after the trial ends
-- Add more Blank projects with Full Access
-- Use advanced export and printing with Full Access
+- Create multiple Blank projects free
+- Export and print your work
 - Convert a Blank project to Prose, Poetry, Fiction, or Drama without losing your files
 
 A Blank project does not include manuscript assembly, planning, submissions, publications, collections, or other genre-specific tools. Choose Prose, Poetry, Fiction, or Drama when you need those features.
@@ -39,7 +38,7 @@ See [Journal Mode Overview](../10-journal-features/86-journal-mode-overview.md) 
 
 Open the options menu for a Blank project and choose **Convert Project Type…**. Select Prose, Poetry, Fiction, or Drama and any options required by that type. Writing Shed Pro preserves the existing files, versions, comments, footnotes, and images, then adds the selected type's normal folders and tools.
 
-Conversion is one way: specialized projects cannot be converted back to Blank. Conversion is available during the trial. After the trial ends, it requires Full Access.
+Conversion is one way: specialized projects cannot be converted back to Blank. It requires the matching Studio or an existing all-in-one purchase.
 
 ## Prose Writing
 

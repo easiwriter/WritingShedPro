@@ -52,12 +52,10 @@ If a poetic form is declared and form preservation is enabled, revision guidance
 
 Manuscript Analyst is a separate subscription and is not included with the core Writing Shed Pro purchase.
 
-- **Legacy users** who originally obtained Writing Shed Pro before version 19 can subscribe separately.
-- **Version 19 and later users** must own Full Access before subscribing.
-- The core app's **10-Day Free Trial does not include Manuscript Analyst**.
+- You must own at least one Studio, Full Access, or the All-in Bundle before subscribing.
 - If Apple determines that you are eligible for an introductory Analyst offer, the subscription screen displays **Start Free Trial**. The Apple purchase sheet shows the offer, price, renewal terms, and confirmation before the trial begins.
 
-See [Purchases and Access](117-purchases-and-access.md) for details about the two purchase systems.
+See [Purchases and Access](117-purchases-and-access.md) for details.
 
 ## Before You Begin
 

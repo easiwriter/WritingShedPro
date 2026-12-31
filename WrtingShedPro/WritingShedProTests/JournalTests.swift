@@ -1,9 +1,79 @@
 import XCTest
 import UIKit
+import SwiftData
 @testable import Writing_Shed_Pro
 
 @MainActor
 final class JournalTests: XCTestCase {
+    func testCreatingAndImportingJournalsRequiresPurchaseBeforeChanges() throws {
+        let container = try TestModelContainerFactory.make()
+        let context = ModelContext(container)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+
+        XCTAssertThrowsError(try JournalService.createJournal(
+            name: "Journal", year: 2026, styleSheet: nil, allJournals: [],
+            modelContext: context, canCreateJournal: { false }
+        )) { error in
+            guard case JournalServiceError.journalLimit = error else {
+                return XCTFail("Expected Journal Studio purchase requirement, got \(error)")
+            }
+        }
+        XCTAssertThrowsError(try JournalBackupService.restore(
+            from: url, existingJournals: [], modelContext: context, canCreateJournal: { false }
+        )) { error in
+            guard case JournalBackupError.journalLimit = error else {
+                return XCTFail("Expected Journal Studio purchase requirement, got \(error)")
+            }
+        }
+        XCTAssertThrowsError(try DayOneImportService.importJournal(
+            from: url, existingJournals: [], modelContext: context, canCreateJournal: { false }
+        )) { error in
+            guard case DayOneImportError.journalLimit = error else {
+                return XCTFail("Expected Journal Studio purchase requirement, got \(error)")
+            }
+        }
+        XCTAssertTrue(try context.fetch(FetchDescriptor<Journal>()).isEmpty)
+    }
+
+    func testJournalStudioAllowsCreationAndBothImportFormats() throws {
+        let container = try TestModelContainerFactory.make()
+        let context = ModelContext(container)
+        let previousCoalescer = WriteCoalescer.shared
+        WriteCoalescer.shared = WriteCoalescer(modelContext: context)
+        defer { WriteCoalescer.shared = previousCoalescer }
+
+        let journal = try JournalService.createJournal(
+            name: "Original", year: 2026, styleSheet: nil, allJournals: [],
+            modelContext: context, canCreateJournal: { true }
+        )
+        let backupURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString).appendingPathExtension("json")
+        let dayOneURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString).appendingPathExtension("json")
+        defer {
+            try? FileManager.default.removeItem(at: backupURL)
+            try? FileManager.default.removeItem(at: dayOneURL)
+        }
+        try JournalBackupService.export(journal).write(to: backupURL)
+        let restored = try JournalBackupService.restore(
+            from: backupURL, existingJournals: [journal],
+            modelContext: context, canCreateJournal: { true }
+        )
+        XCTAssertEqual(restored.name, "Original 2")
+
+        let dayOneData = try JSONSerialization.data(withJSONObject: [
+            "name": "Imported",
+            "entries": [["creationDate": "2026-06-01T12:00:00Z", "text": "Entry"]]
+        ])
+        try dayOneData.write(to: dayOneURL)
+        let summary = try DayOneImportService.importJournal(
+            from: dayOneURL, existingJournals: [journal, restored],
+            modelContext: context, canCreateJournal: { true }
+        )
+        XCTAssertEqual(summary.importedEntries, 1)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Journal>()).count, 3)
+    }
+
     func testJournalEntriesSortByDayThenCreationTime() {
         let calendar = Calendar(identifier: .gregorian)
         let firstDay = calendar.date(from: DateComponents(year: 2026, month: 12, day: 1))!

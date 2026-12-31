@@ -1463,6 +1463,12 @@ struct StyleSheetService {
                 // Preserve character-level traits (bold, italic) within the paragraph
                 mutableString.enumerateAttributes(in: range, options: []) { attributes, subrange, _ in
                     var newAttributes = newStyleAttributes
+                    if let attachment = attributes[.attachment] {
+                        newAttributes[.attachment] = attachment
+                        if let paragraphStyle = attributes[.paragraphStyle] {
+                            newAttributes[.paragraphStyle] = paragraphStyle
+                        }
+                    }
                     
                     // Preserve existing font traits
                     let existingFont = attributes[.font] as? UIFont ?? newFont

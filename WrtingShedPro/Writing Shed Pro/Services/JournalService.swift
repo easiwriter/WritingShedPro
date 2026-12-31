@@ -40,7 +40,8 @@ enum JournalService {
         year: Int,
         styleSheet: StyleSheet?,
         allJournals: [Journal],
-        modelContext: ModelContext
+        modelContext: ModelContext,
+        canCreateJournal: @MainActor () -> Bool = { EntitlementManager.shared.canCreateJournal() }
     ) throws -> Journal {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else { throw JournalServiceError.emptyName }
@@ -51,8 +52,7 @@ enum JournalService {
             throw JournalServiceError.duplicateName
         }
 
-        let activeCount = allJournals.filter { !$0.isTrashed }.count
-        guard EntitlementManager.shared.canCreateJournal(existingCount: activeCount) else {
+        guard canCreateJournal() else {
             throw JournalServiceError.journalLimit
         }
 

@@ -127,7 +127,7 @@ struct BlankWritingConversionSheet: View {
     }
 
     private func convert() {
-        guard EntitlementManager.shared.canConvertBlankWriting else {
+        guard EntitlementManager.shared.canConvertBlankWriting(to: targetType) else {
             upgradePromptReason = .conversionBlocked(projectType: targetType)
             return
         }

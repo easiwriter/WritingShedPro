@@ -10,11 +10,11 @@ struct BlankWritingConversionOptions {
 
 @MainActor
 struct BlankWritingConversionDependencies {
-    let canConvert: () -> Bool
+    let canConvert: (ProjectType) -> Bool
     let save: (_ reason: String) throws -> Void
 
     static let live = BlankWritingConversionDependencies(
-        canConvert: { EntitlementManager.shared.canConvertBlankWriting },
+        canConvert: { EntitlementManager.shared.canConvertBlankWriting(to: $0) },
         save: { reason in
             try WriteCoalescer.shared.requestSaveAndFlush(reason: reason)
         }
@@ -76,7 +76,7 @@ struct BlankWritingConversionService {
         guard options.targetType != .blank else {
             throw BlankWritingConversionError.invalidTarget
         }
-        guard dependencies.canConvert() else {
+        guard dependencies.canConvert(options.targetType) else {
             throw BlankWritingConversionError.accessRequired
         }
 

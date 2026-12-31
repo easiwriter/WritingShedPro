@@ -43,6 +43,7 @@ final class ContentViewState {
     var scrivenerImportDraft: ScrivenerProjectDraft?
     var showImportError = false
     var importErrorMessage = ""
+    var importUpgradePromptReason: UpgradePromptReason?
     var showOnboarding = false
     var showOnboardingEditorIntro = false
     

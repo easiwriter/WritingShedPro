@@ -695,6 +695,12 @@ struct TextFormatter {
             }
             
             var newAttributes = baseAttributes
+            if let attachment = attributes[.attachment] {
+                newAttributes[.attachment] = attachment
+                if let paragraphStyle = attributes[.paragraphStyle] {
+                    newAttributes[.paragraphStyle] = paragraphStyle
+                }
+            }
             
             // CRITICAL: Add the TextStyle attribute so reapplyAllStyles() can find it
             newAttributes[.textStyle] = styleName

@@ -16,8 +16,6 @@ public enum ImportError: Error, LocalizedError {
     case invalidData
     case decodingFailed
     case fileNotFound
-    case projectLimit
-    case fileLimit
     case accessCheckFailed
     case unknownError
 
@@ -31,10 +29,6 @@ public enum ImportError: Error, LocalizedError {
             return "The selected file could not be decoded as a Writing Shed Pro project."
         case .fileNotFound:
             return "The selected file could not be found."
-        case .projectLimit:
-            return NSLocalizedString("onboarding.error.projectLimit", comment: "Project limit reached")
-        case .fileLimit:
-            return NSLocalizedString("onboarding.error.fileLimit", comment: "File limit reached")
         case .accessCheckFailed:
             return NSLocalizedString(
                 "contentView.importError.accessCheckFailed",
@@ -54,6 +48,7 @@ class JSONImportService {
     
     private let modelContext: ModelContext
     private let errorHandler: ImportErrorHandler
+    private let canImportProject: @MainActor (ProjectType) -> Bool
     
     /// When true, generates new UUIDs for all entities (useful for duplicating projects)
     private let generateNewUUIDs: Bool
@@ -67,10 +62,18 @@ class JSONImportService {
     
     // MARK: - Initialization
     
-    init(modelContext: ModelContext, errorHandler: ImportErrorHandler, generateNewUUIDs: Bool = false) {
+    init(
+        modelContext: ModelContext,
+        errorHandler: ImportErrorHandler,
+        generateNewUUIDs: Bool = false,
+        canImportProject: @escaping @MainActor (ProjectType) -> Bool = {
+            EntitlementManager.shared.canCreateProject(ofType: $0, existingCount: 0)
+        }
+    ) {
         self.modelContext = modelContext
         self.errorHandler = errorHandler
         self.generateNewUUIDs = generateNewUUIDs
+        self.canImportProject = canImportProject
     }
     
     // MARK: - Main Import Method
@@ -168,10 +171,9 @@ class JSONImportService {
         
         // Create project
         let projectType = ProjectType(rawValue: data.project.type) ?? .prose
-        try validateImportAccess(
-            projectType: projectType,
-            importedFileCount: countTextFiles(in: data.folders)
-        )
+        guard canImportProject(projectType) else {
+            throw StudioPurchaseRequired(projectType: projectType)
+        }
         DeduplicationService.clearTombstone(name: data.project.name, typeRaw: projectType.rawValue)
         var projectName = data.project.name
         projectName = ensureUniqueName(projectName)
@@ -1064,10 +1066,9 @@ class JSONImportService {
         let decoder = JSONDecoder()
         let writingShedData = try decoder.decode(WritingShedData.self, from: jsonData)
         let projectClassification = classifyLegacyProject(writingShedData)
-        try validateImportAccess(
-            projectType: projectClassification.projectType,
-            importedFileCount: writingShedData.textFileDatas.count
-        )
+        guard canImportProject(projectClassification.projectType) else {
+            throw StudioPurchaseRequired(projectType: projectClassification.projectType)
+        }
         
         // Debug logging
         #if DEBUG
@@ -1270,42 +1271,6 @@ class JSONImportService {
         )
     }
 
-    private func countTextFiles(in folders: [WSPFolderData]) -> Int {
-        folders.reduce(into: 0) { count, folder in
-            count += folder.textFiles.count
-            count += countTextFiles(in: folder.subfolders)
-        }
-    }
-
-    private func validateImportAccess(
-        projectType: ProjectType,
-        importedFileCount: Int
-    ) throws {
-        let projects: [Project]
-        do {
-            projects = try modelContext.fetch(FetchDescriptor<Project>())
-        } catch {
-            throw ImportError.accessCheckFailed
-        }
-
-        let existingProjectCount = ProjectGateCounterService.activeProjectCount(
-            ofType: projectType,
-            in: projects
-        )
-        switch EntitlementManager.shared.projectImportAccess(
-            projectType: projectType,
-            existingProjectCount: existingProjectCount,
-            importedFileCount: importedFileCount
-        ) {
-        case .allowed:
-            return
-        case .projectLimit:
-            throw ImportError.projectLimit
-        case .fileLimit:
-            throw ImportError.fileLimit
-        }
-    }
-    
     /// Remove date/timestamp info from project name
     private func cleanProjectName(_ name: String) -> String {
         var cleaned = name

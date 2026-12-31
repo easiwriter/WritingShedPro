@@ -88,11 +88,10 @@ enum JournalBackupService {
     static func restore(
         from url: URL,
         existingJournals: [Journal],
-        modelContext: ModelContext
+        modelContext: ModelContext,
+        canCreateJournal: @MainActor () -> Bool = { EntitlementManager.shared.canCreateJournal() }
     ) throws -> Journal {
-        guard EntitlementManager.shared.canCreateJournal(
-            existingCount: existingJournals.filter { !$0.isTrashed }.count
-        ) else {
+        guard canCreateJournal() else {
             throw JournalBackupError.journalLimit
         }
 

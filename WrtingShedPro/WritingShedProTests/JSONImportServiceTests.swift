@@ -54,6 +54,48 @@ final class JSONImportServiceTests: XCTestCase {
         errorHandler = nil
         try await super.tearDown()
     }
+
+    func testImportingStudioProjectsRequiresMatchingPurchase() throws {
+        var export = WSPExportData()
+        export.project.id = UUID().uuidString
+        export.project.name = "Imported Poetry"
+        export.project.type = ProjectType.poetry.rawValue
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString)
+            .appendingPathExtension("wsp")
+        try encoder.encode(export).write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        let lockedImporter = JSONImportService(
+            modelContext: modelContext,
+            errorHandler: errorHandler,
+            canImportProject: {
+                EntitlementPolicy.canCreateStudioProject(type: $0, entitlementIDs: [])
+            }
+        )
+        XCTAssertThrowsError(try lockedImporter.importFromJSON(fileURL: url)) { error in
+            XCTAssertEqual((error as? StudioPurchaseRequired)?.projectType, .poetry)
+        }
+        XCTAssertTrue(try modelContext.fetch(FetchDescriptor<Project>()).isEmpty)
+
+        let importer = JSONImportService(
+            modelContext: modelContext,
+            errorHandler: errorHandler,
+            generateNewUUIDs: true,
+            canImportProject: {
+                EntitlementPolicy.canCreateStudioProject(
+                    type: $0, entitlementIDs: [WSPProduct.poetryWriter.rawValue]
+                )
+            }
+        )
+        let first = try importer.importFromJSON(fileURL: url)
+        let second = try importer.importFromJSON(fileURL: url)
+        XCTAssertEqual(first.type, .poetry)
+        XCTAssertEqual(second.type, .poetry)
+        XCTAssertNotEqual(first.id, second.id)
+    }
     
     // MARK: - Collections/Submissions Separation Tests
     

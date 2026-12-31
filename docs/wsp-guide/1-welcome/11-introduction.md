@@ -54,9 +54,9 @@ This guide is organized into sections that mirror your writing workflow:
 
 You can read straight through or jump to the sections most relevant to your needs.
 
-## Trial and Full Access
+## Free Writing and Studios
 
-New users receive a 10-day trial of the complete core writing workflow. Your work remains readable after the trial ends. A one-time Full Access purchase restores creating, editing, importing, exporting, and printing. Manuscript Analyst is an optional separate subscription.
+Blank projects are free. Purchase the matching Studio to create or import a journal or specialised project, or to convert a Blank project to a specialised type. Existing projects and journals remain editable, and previous purchases remain valid. Manuscript Analyst is an optional separate subscription.
 
 See [Purchases and Access](../12-reference/117-purchases-and-access.md) for details.
 

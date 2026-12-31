@@ -53,7 +53,7 @@ struct SettingsSheet: View {
                         Label("Auto-open last project on launch", systemImage: "arrowshape.turn.up.right")
                     }
 
-                    if entitlementManager.purchaseModel == .trialAndFullAccess || entitlementManager.hasFullAccess {
+                    if entitlementManager.isLoaded {
                         Button {
                             dismissSheet()
                             state.showStore = true
@@ -184,27 +184,6 @@ struct SettingsSheet: View {
 #if DEBUG || targetEnvironment(simulator)
                 // MARK: - Debug Section
                 Section("Debug") {
-#if DEBUG
-                    Toggle(isOn: Binding(
-                        get: {
-                            EntitlementManager.shared.isExpiredTrialSimulationEnabled
-                        },
-                        set: { isEnabled in
-                            EntitlementManager.shared.setExpiredTrialSimulationEnabled(isEnabled)
-                        }
-                    )) {
-                        Label("Simulate Expired Trial", systemImage: "clock.badge.exclamationmark")
-                    }
-
-                    Button {
-                        Task {
-                            await EntitlementManager.shared.restartTrialForTesting()
-                        }
-                    } label: {
-                        Label("Restart Trial for Testing", systemImage: "clock.arrow.circlepath")
-                    }
-#endif
-
                     Toggle(isOn: paywallCaptureModeBinding) {
                         Label("Force Paywall Capture Mode", systemImage: "camera.aperture")
                     }
@@ -231,15 +210,9 @@ struct SettingsSheet: View {
                         Label("Force New User Onboarding", systemImage: "sparkles")
                     }
 
-                    Text("When enabled, the app ignores existing purchases so creating a second project/file shows the upgrade paywall for screenshots.")
+                    Text("When enabled, the app ignores existing purchases so creating a Studio project shows the upgrade paywall for screenshots.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-
-#if DEBUG
-                    Text("Expired trial simulation makes the app read-only without changing StoreKit purchases or the real trial date. Turn it off to restore the actual entitlement state.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-#endif
 
                     Text("When enabled, onboarding ignores existing projects and completion state. Real project data is not deleted or hidden.")
                         .font(.footnote)

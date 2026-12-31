@@ -95,6 +95,7 @@ struct ContentViewBody: View {
     @State private var showProjectTrash = false
     @State private var didProcessLaunchProjectRestore = false
     @State private var pendingSettingsImport: PendingSettingsImport?
+    @State private var pendingScrivenerImport: (ScrivenerProjectDraft, ScrivenerImportOptions)?
     @State private var showTrialStartNotice = false
     @State private var trialWarning: TrialWarning?
     @State private var showTrialFeedbackPrompt = false
@@ -281,15 +282,21 @@ struct ContentViewBody: View {
                 isPresented: Binding(
                     get: { state.scrivenerImportDraft != nil },
                     set: { if !$0 { state.scrivenerImportDraft = nil } }
-                )
+                ),
+                onDismiss: {
+                    if let (draft, options) = pendingScrivenerImport {
+                        pendingScrivenerImport = nil
+                        onConfirmScrivenerImport(draft, options)
+                    }
+                }
             ) {
                 if let draft = state.scrivenerImportDraft {
                     ScrivenerImportSheet(
                         draft: draft,
                         onCancel: { state.scrivenerImportDraft = nil },
                         onImport: { options in
+                            pendingScrivenerImport = (draft, options)
                             state.scrivenerImportDraft = nil
-                            onConfirmScrivenerImport(draft, options)
                         }
                     )
                 }
@@ -394,6 +401,9 @@ struct ContentViewBody: View {
         projectListWithSecondarySheets
             .upgradePrompt(reason: $projectUpgradePromptReason) {
                 state.showAddProject = true
+            }
+            .upgradePrompt(reason: $state.importUpgradePromptReason) {
+                state.importPickerKind = .writing
             }
             .fileImporter(
                 isPresented: importPickerIsPresented,

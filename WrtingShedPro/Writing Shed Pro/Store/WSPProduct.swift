@@ -17,6 +17,7 @@ enum WSPProduct: String, CaseIterable, Identifiable {
     case poetryWriter = "com.writingshedpro.poetrywriter"
     case fictionWriter = "com.writingshedpro.fictionwriter"
     case dramaWriter = "com.writingshedpro.dramawriter"
+    case journalStudio = "com.writingshedpro.journalstudio"
     case allInBundle = "com.writingshedpro.allinbundle"
     case tenDayTrial = "com.writingshedpro.trial10day"
     case fullAccess = "com.writingshedpro.fullaccess"
@@ -40,6 +41,7 @@ enum WSPProduct: String, CaseIterable, Identifiable {
         case .poetryWriter: return .poetry
         case .fictionWriter: return .fiction
         case .dramaWriter: return .drama
+        case .journalStudio: return nil
         case .allInBundle: return nil  // Bundle unlocks all
         case .tenDayTrial: return nil
         case .fullAccess: return nil
@@ -63,10 +65,11 @@ enum WSPProduct: String, CaseIterable, Identifiable {
     /// User-facing display name
     var displayName: String {
         switch self {
-        case .proseWriter: return "Prose Writer"
-        case .poetryWriter: return "Poetry Writer"
-        case .fictionWriter: return "Fiction Writer"
-        case .dramaWriter: return "Drama Writer"
+        case .proseWriter: return "Prose Studio"
+        case .poetryWriter: return "Poetry Studio"
+        case .fictionWriter: return "Fiction Studio"
+        case .dramaWriter: return "Drama Studio"
+        case .journalStudio: return "Journal Studio"
         case .allInBundle: return "All-in Bundle"
         case .tenDayTrial: return "10-Day Free Trial"
         case .fullAccess: return "Writing Shed Pro Full Access"
@@ -77,10 +80,11 @@ enum WSPProduct: String, CaseIterable, Identifiable {
     /// Short description for UI
     var shortDescription: String {
         switch self {
-        case .proseWriter: return "Essays, articles, journals"
+        case .proseWriter: return "Essays, articles, non-fiction"
         case .poetryWriter: return "Syllable counting, rhymes, forms"
         case .fictionWriter: return "Novels, short fiction, outlines"
         case .dramaWriter: return "Stage plays, screenplays, DML"
+        case .journalStudio: return "Journals, entries, and Day One imports"
         case .allInBundle: return "All modules - best value!"
         case .tenDayTrial: return "Full access to core features for 10 days"
         case .fullAccess: return "Permanent access to all core features"
@@ -95,6 +99,7 @@ enum WSPProduct: String, CaseIterable, Identifiable {
         case .poetryWriter: return "text.quote"
         case .fictionWriter: return "book"
         case .dramaWriter: return "theatermasks"
+        case .journalStudio: return "book.closed"
         case .allInBundle: return "star.circle.fill"
         case .tenDayTrial: return "clock.badge.checkmark"
         case .fullAccess: return "checkmark.seal.fill"
@@ -109,6 +114,7 @@ enum WSPProduct: String, CaseIterable, Identifiable {
         case .poetryWriter: return .purple
         case .fictionWriter: return .orange
         case .dramaWriter: return .red
+        case .journalStudio: return .teal
         case .allInBundle: return .purple
         case .tenDayTrial: return .teal
         case .fullAccess: return .green
@@ -126,16 +132,20 @@ enum WSPProduct: String, CaseIterable, Identifiable {
         allCases.filter { $0.projectType != nil }
     }
 
+    static var studios: [WSPProduct] {
+        individualModules + [.journalStudio]
+    }
+
     static var legacyCoreProducts: [WSPProduct] {
         individualModules + [.allInBundle]
     }
 
     var currentPurchaseProduct: WSPProduct {
-        Self.legacyCoreProducts.contains(self) ? .fullAccess : self
+        self
     }
 
     static func productsForSale(purchaseModel _: PurchaseModel?) -> [WSPProduct] {
-        [.fullAccess, .manuscriptAnalystSubscription]
+        studios + [.manuscriptAnalystSubscription]
     }
 }
 

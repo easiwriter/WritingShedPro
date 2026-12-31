@@ -1,6 +1,6 @@
 # Writing Shed Pro — App Store Description
 
-**Draft — Last updated: 9 December 2026**
+**Draft — Version 24, updated 31 December 2026**
 
 ---
 
@@ -14,7 +14,7 @@ The Complete Writing Studio
 
 ## Promotional Text (170 chars max)
 
-Try all of Writing Shed Pro free for 10 days! Explore Journals, Blank Writing and professional tools for Poetry, Fiction, Drama and Prose. No upfront payment.
+Write for free with multiple Blank projects. Add Journal, Poetry, Fiction, Drama or Prose Studio when you need specialist tools.
 
 ## Keywords (100 chars max)
 
@@ -24,49 +24,43 @@ poetry,novel,screenplay,journal,diary,manuscript,author,story,script,prose,write
 
 ## What's New
 
-INTRODUCING JOURNALS
+FREE WRITING, YOUR WAY
 
-Writing Shed Pro now includes a complete, year-based Journal experience:
+Create multiple Blank projects for free, including editing, printing and exporting. There's no core app trial.
 
-- Browse entries through Timeline and Calendar views
-- Review entry and word-count statistics
-- Write with rich text, styles and images
-- Edit image size, alignment, captions, spacing, borders and styles
-- Search, replace and check spelling within an entry or across a Journal
-- Import Day One JSON exports with original entry dates, times, available photos and text-based journal PDFs
-- Preview and print a complete Journal with page setup, headers and footers
-- Export Journals as Word documents or portable WSP Journal backups
-- Keep Journals synchronised across your Apple devices
+Need specialist tools? Journal, Poetry, Fiction, Drama and Prose Studios are separate one-time purchases. Each unlocks unlimited journals or projects of its type.
 
-This update also includes improvements to image handling, printing, sync-aware deletion and the in-app user guide.
+Existing projects remain available to edit, print and export, and previous purchases continue to work.
 
 ## Description
 
 WRITING SHED PRO
 
-TRY IT FREE FOR 10 DAYS — FULL ACCESS TO ALL CORE WRITING FEATURES.
+FREE WORD PROCESSING FOR AS MANY BLANK PROJECTS AS YOU NEED.
 
-Plan, draft, revise and publish in one writing studio on iPhone, iPad and Mac. Start with Blank writing, keep a year-bound Journal, or choose Poetry, Fiction, Drama or Prose for specialist tools.
+Plan, draft and publish on iPhone, iPad and Mac. Start with a free Blank project or choose a specialist Studio.
 
 **JUST START WRITING**
 
-Blank writing opens directly to a clean file list and rich text editor, without manuscript, planning or publication tools getting in the way. One Blank writing with unlimited files remains free. Convert it one way to Prose, Poetry, Fiction or Drama without losing your work.
+Create multiple Blank projects for free, each with unlimited files. Write in a rich text editor, then print or export your work. There's no core app trial or time limit.
+
+**SPECIALIST STUDIOS**
+
+Journal, Poetry, Fiction, Drama and Prose Studios are separate one-time purchases. Each unlocks unlimited journals or projects of its type. The matching Studio is needed to create or import that type, including Day One journals, WSP backups and Scrivener projects, or to convert a Blank project to a specialist project type. Existing journals and projects remain available to edit, print and export.
 
 **JOURNAL STUDIO**
 
 - Keep year-bound Journals for diaries, daily notes and personal records
 - Browse entries through Timeline and Calendar views
-- Review entry and word-count statistics
 - Write with rich text, styles and images
 - Search, replace and check spelling within entries or across a Journal
-- Import Day One JSON exports with their entry dates, times, available photos and text-based journal PDFs
-- Preview, print and export a complete Journal with page layout, headers and footers
+- Import Day One JSON exports with dates, text, available photos and text-based journal PDFs
+- Preview, print and export a complete Journal
 - Create and restore portable WSP Journal backups
 
 **POETRY STUDIO**
 
-- Extensive catalogue of poetic forms, including sonnets, haiku and villanelles
-- Create your own custom forms
+- Explore poetic forms or create your own
 - Analyse syllables, stress, metre, rhyme and structure
 - British and American pronunciation support
 - Organise poems into collections and chapbooks
@@ -78,8 +72,7 @@ Blank writing opens directly to a clean file list and rich text editor, without 
 - Organise books, chapters, scenes and episodes
 - Develop character and location profiles
 - Connect characters, locations and plot elements to scenes
-- Use Freeform, Three-Act and Monomyth story structures
-- Rearrange scenes and chapters as your story develops
+- Use Freeform, Three-Act and Monomyth structures
 - Keep planning, research and manuscript text together
 
 **DRAMA STUDIO**
@@ -87,9 +80,8 @@ Blank writing opens directly to a clean file list and rich text editor, without 
 - Write using Drama Markup Language (DML)
 - Automatically format scene headings, characters, dialogue and stage directions
 - Organise scripts into acts and scenes
-- Maintain character and location information
-- Import and export Fountain files
-- Exchange scripts with Final Draft using FDX
+- Maintain characters and locations
+- Exchange scripts using Fountain and Final Draft FDX
 - Print professionally formatted scripts
 
 **PROSE STUDIO**
@@ -103,16 +95,14 @@ Blank writing opens directly to a clean file list and rich text editor, without 
 
 **PROFESSIONAL MANUSCRIPT PRODUCTION**
 
-- Generate tables of contents
-- Configure front matter and back matter
-- Control page layout, margins, headers and footers
-- Add page numbering and publication details
-- Preview documents as finished pages
+- Add tables of contents, front matter and back matter
+- Configure page layout, headers, footers and numbering
+- Preview finished pages
 - Export complete manuscripts to PDF, Word and ePub
 
 **SUBMISSIONS AND PUBLICATIONS**
 
-Organise submission packets, track destinations, dates and outcomes, and maintain a history of your submissions and published work.
+Organise submission packets and track submissions and publications.
 
 **IMPORT, EXPORT AND PRINT**
 
@@ -126,15 +116,15 @@ Organise submission packets, track destinations, dates and outcomes, and maintai
 
 **WORK ACROSS YOUR APPLE DEVICES**
 
-Use Writing Shed Pro on iPhone, iPad and Mac. Keep your writing and supporting information synchronised so you can continue working across your devices.
+Keep your writing and supporting information synchronised across iPhone, iPad and Mac.
 
 **WRITING TOOLS, NOT WRITING RULES**
 
-Whether you keep a journal, write poetry, novels, plays, screenplays, non-fiction or simply need a blank page, Writing Shed Pro gives your work a dedicated home and the tools to take it from first idea to finished manuscript.
+From a blank page or journal to poetry, novels, plays and non-fiction, give your work a dedicated home.
 
 **START WRITING FOR FREE**
 
-Create and edit one Blank writing with unlimited files at no cost. Explore Journals, Poetry, Fiction, Drama, Prose and all core writing features free for 10 days. Then unlock Full Access to continue using the specialist studios and create unlimited writing.
+Create multiple Blank projects for free. Purchase only the Studios you need, when you need them. Previous Writer purchases remain valid; existing All-in Bundle and Full Access purchases include Journal Studio. Manuscript Analyst is a separate subscription and requires a Studio or an existing all-in-one purchase.
 
 ## Legal
 

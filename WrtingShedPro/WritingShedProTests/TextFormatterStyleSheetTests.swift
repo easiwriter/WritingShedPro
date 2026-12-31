@@ -98,6 +98,24 @@ final class TextFormatterStyleSheetTests: XCTestCase {
     }
     
     // MARK: - applyStyle Tests
+
+    func testApplyingStylePreservesFootnoteAttachment() throws {
+        let styleName = UIFont.TextStyle.body.rawValue
+        XCTAssertNotNil(StyleSheetService.resolveStyle(named: styleName, for: project, context: context))
+        let markerID = UUID()
+        let content = NSMutableAttributedString(string: "Title")
+        content.append(NSAttributedString(attachment: FootnoteAttachment(footnoteID: markerID, number: 1)))
+
+        let result = TextFormatter.applyStyle(
+            named: styleName, to: content,
+            range: NSRange(location: 0, length: content.length),
+            project: project, context: context
+        )
+
+        XCTAssertEqual(result.string, content.string)
+        let marker = try XCTUnwrap(result.attribute(.attachment, at: 5, effectiveRange: nil) as? FootnoteAttachment)
+        XCTAssertEqual(marker.footnoteID, markerID)
+    }
     
     func testApplyStyleToSimpleText() throws {
         // Given

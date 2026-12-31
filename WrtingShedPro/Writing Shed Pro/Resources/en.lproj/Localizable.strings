@@ -29,6 +29,16 @@
 "fileEditor.missingBody.confirmMessage" = "Only continue if this file has never contained text. If another device has content for it, editing here may replace that content.";
 "fileEditor.missingBody.confirmEdit" = "Edit Empty File";
 
+// MARK: - Missing attachment recovery
+"fileEditor.missingAttachment.title" = "An attachment is missing";
+"fileEditor.missingAttachment.message" = "Editing is disabled to protect content that may still be syncing.";
+"fileEditor.missingAttachment.repair" = "Repair Missing Footnotes";
+"fileEditor.missingAttachment.confirmTitle" = "Repair Missing Footnotes?";
+"fileEditor.missingAttachment.confirmMessage" = "First make sure syncing has finished on all devices and keep a backup. This replaces the current formatting with a repaired copy and may overwrite attachment data that has not synced yet. Only missing markers that can be matched to footnotes will be repaired.";
+"fileEditor.missingAttachment.errorTitle" = "Could Not Repair Footnotes";
+"fileEditor.missingAttachment.unavailable" = "The missing attachments could not all be matched safely to footnotes. Allow syncing to finish or restore this file from a backup.";
+"fileEditor.missingAttachment.saveError" = "The repair could not be saved: %@";
+
 /* Manuscript Analyst - Writing Pattern Assessment */
 "analyst.authorship.title" = "Writing Pattern Assessment";
 "analyst.authorship.result" = "Result";
@@ -1061,7 +1071,7 @@
 "onboarding.capabilities.submit.title" = "Submit and keep track";
 "onboarding.capabilities.submit.body" = "Record publications, deadlines and submissions so you know what was sent where and when.";
 "onboarding.capabilities.openGuide" = "Open the Quick Start Guide";
-"onboarding.capabilities.trial" = "Your 10-day trial includes the complete core writing workflow. Full Access is a one-time purchase that keeps those features unlocked.";
+"onboarding.capabilities.trial" = "Blank projects are free. Purchase a Studio to create or import its writing type, including journals.";
 "onboarding.capabilities.chooseGenre" = "Choose What You Write";
 "onboarding.genre.section" = "Choose a genre";
 "onboarding.fictionClass.section" = "Choose a fiction type";
@@ -1085,7 +1095,7 @@
 "onboarding.defaultFile.shortFiction" = "Untitled Scene";
 "onboarding.defaultFile.verseNovel" = "Untitled Episode";
 "onboarding.defaultFile.drama" = "Untitled Scene";
-"onboarding.error.projectLimit" = "You have reached the project limit for this genre.";
+"onboarding.error.projectLimit" = "The matching Studio is required for this project. Open Settings to purchase or restore it.";
 "onboarding.error.fileLimit" = "You have reached the file limit for this project.";
 "onboarding.error.destinationMissing" = "The %@ folder could not be found.";
 
@@ -1102,10 +1112,10 @@
 "blankConversion.error.notBlank" = "Only Blank projects can be converted.";
 "blankConversion.error.invalidTarget" = "Choose Prose, Poetry, Fiction or Drama.";
 "blankConversion.error.filesUnavailable" = "The Files area is still syncing. Try again before converting this project.";
-"blankConversion.error.accessRequired" = "Converting a Blank project requires an active trial or Full Access.";
+"blankConversion.error.accessRequired" = "Converting a Blank project requires the matching Studio.";
 "blankConversion.error.saveFailed" = "The project could not be converted: %@";
-"blankConversion.upgrade.title" = "Conversion Requires Full Access";
-"blankConversion.upgrade.message" = "Your trial has ended. Full Access is required to convert this Blank project to %@. Upgrade to %@ to continue.";
+"blankConversion.upgrade.title" = "Studio Required";
+"blankConversion.upgrade.message" = "Converting this Blank project to %@ requires %@.";
 "storyStructure.label" = "Story Structure";
 "onboarding.editorIntro.title" = "You are in the editor";
 "onboarding.editorIntro.body" = "This is your editor. Start writing here; your work is saved automatically and stored inside your project.";
@@ -1375,7 +1385,16 @@
 "iap.trial.activated" = "Activated";
 "iap.trial.started.title" = "Your 10-Day Free Trial Has Started";
 "iap.trial.started.message" = "You have full access to Writing Shed Pro for the next 10 days. You will not be charged automatically when the trial ends.";
-"iap.analyst.requiresFullAccess" = "Manuscript Analyst requires Full Access and a separate subscription.";
+"iap.analyst.requiresFullAccess" = "Manuscript Analyst requires a Studio or an existing all-in-one purchase, plus a separate subscription.";
+"iap.studio.required" = "%@ Required";
+"iap.studio.message" = "Purchase %@ to create, import or convert projects of this type. Existing projects remain available.";
+"iap.studio.journalMessage" = "Purchase %@ to create or import journals. Existing journals remain available.";
+"iap.studio.unlock" = "Choose %@";
+"iap.studio.storeDescription" = "Blank projects are free. Purchase a Studio for each specialised writing type you need, including journals.";
+"iap.studio.unavailable" = "%@ is currently unavailable from the App Store.";
+"iap.studio.storeUnavailable" = "Products are currently unavailable from the App Store. Please try again later or restore an existing purchase.";
+"iap.studio.analystTitle" = "Studio Required";
+"iap.studio.choose" = "Choose a Studio";
 "iap.purchase.unavailable" = "Purchase Unavailable";
 "iap.trial.daysRemaining" = "Trial: %d days remaining";
 "iap.trial.lessThanOneDay" = "Trial: Less than 1 day remaining";
@@ -3409,10 +3428,10 @@
 "journal.error.invalidYear" = "Enter a valid Journal year between 1 and 9999.";
 "journal.error.entryYear" = "Journal entries must use a date within the Journal year.";
 "journal.error.duplicateName" = "A Journal with this name already exists.";
-"journal.error.limit" = "Creating another Journal requires Full Access.";
+"journal.error.limit" = "Creating or importing a Journal requires Journal Studio.";
 "journal.error.readOnly" = "Journal editing is currently read-only.";
 "journal.error.saveFailed" = "The Journal could not be saved: %@";
-"journal.upgrade.title" = "Journal Limit Reached";
-"journal.upgrade.message" = "Your trial has ended. Upgrade to %@ to create or edit Journals.";
+"journal.upgrade.title" = "Journal Studio Required";
+"journal.upgrade.message" = "Purchase %@ to create or import Journals. Existing Journals remain available.";
 "settings.import" = "Import";
 "settings.import.writing" = "Import Writing";

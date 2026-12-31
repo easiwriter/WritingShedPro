@@ -4,6 +4,29 @@ import SwiftData
 
 @MainActor
 final class ScrivenerImportServiceTests: XCTestCase {
+    func testImportRequiresMatchingStudioBeforeCreatingProject() throws {
+        let schema = Schema([Project.self, Folder.self, TextFile.self, Version.self])
+        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+        let container = try ModelContainer(for: schema, configurations: [configuration])
+        let context = ModelContext(container)
+        let importer = ScrivenerImportService(
+            modelContext: context,
+            canImportProject: {
+                EntitlementPolicy.canCreateStudioProject(type: $0, entitlementIDs: [])
+            }
+        )
+        let draft = ScrivenerProjectDraft(
+            projectName: "Draft", binderItems: [], researchItems: [], trashItems: [], warnings: []
+        )
+        var options = ScrivenerImportOptions()
+        options.projectType = .poetry
+
+        XCTAssertThrowsError(try importer.importProject(draft, options: options)) { error in
+            XCTAssertEqual((error as? StudioPurchaseRequired)?.projectType, .poetry)
+        }
+        XCTAssertTrue(try context.fetch(FetchDescriptor<Project>()).isEmpty)
+    }
+
     func testReadsScrivener2NumericDocumentsAndPreservesTextContainerContent() throws {
         let packageURL = FileManager.default.temporaryDirectory
             .appendingPathComponent("LegacyPoems-\(UUID().uuidString).scriv", isDirectory: true)
@@ -222,7 +245,14 @@ final class ScrivenerImportServiceTests: XCTestCase {
     private func makeImportService(modelContext: ModelContext) -> ScrivenerImportService {
         ScrivenerImportService(
             modelContext: modelContext,
-            projectImportAccess: { _, _, _ in .allowed }
+            canImportProject: {
+                EntitlementPolicy.canCreateStudioProject(
+                    type: $0, entitlementIDs: [
+                        WSPProduct.poetryWriter.rawValue,
+                        WSPProduct.proseWriter.rawValue
+                    ]
+                )
+            }
         )
     }
 

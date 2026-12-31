@@ -128,11 +128,7 @@ For a general tour, see [The Interface Tour](../3-getting-started/23-the-interfa
 
 ## Try Before You Buy
 
-The purchase system depends on the version of Writing Shed Pro that you originally obtained:
-
-- **Blank project**: one Blank project with unlimited files remains free to create and edit. Full Access adds more Blank project plus advanced export and printing.
-- **Before version 19**: legacy purchases continue to provide their original access.
-- **Version 19 and later**: a one-time 10-Day Free Trial provides all core writing features. After it expires, specialized writing remains readable and Full Access is required to create or change it.
+Blank projects are free, including editing, printing and exporting. A one-time Studio purchase unlocks creating or importing journals or projects of its writing type and, for specialised project types, converting Blank projects to it. Existing projects and journals remain editable and previous purchases remain valid.
 
 See [Purchases and Access](../12-reference/117-purchases-and-access.md) for full details.
 

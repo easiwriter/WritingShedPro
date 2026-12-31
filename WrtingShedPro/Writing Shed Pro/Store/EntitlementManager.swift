@@ -14,6 +14,7 @@ import Observation
 enum PurchaseModel: String, Equatable {
     case legacy
     case trialAndFullAccess
+    case studios
 }
 
 enum OriginalAppVersionScheme {
@@ -21,10 +22,12 @@ enum OriginalAppVersionScheme {
     case buildNumber
 }
 
-enum ProjectImportAccess: Equatable {
-    case allowed
-    case projectLimit
-    case fileLimit
+struct StudioPurchaseRequired: LocalizedError {
+    let projectType: ProjectType
+
+    var errorDescription: String? {
+        NSLocalizedString("onboarding.error.projectLimit", comment: "Studio purchase required")
+    }
 }
 
 enum CoreAccessState: Equatable {
@@ -96,6 +99,7 @@ enum EntitlementPolicy {
         appTransactionModel: PurchaseModel?,
         entitlementIDs: Set<String>
     ) -> PurchaseModel? {
+        if appTransactionModel == .studios { return .studios }
         let legacyProductIDs = Set(WSPProduct.legacyCoreProducts.map(\.rawValue))
         if !entitlementIDs.isDisjoint(with: legacyProductIDs) {
             return .legacy
@@ -169,11 +173,10 @@ enum EntitlementPolicy {
         existingCount < 1 || coreAccessState.allowsCoreMutations
     }
 
-    static func canCreateJournal(
-        existingCount _: Int,
-        coreAccessState: CoreAccessState
-    ) -> Bool {
-        coreAccessState.allowsCoreMutations
+    static func canCreateJournal(entitlementIDs: Set<String>) -> Bool {
+        entitlementIDs.contains(WSPProduct.journalStudio.rawValue)
+            || entitlementIDs.contains(WSPProduct.allInBundle.rawValue)
+            || entitlementIDs.contains(WSPProduct.fullAccess.rawValue)
     }
 
     static func canConvertBlankWriting(coreAccessState: CoreAccessState) -> Bool {
@@ -186,6 +189,9 @@ enum EntitlementPolicy {
         coreAccessState: CoreAccessState,
         entitlementIDs: Set<String>
     ) -> Bool {
+        if product == .journalStudio {
+            return canCreateJournal(entitlementIDs: entitlementIDs)
+        }
         if WSPProduct.legacyCoreProducts.contains(product) {
             if coreAccessState == .fullAccess { return true }
             if purchaseModel == .trialAndFullAccess {
@@ -197,41 +203,10 @@ enum EntitlementPolicy {
         return entitlementIDs.contains(product.rawValue)
     }
 
-    static func projectImportAccess(
-        existingProjectCount: Int,
-        importedFileCount: Int,
-        projectLimit: Int,
-        fileLimit: Int,
-        purchaseModel: PurchaseModel?,
-        coreAccessState: CoreAccessState,
-        isLegacyProductUnlocked: Bool
-    ) -> ProjectImportAccess {
-        guard canCreate(
-            existingCount: existingProjectCount,
-            freeTierLimit: projectLimit,
-            purchaseModel: purchaseModel,
-            coreAccessState: coreAccessState,
-            isLegacyProductUnlocked: isLegacyProductUnlocked
-        ) else {
-            return .projectLimit
-        }
-
-        guard importedFileCount == 0 || canCreate(
-            existingCount: importedFileCount - 1,
-            freeTierLimit: fileLimit,
-            purchaseModel: purchaseModel,
-            coreAccessState: coreAccessState,
-            isLegacyProductUnlocked: isLegacyProductUnlocked
-        ) else {
-            return .fileLimit
-        }
-
-        return .allowed
-    }
-
     static func canPurchaseManuscriptAnalyst(
         purchaseModel: PurchaseModel?,
-        coreAccessState: CoreAccessState
+        coreAccessState: CoreAccessState,
+        entitlementIDs: Set<String> = []
     ) -> Bool {
         guard let purchaseModel else { return false }
         switch purchaseModel {
@@ -239,7 +214,17 @@ enum EntitlementPolicy {
             return true
         case .trialAndFullAccess:
             return coreAccessState == .fullAccess
+        case .studios:
+            return coreAccessState == .fullAccess
+                || !entitlementIDs.isDisjoint(with: Set((WSPProduct.studios + [.allInBundle]).map(\.rawValue)))
         }
+    }
+
+    static func canCreateStudioProject(type: ProjectType, entitlementIDs: Set<String>) -> Bool {
+        type == .blank
+            || entitlementIDs.contains(WSPProduct.fullAccess.rawValue)
+            || entitlementIDs.contains(WSPProduct.allInBundle.rawValue)
+            || entitlementIDs.contains(WSPProduct.product(for: type).rawValue)
     }
 
     private static func compareVersions(_ lhs: String, _ rhs: String) -> ComparisonResult {
@@ -337,26 +322,12 @@ final class EntitlementManager {
 #if DEBUG || targetEnvironment(simulator)
     private static let paywallCaptureModeKey = "debug.paywallCaptureMode"
 #endif
-#if DEBUG
-    private(set) var isExpiredTrialSimulationEnabled = false
-#endif
-    
     // MARK: - Initialization
     
     private init() {
-#if targetEnvironment(simulator)
-        if UserDefaults.standard.object(forKey: Self.paywallCaptureModeKey) == nil {
-            UserDefaults.standard.set(true, forKey: Self.paywallCaptureModeKey)
-        }
-#endif
-        if let rawValue = UserDefaults.standard.string(forKey: PersistenceKey.purchaseModel) {
-            purchaseModel = PurchaseModel(rawValue: rawValue)
-        }
+        purchaseModel = .studios
         trialStartDate = UserDefaults.standard.object(forKey: PersistenceKey.trialStartDate) as? Date
         latestTrustedDate = UserDefaults.standard.object(forKey: PersistenceKey.latestTrustedDate) as? Date
-    #if DEBUG
-        UserDefaults.standard.removeObject(forKey: "debug.expiredTrialSimulation")
-    #endif
     }
 
 #if DEBUG || targetEnvironment(simulator)
@@ -368,9 +339,6 @@ final class EntitlementManager {
         UserDefaults.standard.set(enabled, forKey: Self.paywallCaptureModeKey)
         if enabled {
             locallyVerifiedProductIDs.removeAll()
-            purchaseModel = .trialAndFullAccess
-        } else {
-            await resolvePurchaseModel()
         }
         await refreshEntitlements()
     }
@@ -383,46 +351,6 @@ final class EntitlementManager {
     }
 #endif
 
-#if DEBUG
-    func setExpiredTrialSimulationEnabled(_ enabled: Bool) {
-        if enabled, let trialStartDate {
-            let trialIdentifier = String(Int(trialStartDate.timeIntervalSince1970))
-            UserDefaults.standard.removeObject(
-                forKey: "iap.trial.warning.\(trialIdentifier).expired"
-            )
-            TrialFeedbackPromptTracker.reset(for: trialStartDate)
-        }
-        isExpiredTrialSimulationEnabled = enabled
-        refreshTimeState()
-    }
-
-    func restartTrialForTesting() async {
-        if let trialStartDate {
-            let trialIdentifier = String(Int(trialStartDate.timeIntervalSince1970))
-            UserDefaults.standard.removeObject(
-                forKey: "iap.trial.notice.\(trialIdentifier).started"
-            )
-            for warning in ["threeDays", "oneDay", "expired"] {
-                UserDefaults.standard.removeObject(
-                    forKey: "iap.trial.warning.\(trialIdentifier).\(warning)"
-                )
-            }
-            TrialFeedbackPromptTracker.reset(for: trialStartDate)
-        }
-
-        UserDefaults.standard.removeObject(forKey: PersistenceKey.trialStartDate)
-        UserDefaults.standard.removeObject(forKey: PersistenceKey.latestTrustedDate)
-        trialStartDate = nil
-        latestTrustedDate = nil
-        currentEvaluationDate = Date()
-        didStartAutomaticTrialThisSession = false
-        locallyVerifiedProductIDs.remove(WSPProduct.tenDayTrial.rawValue)
-        cachedEntitlements.remove(WSPProduct.tenDayTrial.rawValue)
-
-        await refreshEntitlements(refreshPurchaseModel: true)
-    }
-#endif
-    
     // MARK: - Setup
     
     /// Configure the manager and load initial entitlements
@@ -432,7 +360,7 @@ final class EntitlementManager {
         await resolvePurchaseModel()
 #if DEBUG || targetEnvironment(simulator)
         if isPaywallCaptureModeEnabled {
-            purchaseModel = .trialAndFullAccess
+            purchaseModel = .studios
         }
 #endif
         await refreshEntitlements()
@@ -440,9 +368,7 @@ final class EntitlementManager {
     
     /// Refresh entitlements from StoreKit
     func refreshEntitlements(refreshPurchaseModel: Bool = false) async {
-        if refreshPurchaseModel {
-            await resolvePurchaseModel()
-        }
+        if refreshPurchaseModel { purchaseModel = .studios }
         // Avoid false offline warnings at startup: NWPathMonitor.currentPath can be
         // stale/unspecified until the first async path callback arrives.
         let hasConfirmedPath = hasConfirmedNetworkPath
@@ -586,29 +512,7 @@ final class EntitlementManager {
     }
 
     private func resolvePurchaseModel() async {
-        do {
-            switch try await AppTransaction.shared {
-            case .verified(let appTransaction):
-                #if os(macOS) && !targetEnvironment(macCatalyst)
-                let versionScheme = OriginalAppVersionScheme.marketingVersion
-                #else
-                let versionScheme = OriginalAppVersionScheme.buildNumber
-                #endif
-                let resolvedModel = EntitlementPolicy.purchaseModel(
-                    for: appTransaction.originalAppVersion,
-                    isSandboxEnvironment: appTransaction.environment != .production,
-                    versionScheme: versionScheme
-                )
-                purchaseModel = resolvedModel
-                UserDefaults.standard.set(resolvedModel.rawValue, forKey: PersistenceKey.purchaseModel)
-            case .unverified:
-                break
-            }
-        } catch {
-            #if DEBUG
-            print("⚠️ [EntitlementManager] Unable to resolve original app transaction: \(error.localizedDescription)")
-            #endif
-        }
+        purchaseModel = .studios
     }
 
     private func recordTrialStartDate(_ date: Date) {
@@ -651,13 +555,7 @@ final class EntitlementManager {
     // MARK: - Purchase Status Checks
 
     var coreAccessState: CoreAccessState {
-#if DEBUG
-        if isExpiredTrialSimulationEnabled,
-           !cachedEntitlements.contains(WSPProduct.fullAccess.rawValue) {
-            return .trialExpired
-        }
-#endif
-    return EntitlementPolicy.coreAccessState(
+        EntitlementPolicy.coreAccessState(
             purchaseModel: purchaseModel,
             entitlementIDs: cachedEntitlements,
             trialStartDate: trialStartDate,
@@ -666,12 +564,6 @@ final class EntitlementManager {
     }
 
     var trialExpirationDate: Date? {
-#if DEBUG
-        if isExpiredTrialSimulationEnabled,
-           !cachedEntitlements.contains(WSPProduct.fullAccess.rawValue) {
-            return currentEvaluationDate
-        }
-#endif
         guard purchaseModel == .trialAndFullAccess, let trialStartDate else { return nil }
         return trialStartDate.addingTimeInterval(EntitlementPolicy.trialDuration)
     }
@@ -716,8 +608,8 @@ final class EntitlementManager {
         coreAccessState.allowsCoreMutations
     }
 
-    var canConvertBlankWriting: Bool {
-        EntitlementPolicy.canConvertBlankWriting(coreAccessState: coreAccessState)
+    func canConvertBlankWriting(to type: ProjectType) -> Bool {
+        isLoaded && EntitlementPolicy.canCreateStudioProject(type: type, entitlementIDs: cachedEntitlements)
     }
 
     func canModifyContent(for projectType: ProjectType) -> Bool {
@@ -740,6 +632,7 @@ final class EntitlementManager {
     
     /// Check if a project type is unlocked (purchased or bundle)
     func isProjectTypeUnlocked(_ type: ProjectType) -> Bool {
+        if type == .blank { return true }
         let product = WSPProduct.product(for: type)
         return isModulePurchased(product)
     }
@@ -839,34 +732,12 @@ final class EntitlementManager {
     ///   - existingCount: Number of existing projects of this type
     /// - Returns: true if allowed, false if limit reached
     func canCreateProject(ofType type: ProjectType, existingCount: Int) -> Bool {
-        if type == .blank {
-            return EntitlementPolicy.canCreateBlankWriting(
-                existingCount: existingCount,
-                coreAccessState: coreAccessState
-            )
-        }
-
-        // Fail closed for creation limits until entitlements are loaded.
-        // This prevents a startup race where users can bypass free-tier gates
-        // before StoreKit has finished loading entitlement state.
-        guard isLoaded else {
-            return existingCount < Self.freeTierMaxProjectsPerType
-        }
-
-        return EntitlementPolicy.canCreate(
-            existingCount: existingCount,
-            freeTierLimit: Self.freeTierMaxProjectsPerType,
-            purchaseModel: purchaseModel,
-            coreAccessState: coreAccessState,
-            isLegacyProductUnlocked: isProjectTypeUnlocked(type)
-        )
+        guard type != .blank else { return true }
+        return isLoaded && EntitlementPolicy.canCreateStudioProject(type: type, entitlementIDs: cachedEntitlements)
     }
 
-    func canCreateJournal(existingCount: Int) -> Bool {
-        EntitlementPolicy.canCreateJournal(
-            existingCount: existingCount,
-            coreAccessState: coreAccessState
-        )
+    func canCreateJournal() -> Bool {
+        isLoaded && EntitlementPolicy.canCreateJournal(entitlementIDs: cachedEntitlements)
     }
 
     func canModifyJournal() -> Bool {
@@ -874,10 +745,7 @@ final class EntitlementManager {
     }
 
     func canExportJournal() -> Bool {
-        if purchaseModel == .trialAndFullAccess {
-            return coreAccessState.allowsCoreMutations
-        }
-        return coreAccessState == .fullAccess
+        coreAccessState.allowsCoreMutations
     }
 
     func canPrintJournal() -> Bool {
@@ -890,61 +758,17 @@ final class EntitlementManager {
     ///   - existingCount: Number of existing files in the project
     /// - Returns: true if allowed, false if limit reached
     func canCreateFile(forProjectType projectType: ProjectType, existingCount: Int) -> Bool {
-        if projectType == .blank {
-            return true
-        }
-
-        // Fail closed for creation limits until entitlements are loaded.
-        guard isLoaded else {
-            return existingCount < Self.freeTierMaxFilesPerProject
-        }
-
-        return EntitlementPolicy.canCreate(
-            existingCount: existingCount,
-            freeTierLimit: Self.freeTierMaxFilesPerProject,
-            purchaseModel: purchaseModel,
-            coreAccessState: coreAccessState,
-            isLegacyProductUnlocked: isProjectTypeUnlocked(projectType)
-        )
+        coreAccessState.allowsCoreMutations
     }
 
-    func projectImportAccess(
-        projectType: ProjectType,
-        existingProjectCount: Int,
-        importedFileCount: Int
-    ) -> ProjectImportAccess {
-        if projectType == .blank {
-            return EntitlementPolicy.canCreateBlankWriting(
-                existingCount: existingProjectCount,
-                coreAccessState: coreAccessState
-            ) ? .allowed : .projectLimit
-        }
-
-        return EntitlementPolicy.projectImportAccess(
-            existingProjectCount: existingProjectCount,
-            importedFileCount: importedFileCount,
-            projectLimit: Self.freeTierMaxProjectsPerType,
-            fileLimit: Self.freeTierMaxFilesPerProject,
-            purchaseModel: purchaseModel,
-            coreAccessState: coreAccessState,
-            isLegacyProductUnlocked: isProjectTypeUnlocked(projectType)
-        )
-    }
-    
     /// Check if user can export from a project of the given type
     func canExport(projectType: ProjectType) -> Bool {
-        if purchaseModel == .trialAndFullAccess {
-            return coreAccessState.allowsCoreMutations
-        }
-        return isProjectTypeUnlocked(projectType)
+        coreAccessState.allowsCoreMutations
     }
     
     /// Check if user can print from a project of the given type
     func canPrint(projectType: ProjectType) -> Bool {
-        if purchaseModel == .trialAndFullAccess {
-            return coreAccessState.allowsCoreMutations
-        }
-        return isProjectTypeUnlocked(projectType)
+        coreAccessState.allowsCoreMutations
     }
 
     /// Check if user has active Manuscript Analyst subscription
@@ -960,14 +784,14 @@ final class EntitlementManager {
 
     func canUseManuscriptAnalyst() -> Bool {
         guard isManuscriptAnalystSubscriptionActive() else { return false }
-        guard purchaseModel == .trialAndFullAccess else { return true }
-        return hasFullAccess
+        return canPurchaseManuscriptAnalyst
     }
 
     var canPurchaseManuscriptAnalyst: Bool {
         EntitlementPolicy.canPurchaseManuscriptAnalyst(
             purchaseModel: purchaseModel,
-            coreAccessState: coreAccessState
+            coreAccessState: coreAccessState,
+            entitlementIDs: cachedEntitlements
         )
     }
     
@@ -1005,7 +829,8 @@ enum UpgradePromptReason {
     
     /// The product needed to unlock this feature
     var requiredProduct: WSPProduct {
-        .fullAccess
+        if case .journalLimit = self { return .journalStudio }
+        return WSPProduct.product(for: projectType)
     }
     
     /// User-facing title for the prompt
@@ -1034,7 +859,7 @@ enum UpgradePromptReason {
         let moduleName = requiredProduct.displayName
         switch self {
         case .projectLimit(let type):
-            return "Free accounts can create one \(type.rawValue) writing item. Upgrade to \(moduleName) for unlimited writing."
+            return "Creating a \(type.rawValue) project requires \(moduleName)."
         case .journalLimit:
             return String(
                 format: NSLocalizedString("journal.upgrade.message", comment: "Journal limit upgrade message"),

@@ -45,6 +45,47 @@ final class FootnoteInsertionHelperTests: XCTestCase {
     }
     
     // MARK: - Insert Footnote Tests
+
+    func testRestoresMissingFootnoteMarkerWithoutChangingTextOrFormatting() throws {
+        let content = NSMutableAttributedString(string: "😀Title\u{FFFC}\nBody")
+        let position = ("😀Title" as NSString).length
+        content.addAttribute(.foregroundColor, value: UIColor.red, range: NSRange(location: 0, length: content.length))
+        let footnote = FootnoteModel(version: testVersion, characterPosition: position, text: "Note", number: 1)
+
+        let repaired = try XCTUnwrap(FootnoteInsertionHelper.restoringMissingMarkers(
+            in: content, footnotes: [footnote], markerStyle: .numeric
+        ))
+
+        XCTAssertEqual(repaired.string, content.string)
+        XCTAssertEqual(repaired.attribute(.foregroundColor, at: position, effectiveRange: nil) as? UIColor, .red)
+        let marker = try XCTUnwrap(repaired.attribute(.attachment, at: position, effectiveRange: nil) as? FootnoteAttachment)
+        XCTAssertEqual(marker.footnoteID, footnote.attachmentID)
+        XCTAssertEqual(marker.number, 1)
+        let decoded = AttributedStringSerializer.decode(AttributedStringSerializer.encode(repaired), text: repaired.string)
+        XCTAssertEqual((decoded.attribute(.attachment, at: position, effectiveRange: nil) as? FootnoteAttachment)?.footnoteID, footnote.attachmentID)
+    }
+
+    func testDoesNotRepairAmbiguousOrUnmatchedPlaceholders() {
+        let content = NSAttributedString(string: "A\u{FFFC}B")
+        let first = FootnoteModel(version: testVersion, characterPosition: 1, text: "First", number: 1)
+        let second = FootnoteModel(version: testVersion, characterPosition: 1, text: "Second", number: 2)
+
+        XCTAssertNil(FootnoteInsertionHelper.restoringMissingMarkers(in: content, footnotes: [first, second], markerStyle: .numeric))
+        XCTAssertNil(FootnoteInsertionHelper.restoringMissingMarkers(in: content, footnotes: [], markerStyle: .numeric))
+        XCTAssertNil(FootnoteInsertionHelper.restoringMissingMarkers(
+            in: NSAttributedString(string: "A\u{FFFC}B\u{FFFC}"), footnotes: [first], markerStyle: .numeric
+        ))
+    }
+
+    func testDoesNotReuseExistingFootnoteAttachmentID() {
+        let footnote = FootnoteModel(version: testVersion, characterPosition: 2, text: "Note", number: 1)
+        let content = NSMutableAttributedString(attributedString: NSAttributedString(
+            attachment: FootnoteAttachment(footnoteID: footnote.attachmentID, number: 1)
+        ))
+        content.append(NSAttributedString(string: "A\u{FFFC}"))
+
+        XCTAssertNil(FootnoteInsertionHelper.restoringMissingMarkers(in: content, footnotes: [footnote], markerStyle: .numeric))
+    }
     
     func testInsertFootnoteInAttributedString() throws {
         let originalText = NSAttributedString(string: "Hello World")

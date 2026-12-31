@@ -84,14 +84,14 @@ final class UpgradePromptReasonTests: XCTestCase {
     func testProjectTypeForConversionBlocked() {
         let reason = UpgradePromptReason.conversionBlocked(projectType: .fiction)
         XCTAssertEqual(reason.projectType, .fiction)
-        XCTAssertEqual(reason.requiredProduct, .fullAccess)
+        XCTAssertEqual(reason.requiredProduct, .fictionWriter)
         XCTAssertFalse(reason.title.isEmpty)
         XCTAssertTrue(reason.message.contains("Fiction"))
     }
     
     // MARK: - Required Product Tests
     
-    func testAllBlockedActionsRequireFullAccess() {
+    func testBlockedActionsRequireMatchingStudio() {
         for type in ProjectType.allCases {
             let reasons: [UpgradePromptReason] = [
                 .projectLimit(projectType: type), .fileLimit(projectType: type),
@@ -99,7 +99,11 @@ final class UpgradePromptReasonTests: XCTestCase {
                 .conversionBlocked(projectType: type)
             ]
             for reason in reasons {
-                XCTAssertEqual(reason.requiredProduct, .fullAccess)
+                XCTAssertEqual(reason.requiredProduct, WSPProduct.product(for: type))
+            }
+
+            func testJournalPromptRequiresJournalStudio() {
+                XCTAssertEqual(UpgradePromptReason.journalLimit.requiredProduct, .journalStudio)
             }
         }
     }
@@ -141,9 +145,9 @@ final class UpgradePromptReasonTests: XCTestCase {
         }
     }
     
-    func testMessagesContainFullAccessName() {
+    func testMessagesContainStudioName() {
         let reason = UpgradePromptReason.projectLimit(projectType: .poetry)
-        XCTAssertTrue(reason.message.contains(WSPProduct.fullAccess.displayName))
+        XCTAssertTrue(reason.message.contains(WSPProduct.poetryWriter.displayName))
     }
     
     func testMessagesContainProjectType() {

@@ -1163,6 +1163,10 @@ struct ContentView: View {
                     // #if DEBUG
                     // print("[ContentView] Ran MigrationService after import")
                     // #endif
+                } catch let error as StudioPurchaseRequired {
+                    await MainActor.run {
+                        state.importUpgradePromptReason = .projectLimit(projectType: error.projectType)
+                    }
                 } catch ImportError.missingContent {
                     await MainActor.run {
                         state.importErrorMessage = NSLocalizedString("contentView.importError.emptyFile", comment: "The selected file is empty or corrupt")
@@ -1235,6 +1239,8 @@ struct ContentView: View {
                 if let name = project.name {
                     DeduplicationService.clearTombstone(name: name, typeRaw: project.typeRaw)
                 }
+            } catch let error as StudioPurchaseRequired {
+                state.importUpgradePromptReason = .projectLimit(projectType: error.projectType)
             } catch let saveGateError as EnsemblesSaveGateError {
                 let messageKey: String
                 switch saveGateError {

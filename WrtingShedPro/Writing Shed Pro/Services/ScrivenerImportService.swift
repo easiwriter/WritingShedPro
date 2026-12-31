@@ -59,8 +59,6 @@ enum ScrivenerImportError: Error, LocalizedError {
     case invalidBinder(String)
     case invalidDocument(String)
     case invalidRichText(String)
-    case projectLimit
-    case fileLimit
     case accessCheckFailed
 
     var errorDescription: String? {
@@ -84,10 +82,6 @@ enum ScrivenerImportError: Error, LocalizedError {
                 format: NSLocalizedString("scrivener.error.invalidRichText", comment: "Invalid Scrivener rich text"),
                 name
             )
-        case .projectLimit:
-            return ImportError.projectLimit.localizedDescription
-        case .fileLimit:
-            return ImportError.fileLimit.localizedDescription
         case .accessCheckFailed:
             return ImportError.accessCheckFailed.localizedDescription
         }
@@ -97,14 +91,16 @@ enum ScrivenerImportError: Error, LocalizedError {
 @MainActor
 final class ScrivenerImportService {
     private let modelContext: ModelContext
-    private let projectImportAccess: ((ProjectType, Int, Int) -> ProjectImportAccess)?
+    private let canImportProject: @MainActor (ProjectType) -> Bool
 
     init(
         modelContext: ModelContext,
-        projectImportAccess: ((ProjectType, Int, Int) -> ProjectImportAccess)? = nil
+        canImportProject: @escaping @MainActor (ProjectType) -> Bool = {
+            EntitlementManager.shared.canCreateProject(ofType: $0, existingCount: 0)
+        }
     ) {
         self.modelContext = modelContext
-        self.projectImportAccess = projectImportAccess
+        self.canImportProject = canImportProject
     }
 
     static func readProject(from packageURL: URL) throws -> ScrivenerProjectDraft {
@@ -176,12 +172,12 @@ final class ScrivenerImportService {
         _ draft: ScrivenerProjectDraft,
         options: ScrivenerImportOptions
     ) throws -> Project {
+        guard canImportProject(options.projectType) else {
+            throw StudioPurchaseRequired(projectType: options.projectType)
+        }
         let roots = draft.binderItems
             + (options.includeResearch ? draft.researchItems : [])
             + (options.includeTrash ? draft.trashItems : [])
-        let fileCount = roots.reduce(0) { $0 + $1.documentCount }
-        try validateImportAccess(projectType: options.projectType, importedFileCount: fileCount)
-
         let projectName = try uniqueProjectName(draft.projectName)
         DeduplicationService.clearTombstone(name: projectName, typeRaw: options.projectType.rawValue)
 
@@ -446,34 +442,6 @@ final class ScrivenerImportService {
             act.bodyMatterOrder = userOrder
             modelContext.insert(act)
             return .act(act)
-        }
-    }
-
-    private func validateImportAccess(projectType: ProjectType, importedFileCount: Int) throws {
-        let projects: [Project]
-        do {
-            projects = try modelContext.fetch(FetchDescriptor<Project>())
-        } catch {
-            throw ScrivenerImportError.accessCheckFailed
-        }
-
-        let existingProjectCount = ProjectGateCounterService.activeProjectCount(
-            ofType: projectType,
-            in: projects
-        )
-        let access = projectImportAccess?(projectType, existingProjectCount, importedFileCount)
-            ?? EntitlementManager.shared.projectImportAccess(
-                projectType: projectType,
-                existingProjectCount: existingProjectCount,
-                importedFileCount: importedFileCount
-            )
-        switch access {
-        case .allowed:
-            return
-        case .projectLimit:
-            throw ScrivenerImportError.projectLimit
-        case .fileLimit:
-            throw ScrivenerImportError.fileLimit
         }
     }
 

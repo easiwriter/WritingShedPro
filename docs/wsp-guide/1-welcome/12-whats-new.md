@@ -1,6 +1,32 @@
 # What's New
 
-Writing Shed Pro 23 introduces Journals for date-based writing and Day One migration.
+Writing Shed Pro 24 makes simple writing free and brings back individual purchases for specialised writing.
+
+## Version 24
+
+### Free Writing
+
+- Create multiple Blank projects for free, with no core app trial.
+- Edit, print and export your existing projects and journals without a Studio purchase.
+- Import Blank projects without a Studio purchase.
+
+### Studios
+
+- **Journal Studio**, **Poetry Studio**, **Fiction Studio**, **Drama Studio** and **Prose Studio** are one-time purchases.
+- The matching Studio is required to create or import a project of that type, including a WSP or Scrivener project, or to convert a Blank project to that type.
+- Journal Studio is required to create or import journals, including Day One imports and WSP Journal backups.
+- Once purchased, a Studio unlocks unlimited journals or projects of its type.
+
+### Existing Purchases
+
+- Previous Writer purchases unlock their corresponding Studios automatically.
+- Existing **All-in Bundle** and **Full Access** purchases unlock all five Studios.
+- Use **Restore Purchases** in the Store with the same Apple Account if your purchases are not shown.
+- Manuscript Analyst remains a separate subscription and requires a Studio or an existing all-in-one purchase.
+
+See [Purchases and Access](../12-reference/117-purchases-and-access.md) for details.
+
+Writing Shed Pro 23 introduced Journals for date-based writing and Day One migration.
 
 ## Version 23
 
@@ -11,15 +37,15 @@ Writing Shed Pro 23 introduces Journals for date-based writing and Day One migra
 - Import Day One JSON exports, automatically split by year, including dates, text, Markdown formatting, and available photos.
 - Export a whole Journal or date range as DOCX or through the PDF/print workflow.
 - Back up and restore Journals using the WSP Journal backup format.
-- Journals are editable during the trial and with Full Access; existing Journals remain readable after trial expiry.
+- At the time, journal editing followed the trial and Full Access rules.
 - Devices running versions earlier than 23 ignore Journal records.
 
 ### Trial and Purchase Feedback
 
-- The Full Access Store now remains open until you choose a purchase action or **Not Now**.
-- The first **Not Now** action after trial expiry offers an optional, one-time feedback screen.
-- Selecting a reason opens a shortened feedback form without report-type tabs or sync diagnostics.
-- Later **Not Now** actions simply close the purchase screen.
+- The Full Access Store remained open until you chose a purchase action or **Not Now**.
+- The first **Not Now** action after trial expiry offered an optional, one-time feedback screen.
+- Selecting a reason opened a shortened feedback form without report-type tabs or sync diagnostics.
+- Later **Not Now** actions simply closed the purchase screen.
 
 ### Projects
 
@@ -33,8 +59,8 @@ Writing Shed Pro 22 makes it easier to begin with a simple writing space while k
 
 - Choose **Blank** for a simple word processor that opens directly to a flat list of files.
 - Create and edit unlimited files without manuscript, planning, submission, or publication tools.
-- Convert a Blank project one way to Prose, Poetry, Fiction, or Drama when you need a specialized workflow. Conversion is included during the trial and requires Full Access after the trial ends.
-- One Blank project remains free; Full Access adds more Blank projects plus advanced export and printing.
+- Convert a Blank project one way to Prose, Poetry, Fiction, or Drama when you need a specialized workflow.
+- At the time, one Blank project was free and additional Blank projects required Full Access.
 
 Writing Shed Pro 21.1 makes it easier to begin a project, bring existing work into Writing Shed Pro, review a manuscript, and create reliable eBooks.
 
@@ -69,7 +95,7 @@ Writing Shed Pro 20 introduced a single Full Access purchase while preserving ex
 
 ### Full Access for Legacy Users
 - Existing Prose, Poetry, Fiction, Drama, and All-in Bundle purchases remain valid and can still be restored.
-- Individual writing modules and the All-in Bundle are no longer offered for sale. If an action requires an upgrade, you are now offered the one-time **Writing Shed Pro Full Access** purchase instead.
+- At the time, individual writing modules and the All-in Bundle were no longer offered for sale; Full Access replaced them.
 - Full Access unlocks all four project types, unlimited projects and files, importing, exporting, and printing. Once purchased and verified, no further core-feature purchase prompts are required.
 - For example, if you already own Poetry Writer and need to unlock Fiction, the Full Access purchase unlocks Fiction, Prose, and Drama as well as Poetry.
 - This applies to all users on the legacy purchase model, including version 19 users with existing legacy purchases. You do not need to start a trial or repurchase features you already own.

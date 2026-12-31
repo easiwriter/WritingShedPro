@@ -67,8 +67,6 @@ Helpful feedback includes:
 
 Every piece of feedback is read. Not every idea can be implemented, but feedback helps shape priorities.
 
-After an expired trial, the first **Not Now** action on the Full Access screen offers an optional list of reasons for not upgrading. Selecting a reason opens a shortened feedback form with that reason already included. This version of the form does not show the Bug Report, Feedback, and Question tabs.
-
 ### Question
 Use **Question** when you want help understanding how something works.
 

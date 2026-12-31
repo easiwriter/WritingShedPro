@@ -60,8 +60,7 @@ struct FootnotesListView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("button.done") {
-                        onDismiss?()
-                        dismiss()
+                        closeList()
                     }
                 }
             }
@@ -72,8 +71,7 @@ struct FootnotesListView: View {
         .onChange(of: footnotes) { oldValue, newValue in
             // Auto-dismiss when all footnotes are deleted
             if newValue.isEmpty && !oldValue.isEmpty {
-                onDismiss?()
-                dismiss()
+                closeList()
             }
         }
         .confirmationDialog(
@@ -229,7 +227,7 @@ struct FootnotesListView: View {
 
                     Button {
                         onJumpToFootnote?(footnote)
-                        dismiss()
+                        closeList()
                     } label: {
                         Label("footnotesList.jumpToText", systemImage: "arrow.right")
                     }
@@ -272,7 +270,7 @@ struct FootnotesListView: View {
             .swipeActions(edge: .leading, allowsFullSwipe: true) {
                 Button {
                     onJumpToFootnote?(footnote)
-                    dismiss()
+                    closeList()
                 } label: {
                     Label("footnotesList.jump", systemImage: "arrow.right")
                 }
@@ -282,6 +280,12 @@ struct FootnotesListView: View {
     }
     
     // MARK: - Actions
+
+    private func closeList() {
+        onDismiss?()
+        dismiss()
+        dismissPresentedSheetOnCatalyst()
+    }
     
     private func loadFootnotes() {
         let anchoredAttachmentIDs = Set(version.attributedContent?.footnoteAttachments().map { $0.0.footnoteID } ?? [])

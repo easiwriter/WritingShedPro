@@ -33,22 +33,25 @@ final class EntitlementManagerTests: XCTestCase {
         XCTAssertTrue(manager.canModifyContent(for: .blank))
     }
 
-    func testJournalRequiresMutationAccess() {
+    func testJournalCreationRequiresJournalStudioOrAllInOne() {
+        XCTAssertFalse(EntitlementPolicy.canCreateJournal(entitlementIDs: []))
         XCTAssertFalse(EntitlementPolicy.canCreateJournal(
-            existingCount: 0,
-            coreAccessState: .trialExpired
+            entitlementIDs: [WSPProduct.poetryWriter.rawValue]
         ))
-        XCTAssertFalse(EntitlementPolicy.canCreateJournal(
-            existingCount: 1,
-            coreAccessState: .trialExpired
+        XCTAssertFalse(EntitlementPolicy.canCreateStudioProject(
+            type: .poetry, entitlementIDs: [WSPProduct.journalStudio.rawValue]
         ))
-        XCTAssertTrue(EntitlementPolicy.canCreateJournal(
-            existingCount: 0,
-            coreAccessState: .trialActive(expiresAt: Date().addingTimeInterval(60))
-        ))
-        XCTAssertTrue(EntitlementPolicy.canCreateJournal(
-            existingCount: 0,
-            coreAccessState: .fullAccess
+        for product in [WSPProduct.journalStudio, .allInBundle, .fullAccess] {
+            let entitlements: Set<String> = [product.rawValue]
+            XCTAssertTrue(EntitlementPolicy.canCreateJournal(entitlementIDs: entitlements))
+            XCTAssertTrue(EntitlementPolicy.isModulePurchased(
+                .journalStudio, purchaseModel: .studios, coreAccessState: .legacy,
+                entitlementIDs: entitlements
+            ))
+        }
+        XCTAssertFalse(EntitlementPolicy.isModulePurchased(
+            .journalStudio, purchaseModel: .studios, coreAccessState: .legacy,
+            entitlementIDs: [WSPProduct.poetryWriter.rawValue]
         ))
     }
 
@@ -156,11 +159,6 @@ final class EntitlementManagerTests: XCTestCase {
                 existingCount: 100, freeTierLimit: 1, purchaseModel: model,
                 coreAccessState: state, isLegacyProductUnlocked: false
             ))
-            XCTAssertEqual(EntitlementPolicy.projectImportAccess(
-                existingProjectCount: 100, importedFileCount: 500, projectLimit: 1,
-                fileLimit: 1, purchaseModel: model, coreAccessState: state,
-                isLegacyProductUnlocked: false
-            ), .allowed)
             XCTAssertFalse(EntitlementPolicy.isModulePurchased(
                 .manuscriptAnalystSubscription, purchaseModel: model, coreAccessState: state,
                 entitlementIDs: entitlements
@@ -200,19 +198,68 @@ final class EntitlementManagerTests: XCTestCase {
         ))
     }
 
-    func testRetiredProductsRouteToFullAccessAndAreNotOfferedForSale() {
-        for product in WSPProduct.legacyCoreProducts {
-            XCTAssertEqual(product.currentPurchaseProduct, .fullAccess)
+    func testStudiosAreOfferedWithoutTrialOrAllInOne() {
+        for product in WSPProduct.individualModules {
+            XCTAssertEqual(product.currentPurchaseProduct, product)
         }
         XCTAssertEqual(WSPProduct.manuscriptAnalystSubscription.currentPurchaseProduct, .manuscriptAnalystSubscription)
-        for model in [PurchaseModel.legacy, .trialAndFullAccess] {
+        for model in [PurchaseModel.legacy, .trialAndFullAccess, .studios] {
             let products = WSPProduct.productsForSale(purchaseModel: model)
-            XCTAssertTrue(products.contains(.fullAccess))
+            XCTAssertTrue(Set(WSPProduct.studios).isSubset(of: Set(products)))
             XCTAssertTrue(products.contains(.manuscriptAnalystSubscription))
-            XCTAssertTrue(Set(products).isDisjoint(with: Set(WSPProduct.legacyCoreProducts)))
+            XCTAssertFalse(products.contains(.fullAccess))
+            XCTAssertFalse(products.contains(.allInBundle))
+            XCTAssertFalse(products.contains(.tenDayTrial))
         }
-        XCTAssertFalse(WSPProduct.productsForSale(purchaseModel: .legacy).contains(.tenDayTrial))
-        XCTAssertFalse(WSPProduct.productsForSale(purchaseModel: .trialAndFullAccess).contains(.tenDayTrial))
+    }
+
+    func testStudioCreationRequiresMatchingPurchaseOrAllInOne() {
+        let types: [ProjectType] = [.prose, .poetry, .fiction, .drama]
+        XCTAssertTrue(EntitlementPolicy.canCreateStudioProject(type: .blank, entitlementIDs: []))
+        for type in types {
+            XCTAssertFalse(EntitlementPolicy.canCreateStudioProject(type: type, entitlementIDs: []))
+            for other in types {
+                let entitlement = WSPProduct.product(for: other).rawValue
+                XCTAssertEqual(
+                    EntitlementPolicy.canCreateStudioProject(type: type, entitlementIDs: [entitlement]),
+                    type == other
+                )
+            }
+            for allInOne in [WSPProduct.fullAccess, .allInBundle] {
+                XCTAssertTrue(EntitlementPolicy.canCreateStudioProject(type: type, entitlementIDs: [allInOne.rawValue]))
+            }
+        }
+    }
+
+    func testStudioModelIgnoresExpiredTrialAndKeepsFreeWritingAvailable() {
+        let state = EntitlementPolicy.coreAccessState(
+            purchaseModel: .studios,
+            entitlementIDs: [],
+            trialStartDate: .distantPast,
+            now: Date()
+        )
+        XCTAssertEqual(state, .legacy)
+        XCTAssertTrue(state.allowsCoreMutations)
+        let manager = EntitlementManager.shared
+        XCTAssertTrue(manager.canCreateProject(ofType: .blank, existingCount: 100))
+        XCTAssertTrue(manager.canCreateFile(forProjectType: .fiction, existingCount: 100))
+        XCTAssertTrue(manager.canModifyJournal())
+        XCTAssertTrue(manager.canExportJournal())
+        XCTAssertTrue(manager.canPrintJournal())
+    }
+
+    func testStudioAnalystEligibilityRequiresCorePurchase() {
+        XCTAssertFalse(EntitlementPolicy.canPurchaseManuscriptAnalyst(
+            purchaseModel: .studios, coreAccessState: .legacy,
+            entitlementIDs: [WSPProduct.manuscriptAnalystSubscription.rawValue]
+        ))
+        for product in WSPProduct.studios + [.allInBundle, .fullAccess] {
+            XCTAssertTrue(EntitlementPolicy.canPurchaseManuscriptAnalyst(
+                purchaseModel: .studios,
+                coreAccessState: product == .fullAccess ? .fullAccess : .legacy,
+                entitlementIDs: [product.rawValue]
+            ))
+        }
     }
 
     func testFullAccessRemovalRestoresLegacyModuleLimits() {
@@ -539,87 +586,6 @@ final class EntitlementManagerTests: XCTestCase {
         ))
     }
 
-    func testLegacyImportEnforcesProjectAndFileLimits() {
-        XCTAssertEqual(
-            EntitlementPolicy.projectImportAccess(
-                existingProjectCount: 1,
-                importedFileCount: 1,
-                projectLimit: 1,
-                fileLimit: 1,
-                purchaseModel: .legacy,
-                coreAccessState: .legacy,
-                isLegacyProductUnlocked: false
-            ),
-            .projectLimit
-        )
-        XCTAssertEqual(
-            EntitlementPolicy.projectImportAccess(
-                existingProjectCount: 0,
-                importedFileCount: 2,
-                projectLimit: 1,
-                fileLimit: 1,
-                purchaseModel: .legacy,
-                coreAccessState: .legacy,
-                isLegacyProductUnlocked: false
-            ),
-            .fileLimit
-        )
-        XCTAssertEqual(
-            EntitlementPolicy.projectImportAccess(
-                existingProjectCount: 0,
-                importedFileCount: 1,
-                projectLimit: 1,
-                fileLimit: 1,
-                purchaseModel: .legacy,
-                coreAccessState: .legacy,
-                isLegacyProductUnlocked: false
-            ),
-            .allowed
-        )
-    }
-
-    func testPurchasedLegacyModuleAllowsImportBeyondFreeLimits() {
-        XCTAssertEqual(
-            EntitlementPolicy.projectImportAccess(
-                existingProjectCount: 10,
-                importedFileCount: 20,
-                projectLimit: 1,
-                fileLimit: 1,
-                purchaseModel: .legacy,
-                coreAccessState: .legacy,
-                isLegacyProductUnlocked: true
-            ),
-            .allowed
-        )
-    }
-
-    func testNewModelImportRequiresWritableCoreAccess() {
-        XCTAssertEqual(
-            EntitlementPolicy.projectImportAccess(
-                existingProjectCount: 0,
-                importedFileCount: 1,
-                projectLimit: 1,
-                fileLimit: 1,
-                purchaseModel: .trialAndFullAccess,
-                coreAccessState: .trialExpired,
-                isLegacyProductUnlocked: false
-            ),
-            .projectLimit
-        )
-        XCTAssertEqual(
-            EntitlementPolicy.projectImportAccess(
-                existingProjectCount: 10,
-                importedFileCount: 20,
-                projectLimit: 1,
-                fileLimit: 1,
-                purchaseModel: .trialAndFullAccess,
-                coreAccessState: .fullAccess,
-                isLegacyProductUnlocked: false
-            ),
-            .allowed
-        )
-    }
-    
     // MARK: - canCreateFile Tests
     
     func testCanCreateFileWhenNoExistingFiles() {
@@ -644,29 +610,26 @@ final class EntitlementManagerTests: XCTestCase {
     
     // MARK: - canExport Tests
     
-    func testCannotExportWithoutPurchase() {
+    func testExistingProjectsCanExportWithoutPurchase() {
         let manager = EntitlementManager.shared
         guard !manager.hasAnyPurchase else { return }
         
-        // Export is blocked for free tier
-        // Note: If user has purchased module, this returns true
-        XCTAssertFalse(manager.canExport(projectType: .prose))
-        XCTAssertFalse(manager.canExport(projectType: .poetry))
-        XCTAssertFalse(manager.canExport(projectType: .fiction))
-        XCTAssertFalse(manager.canExport(projectType: .drama))
+        XCTAssertTrue(manager.canExport(projectType: .prose))
+        XCTAssertTrue(manager.canExport(projectType: .poetry))
+        XCTAssertTrue(manager.canExport(projectType: .fiction))
+        XCTAssertTrue(manager.canExport(projectType: .drama))
     }
     
     // MARK: - canPrint Tests
     
-    func testCannotPrintWithoutPurchase() {
+    func testExistingProjectsCanPrintWithoutPurchase() {
         let manager = EntitlementManager.shared
         guard !manager.hasAnyPurchase else { return }
         
-        // Print is blocked for free tier
-        XCTAssertFalse(manager.canPrint(projectType: .prose))
-        XCTAssertFalse(manager.canPrint(projectType: .poetry))
-        XCTAssertFalse(manager.canPrint(projectType: .fiction))
-        XCTAssertFalse(manager.canPrint(projectType: .drama))
+        XCTAssertTrue(manager.canPrint(projectType: .prose))
+        XCTAssertTrue(manager.canPrint(projectType: .poetry))
+        XCTAssertTrue(manager.canPrint(projectType: .fiction))
+        XCTAssertTrue(manager.canPrint(projectType: .drama))
     }
     
     // MARK: - Singleton Tests

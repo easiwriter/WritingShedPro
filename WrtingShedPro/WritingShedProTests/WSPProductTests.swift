@@ -17,6 +17,7 @@ final class WSPProductTests: XCTestCase {
         XCTAssertEqual(WSPProduct.poetryWriter.rawValue, "com.writingshedpro.poetrywriter")
         XCTAssertEqual(WSPProduct.fictionWriter.rawValue, "com.writingshedpro.fictionwriter")
         XCTAssertEqual(WSPProduct.dramaWriter.rawValue, "com.writingshedpro.dramawriter")
+        XCTAssertEqual(WSPProduct.journalStudio.rawValue, "com.writingshedpro.journalstudio")
         XCTAssertEqual(WSPProduct.allInBundle.rawValue, "com.writingshedpro.allinbundle")
         XCTAssertEqual(WSPProduct.tenDayTrial.rawValue, "com.writingshedpro.trial10day")
         XCTAssertEqual(WSPProduct.fullAccess.rawValue, "com.writingshedpro.fullaccess")
@@ -25,11 +26,12 @@ final class WSPProductTests: XCTestCase {
     
     func testAllProductIDsContainsAllProducts() {
         let allIDs = WSPProduct.allProductIDs
-        XCTAssertEqual(allIDs.count, 8)
+        XCTAssertEqual(allIDs.count, 9)
         XCTAssertTrue(allIDs.contains(WSPProduct.proseWriter.rawValue))
         XCTAssertTrue(allIDs.contains(WSPProduct.poetryWriter.rawValue))
         XCTAssertTrue(allIDs.contains(WSPProduct.fictionWriter.rawValue))
         XCTAssertTrue(allIDs.contains(WSPProduct.dramaWriter.rawValue))
+        XCTAssertTrue(allIDs.contains(WSPProduct.journalStudio.rawValue))
         XCTAssertTrue(allIDs.contains(WSPProduct.allInBundle.rawValue))
         XCTAssertTrue(allIDs.contains(WSPProduct.tenDayTrial.rawValue))
         XCTAssertTrue(allIDs.contains(WSPProduct.fullAccess.rawValue))
@@ -49,6 +51,7 @@ final class WSPProductTests: XCTestCase {
         XCTAssertNil(WSPProduct.allInBundle.projectType)
         XCTAssertNil(WSPProduct.tenDayTrial.projectType)
         XCTAssertNil(WSPProduct.fullAccess.projectType)
+        XCTAssertNil(WSPProduct.journalStudio.projectType)
         XCTAssertNil(WSPProduct.manuscriptAnalystSubscription.projectType)
     }
     
@@ -63,10 +66,11 @@ final class WSPProductTests: XCTestCase {
     // MARK: - Display Properties Tests
     
     func testDisplayNames() {
-        XCTAssertEqual(WSPProduct.proseWriter.displayName, "Prose Writer")
-        XCTAssertEqual(WSPProduct.poetryWriter.displayName, "Poetry Writer")
-        XCTAssertEqual(WSPProduct.fictionWriter.displayName, "Fiction Writer")
-        XCTAssertEqual(WSPProduct.dramaWriter.displayName, "Drama Writer")
+        XCTAssertEqual(WSPProduct.proseWriter.displayName, "Prose Studio")
+        XCTAssertEqual(WSPProduct.poetryWriter.displayName, "Poetry Studio")
+        XCTAssertEqual(WSPProduct.fictionWriter.displayName, "Fiction Studio")
+        XCTAssertEqual(WSPProduct.dramaWriter.displayName, "Drama Studio")
+        XCTAssertEqual(WSPProduct.journalStudio.displayName, "Journal Studio")
         XCTAssertEqual(WSPProduct.allInBundle.displayName, "All-in Bundle")
         XCTAssertEqual(WSPProduct.tenDayTrial.displayName, "10-Day Free Trial")
         XCTAssertEqual(WSPProduct.fullAccess.displayName, "Writing Shed Pro Full Access")
@@ -127,7 +131,7 @@ final class WSPProductTests: XCTestCase {
     // MARK: - CaseIterable Tests
     
     func testAllCasesCount() {
-        XCTAssertEqual(WSPProduct.allCases.count, 8)
+        XCTAssertEqual(WSPProduct.allCases.count, 9)
     }
 
     // MARK: - Bundle Savings Tests

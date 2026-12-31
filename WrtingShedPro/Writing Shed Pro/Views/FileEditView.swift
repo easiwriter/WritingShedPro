@@ -172,6 +172,8 @@ struct FileEditView: View {
     @State private var hasMismatchedFormattedContent = false
     @State private var hasMissingSyncedBody = false
     @State private var showMissingBodyEditConfirmation = false
+    @State private var showFootnoteRepairConfirmation = false
+    @State private var footnoteRepairError: String?
     @State private var presentDeleteAlert = false
     @State private var presentClearTextAlert = false
     @State private var showClearTextToast = false
@@ -1995,6 +1997,9 @@ struct FileEditView: View {
                 if hasMissingSyncedBody {
                     missingSyncedBodyBanner
                 }
+                if hasMissingAttachments && !hasMismatchedFormattedContent && !hasMissingSyncedBody {
+                    missingAttachmentBanner
+                }
                 textEditorSection()
                 // Formatting toolbar (only shown for editable rich text files, not when displaying as markdown)
                 if isFileEditable && !isDisplayingAsMarkdown {
@@ -2210,6 +2215,101 @@ struct FileEditView: View {
             }
         } message: {
             Text(NSLocalizedString("fileEditor.missingBody.confirmMessage", comment: "Warning before overriding missing body protection"))
+        }
+    }
+
+    private var missingAttachmentBanner: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "icloud.and.arrow.down")
+                .foregroundStyle(.orange)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(NSLocalizedString("fileEditor.missingAttachment.title", comment: "Missing attachment warning"))
+                    .font(.subheadline.weight(.semibold))
+                Text(NSLocalizedString("fileEditor.missingAttachment.message", comment: "Missing attachment explanation"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Button(NSLocalizedString("fileEditor.missingAttachment.repair", comment: "Repair missing footnote markers")) {
+                    showFootnoteRepairConfirmation = true
+                }
+                .font(.caption.weight(.semibold))
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(10)
+        .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+        .padding(.horizontal)
+        .padding(.top, 8)
+        .alert(
+            NSLocalizedString("fileEditor.missingAttachment.confirmTitle", comment: "Confirm footnote repair"),
+            isPresented: $showFootnoteRepairConfirmation
+        ) {
+            Button(NSLocalizedString("common.cancel", comment: "Cancel"), role: .cancel) {}
+            Button(NSLocalizedString("fileEditor.missingAttachment.repair", comment: "Repair missing footnote markers")) {
+                repairMissingFootnoteMarkers()
+            }
+        } message: {
+            Text(NSLocalizedString("fileEditor.missingAttachment.confirmMessage", comment: "Footnote repair sync warning"))
+        }
+        .alert(
+            NSLocalizedString("fileEditor.missingAttachment.errorTitle", comment: "Footnote repair failed"),
+            isPresented: Binding(
+                get: { footnoteRepairError != nil },
+                set: { if !$0 { footnoteRepairError = nil } }
+            )
+        ) {
+            Button(NSLocalizedString("button.ok", comment: "OK")) { footnoteRepairError = nil }
+        } message: {
+            Text(footnoteRepairError ?? "")
+        }
+    }
+
+    private func repairMissingFootnoteMarkers() {
+        let projectType = file.project?.type ?? file.parentFolder?.resolvedProject?.type
+        guard projectType.map({ EntitlementManager.shared.canModifyContent(for: $0) })
+                ?? EntitlementManager.shared.canModifyContent,
+              let version = file.currentVersion,
+              !version.hasFormattedContentSyncMismatch,
+              AttributedStringSerializer.verifiedSourceText(in: version.effectiveFormattedContent) == version.content,
+              let current = version.attributedContent,
+              Self.hasUnrecognizedAttachmentPlaceholders(in: current) else {
+            footnoteRepairError = NSLocalizedString("fileEditor.missingAttachment.unavailable", comment: "Cannot safely repair markers")
+            return
+        }
+
+        do {
+            let versionID = version.persistentModelID
+            let descriptor = FetchDescriptor<FootnoteModel>(
+                predicate: #Predicate { $0.version?.persistentModelID == versionID }
+            )
+            let footnotes = try (version.modelContext ?? modelContext).fetch(descriptor)
+            guard let repaired = FootnoteInsertionHelper.restoringMissingMarkers(
+                in: current,
+                footnotes: footnotes,
+                markerStyle: file.project?.styleSheet?.footnoteMarkerStyle ?? .numeric
+            ), !Self.hasUnrecognizedAttachmentPlaceholders(in: repaired) else {
+                footnoteRepairError = NSLocalizedString("fileEditor.missingAttachment.unavailable", comment: "Cannot safely repair markers")
+                return
+            }
+
+            let originalData = version.formattedContent
+            let originalHash = version.formattedContentSourceTextHash
+            let originalLength = version.formattedContentSourceTextLength
+            version.attributedContent = repaired
+            do {
+                try WriteCoalescer.shared.requestSaveAndFlush(reason: "user-repair-footnote-markers")
+            } catch {
+                version.formattedContent = originalData
+                version.formattedContentSourceTextHash = originalHash
+                version.formattedContentSourceTextLength = originalLength
+                throw error
+            }
+            attributedContent = repaired
+            previousContent = repaired.string
+            previousAttributedContent = repaired
+            hasMissingAttachments = false
+        } catch {
+            print("Footnote marker repair failed: \(error)")
+            footnoteRepairError = String(format: NSLocalizedString("fileEditor.missingAttachment.saveError", comment: "Footnote repair error"), error.localizedDescription)
         }
     }
     

@@ -110,7 +110,7 @@ final class BlankWritingConversionServiceTests: XCTestCase {
                 options: options(targetType: .poetry),
                 modelContext: modelContext,
                 dependencies: BlankWritingConversionDependencies(
-                    canConvert: { false },
+                    canConvert: { _ in false },
                     save: { _ in XCTFail("Conversion should not save") }
                 )
             )
@@ -154,7 +154,7 @@ final class BlankWritingConversionServiceTests: XCTestCase {
                     options: options(targetType: .drama),
                     modelContext: modelContext,
                     dependencies: BlankWritingConversionDependencies(
-                        canConvert: { true },
+                        canConvert: { _ in true },
                         save: { _ in throw ConversionTestError.saveFailed }
                     )
                 )
@@ -199,7 +199,7 @@ final class BlankWritingConversionServiceTests: XCTestCase {
 
     private func testDependencies() -> BlankWritingConversionDependencies {
         BlankWritingConversionDependencies(
-            canConvert: { true },
+            canConvert: { _ in true },
             save: { [unowned self] _ in
                 try modelContext.save()
             }
