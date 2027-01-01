@@ -31,12 +31,12 @@ Add a description or notes about the project, such as:
 
 ## Project Type (Read-Only)
 
-The project type is shown but cannot be changed after creation. This includes:
+The project type is shown here but cannot be changed in Project Settings. This includes:
 
 - Project type (Prose, Poetry, Fiction, Drama)
 - Fiction class (Novel, Verse Novel, or Short Fiction) for fiction projects
 
-If you need a different project type, create a new project and move your content.
+To convert a Blank project to Prose, Poetry, Fiction, or Drama, use **Convert Project Type…** in the project list instead. Conversion is one way and requires the matching Studio or a qualifying previous purchase. See [Blank Project Features](../5-blank-features/50-blank-project-features.md).
 
 ## Story Structure (Fiction and Drama)
 

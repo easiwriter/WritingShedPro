@@ -255,7 +255,7 @@ A scene or episode can only belong to one chapter, book, or story. If content sp
 - Or place in the container where it primarily belongs
 
 ## See Also
-- [Fiction Mode Overview](71-fiction-mode-overview.md)
+- [Fiction Studio Overview](71-fiction-mode-overview.md)
 - [Scene Organization](73-scene-organization.md)
 - [Manuscript Formatting](74-manuscript-formatting.md)
 

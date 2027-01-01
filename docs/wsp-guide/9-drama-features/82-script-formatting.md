@@ -184,7 +184,7 @@ Only when truly needed:
 - Review parenthetical placement
 
 ## See Also
-- [Drama Mode Overview](81-drama-mode-overview.md)
+- [Drama Studio Overview](81-drama-mode-overview.md)
 - [Film vs Stage Formats](83-film-vs-stage-formats.md)
 - [DML Reference](84-dml-reference.md)
 

@@ -4,7 +4,8 @@ This tutorial walks you through writing a short script in Writing Shed Pro using
 
 **Time**: 30–40 minutes<br>
 **Project type**: Drama<br>
-**Difficulty**: Beginner
+**Difficulty**: Beginner<br>
+**Access**: Drama Studio or a qualifying previous purchase is needed to create a Drama project; existing projects remain accessible.
 
 ## What You'll Learn
 
@@ -276,7 +277,7 @@ The PDF uses industry-standard formatting appropriate for the chosen format — 
 
 - **[DML Reference](../9-drama-features/84-dml-reference.md)** — Complete markup reference
 - **[Film vs Stage Formats](../9-drama-features/83-film-vs-stage-formats.md)** — Detailed format comparison
-- **[Drama Mode Overview](../9-drama-features/81-drama-mode-overview.md)** — Full feature reference
+- **[Drama Studio Overview](../9-drama-features/81-drama-mode-overview.md)** — Full feature reference
 - **[Tutorial: Formatting a Professional Manuscript](138-tutorial-professional-manuscript.md)** — Advanced export for scripts
 
 ---

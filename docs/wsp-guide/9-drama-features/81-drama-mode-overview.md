@@ -1,10 +1,12 @@
-# Drama Mode Overview
+# Drama Studio Overview
+
+Creating or importing a Drama project requires Drama Studio or a qualifying previous purchase. Existing projects remain accessible.
 
 Drama writing in Writing Shed Pro provides specialized tools for playwrights and screenwriters. This overview explains the features available for writing scripts.
 
-## What Makes Drama Mode Special
+## What Makes Drama Studio Special
 
-Drama mode understands script writing needs:
+Drama Studio addresses script writing needs:
 - **Dialogue formatting**: Character names, dialogue, and directions
 - **Industry formats**: Film/screenplay and stage play styles
 - **DML markup**: Easy-to-write source that renders professionally
@@ -16,7 +18,7 @@ Drama mode understands script writing needs:
 2. Enter a project name
 3. Select **Drama** as the project type
 4. Optionally select a story structure
-5. Tap **Create**
+5. Tap **Add**, then select the project in the list to open it.
 
 ## Story Structures
 

@@ -174,7 +174,7 @@ Change scenes to Ready status as you complete them. It's motivating to see your 
 - Look in Trash if deleted
 
 ## See Also
-- [Fiction Mode Overview](71-fiction-mode-overview.md)
+- [Fiction Studio Overview](71-fiction-mode-overview.md)
 - [Organizing Your Fiction](72-organizing-your-fiction.md)
 - [Manuscript Formatting](74-manuscript-formatting.md)
 

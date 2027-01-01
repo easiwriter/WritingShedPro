@@ -147,7 +147,7 @@ Periodically check the Unassigned group—these files may need to be organized o
 When exporting, you can choose to export individual sections as separate documents.
 
 ## See Also
-- [Prose Mode Overview](51-prose-mode-overview.md)
+- [Prose Studio Overview](51-prose-mode-overview.md)
 - [File Organization](53-file-organization.md)
 - [Folders and Files](../4-projects/34-folders-and-files.md)
 

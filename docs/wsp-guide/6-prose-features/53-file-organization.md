@@ -201,7 +201,7 @@ Establish naming conventions early and stick to them.
 Add synopses to sections to remember what each contains.
 
 ## See Also
-- [Prose Mode Overview](51-prose-mode-overview.md)
+- [Prose Studio Overview](51-prose-mode-overview.md)
 - [Working with Sections](52-working-with-sections.md)
 - [Organizing Your Work](../4-projects/35-organizing-your-work.md)
 

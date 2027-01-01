@@ -1,6 +1,8 @@
-# Prose Mode Overview
+# Prose Studio Overview
 
-Prose is the most flexible project type in Writing Shed Pro. It is designed for essays, articles, blog posts, technical documentation, and work that does not require the specialized tools of Poetry, Fiction, or Drama.
+Creating or importing a Prose project requires Prose Studio or a qualifying previous purchase. Existing projects remain accessible.
+
+Prose projects are designed for essays, articles, blog posts, technical documentation, and other writing that benefits from sections and manuscript assembly. For a simpler free file list, choose a [Blank project](../5-blank-features/50-blank-project-features.md).
 
 ## When to Use Prose Projects
 

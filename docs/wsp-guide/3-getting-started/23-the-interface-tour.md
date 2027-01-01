@@ -18,7 +18,7 @@ When you launch Writing Shed Pro, you see the **Project List**. This is your hom
 - **Tap Edit** then select projects to delete or reorder
 ## Inside a Project
 
-Tapping a project opens its folder structure. The layout adapts to your device:
+Tapping a Blank project opens its **Files** list directly. Specialised projects show their folders and writing tools. The layout adapts to your device:
 
 ### iPhone Layout
 - **Single-column navigation**: Tap folders to drill down
@@ -43,7 +43,7 @@ The toolbar appears at the top of most screens and provides context-specific act
 ### File List Toolbar
 - **Back arrow**: Return to project
 - **Add (+)**: Create new files
-- **Edit**: Enter edit mode for selecting, deleting, or changing file status
+- **Edit**: Select files to print, export, or delete; specialised content folders also offer workflow actions
 - **Sort**: Change sort order (Name, Date Modified)
 
 ### File Editor Toolbar
@@ -79,7 +79,7 @@ Tap **¶** to see available paragraph styles:
 - Footnote
 - And more...
 
-At the top of the paragraph style list, an **Edit** button opens the Stylesheet Editor where you can customise fonts, sizes, spacing, and other formatting for each style. See [Stylesheet Editor](../10-tools/102-stylesheet-editor.md) for details.
+At the top of the paragraph style list, an **Edit** button opens the Stylesheet Editor where you can customise fonts, sizes, spacing, and other formatting for each style. See [Stylesheet Editor](../11-advanced-features/102-stylesheet-editor.md) for details.
 
 Tap a style to apply it to the current paragraph.
 
@@ -148,6 +148,7 @@ Writing Shed Pro follows your system's appearance settings:
 Text in the editor respects your system's Dynamic Type settings. Increase system text size in Settings → Accessibility → Display & Text Size for larger editor text.
 
 ## See Also
+- [Blank Project Features](../5-blank-features/50-blank-project-features.md)
 - [The Editor](../5-writing/41-the-editor.md)
 - [Keyboard Shortcuts](../12-reference/111-keyboard-shortcut-list.md)
 - [Creating Your First Project](22-creating-your-first-project.md)

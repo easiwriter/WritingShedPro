@@ -287,7 +287,7 @@ Hi.
 ```
 
 ## See Also
-- [Drama Mode Overview](81-drama-mode-overview.md)
+- [Drama Studio Overview](81-drama-mode-overview.md)
 - [Script Formatting](82-script-formatting.md)
 - [Film vs Stage Formats](83-film-vs-stage-formats.md)
 - [DML Quick Reference](../12-reference/112-dml-quick-reference.md)

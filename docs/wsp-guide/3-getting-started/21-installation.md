@@ -29,13 +29,14 @@ The app icon appears on your Home Screen (iOS/iPadOS) or in Applications (Mac).
 When you first open Writing Shed Pro:
 
 1. **iCloud Permission**: The app requests permission to use iCloud. We recommend enabling this for:
-   - Automatic backup of all your work
-   - Seamless sync between your devices
-   - No data loss if you lose or replace a device
+   - Syncing your work between your devices
+   - Access to synced work when you move to another device
+
+   iCloud sync is not a substitute for keeping separate backups.
 
 2. **Notifications**: Optional push notifications for submission reminders and deadlines
 
-3. **Empty Project List**: You'll see an empty project list, ready for you to create your first project
+3. **First Project**: First-run setup can guide you through creating a project and starter file. Choose **Blank** for free everyday writing, or skip setup and create a project from the list later.
 
 ## iCloud Setup
 

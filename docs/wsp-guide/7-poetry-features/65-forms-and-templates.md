@@ -241,7 +241,7 @@ You can duplicate any predefined form as a starting point for a custom form:
 4. Modify the duplicate to suit your needs
 
 ## See Also
-- [Poetry Mode Overview](61-poetry-mode-overview.md)
+- [Poetry Studio Overview](61-poetry-mode-overview.md)
 - [Syllable Counting](62-syllable-counting.md)
 - [Rhyme Tools](63-rhyme-tools.md)
 - [Verse Highlighting](64-verse-highlighting.md)

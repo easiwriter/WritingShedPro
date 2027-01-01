@@ -1,10 +1,12 @@
-# Poetry Mode Overview
+# Poetry Studio Overview
+
+Creating or importing a Poetry project requires Poetry Studio or a qualifying previous purchase. Existing projects remain accessible.
 
 Poetry projects in Writing Shed Pro provide specialized tools for poets working in both traditional forms and free verse. This overview explains what's available and how to use these features.
 
-## What Makes Poetry Mode Special
+## What Makes Poetry Studio Special
 
-Poetry mode understands that poets have unique needs:
+Poetry Studio addresses poets' needs:
 - **Structure matters**: Syllable counts, line breaks, stanza organization
 - **Sound matters**: Rhyme schemes, stress patterns, meter
 - **Form matters**: Templates for sonnets, haiku, villanelles, and more
@@ -15,7 +17,7 @@ Poetry mode understands that poets have unique needs:
 1. From the project list, tap **+**
 2. Enter a project name
 3. Select **Poetry** as the project type
-4. Tap **Create**
+4. Tap **Add**, then select the project in the list to open it.
 
 ## Poetry Project Structure
 
@@ -42,7 +44,7 @@ Poetry projects include specialized folders:
 2. Tap **+**
 3. Enter a title
 4. Select a poetry form from the dropdown
-5. Tap **Create**
+5. Tap **Add**, then select the poem in the file list to open it.
 
 The poem opens with the form's structure as a guide.
 
@@ -51,7 +53,7 @@ The poem opens with the form's structure as a guide.
 2. Tap **+**
 3. Enter a title
 4. Select **Free Verse** or leave form blank
-5. Tap **Create**
+5. Tap **Add**, then select the poem in the file list to open it.
 
 Start with a blank page.
 

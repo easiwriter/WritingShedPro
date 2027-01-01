@@ -136,7 +136,7 @@ Unassigned scenes appear at the end of the manuscript. If this isn't what you wa
 For screenplays, review the page count in the manuscript preview. The 1 page ≈ 1 minute guideline helps estimate runtime.
 
 ## See Also
-- [Drama Mode Overview](81-drama-mode-overview.md)
+- [Drama Studio Overview](81-drama-mode-overview.md)
 - [Script Formatting](82-script-formatting.md)
 - [Film vs Stage Formats](83-film-vs-stage-formats.md)
 - [DML Reference](84-dml-reference.md)

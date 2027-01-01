@@ -148,11 +148,17 @@ struct ContentViewBody: View {
             navigationStackContent
                 .id(refreshTrigger)
         }
+        // Keep the guide open when sync refreshes the navigation content.
+        .sheet(isPresented: $state.showHTMLManual, onDismiss: {
+            state.htmlManualSection = nil
+        }) {
+            HTMLManualView(section: state.htmlManualSection)
+                .presentationDetents([.large])
+                .modifier(PagePresentationSizingModifier())
+        }
         .environment(state)
         .onReceive(NotificationCenter.default.publisher(for: GuideNavigationService.openGuideSectionNotification)) { notification in
             let section = notification.userInfo?["section"] as? String
-            // Open in-app HTML manual sheet — uses WKWebView with JS scrollIntoView
-            // for section navigation (works on both iOS and Catalyst).
             state.htmlManualSection = section
             state.showHTMLManual = true
         }
@@ -387,13 +393,6 @@ struct ContentViewBody: View {
             }
             .sheet(isPresented: $state.showSupportMessages) {
                 SupportMessagesView { state.showSupportMessages = false }
-            }
-            .sheet(isPresented: $state.showHTMLManual, onDismiss: {
-                state.htmlManualSection = nil
-            }) {
-                HTMLManualView(section: state.htmlManualSection)
-                    .presentationDetents([.large])
-                    .modifier(PagePresentationSizingModifier())
             }
     }
 

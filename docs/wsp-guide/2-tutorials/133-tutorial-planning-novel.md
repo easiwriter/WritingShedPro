@@ -4,7 +4,8 @@ This tutorial walks you through the complete Fiction workflow in Writing Shed Pr
 
 **Time**: 45–60 minutes<br>
 **Project type**: Fiction (Novel)<br>
-**Difficulty**: Intermediate
+**Difficulty**: Intermediate<br>
+**Access**: Fiction Studio or a qualifying previous purchase is needed to create a Fiction project; existing projects remain accessible.
 
 ## What You'll Learn
 
@@ -228,7 +229,7 @@ Write more scenes to fill gaps in your structure.
 
 ## What's Next
 
-- **[Fiction Mode Overview](../8-fiction-features/71-fiction-mode-overview.md)** — Full reference for fiction features
+- **[Fiction Studio Overview](../8-fiction-features/71-fiction-mode-overview.md)** — Full reference for fiction features
 - **[Scene Organization](../8-fiction-features/73-scene-organization.md)** — Advanced scene management
 - **[Manuscript Formatting](../8-fiction-features/74-manuscript-formatting.md)** — Industry-standard manuscript formatting
 - **[Tutorial: Writing Short Fiction](134-tutorial-short-fiction.md)** — A shorter fiction project

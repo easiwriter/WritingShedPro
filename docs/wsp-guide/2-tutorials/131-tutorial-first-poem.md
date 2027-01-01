@@ -6,7 +6,8 @@ This tutorial walks you through writing a Shakespearean sonnet in Writing Shed P
 
 **Time**: 20–30 minutes<br>
 **Project type**: Poetry<br>
-**Difficulty**: Beginner
+**Difficulty**: Beginner<br>
+**Access**: Poetry Studio or a qualifying previous purchase is needed to create a Poetry project; existing projects remain accessible.
 
 ## What You'll Learn
 
@@ -22,7 +23,7 @@ This tutorial walks you through writing a Shakespearean sonnet in Writing Shed P
 1. From the project list, tap **+**
 2. Name it **"Sonnet Practice"**
 3. Select **Poetry** as the project type
-4. Tap **Create**
+4. Tap **Add**, then select the project in the list to open it.
 
 Your project opens with the standard Poetry folder structure: Poems, Collections, Submissions, Manuscript, Research, and more.
 
@@ -32,7 +33,7 @@ Your project opens with the standard Poetry folder structure: Poems, Collections
 2. Tap **+** to create a new file
 3. Name it **"First Light"** (or any title you like)
 4. In the **Poetry Form** dropdown, select **Shakespearean Sonnet**
-5. Tap **Create**
+5. Tap **Add**, then select the poem in the file list to open it.
 
 The poem opens in the editor. You'll see the form template as a guide — it shows the expected structure: 14 lines, organized as three quatrains and a closing couplet.
 

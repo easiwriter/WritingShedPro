@@ -41,7 +41,7 @@ Writing Shed Pro offers multiple ways to export your work for sharing, submissio
 
 ## Manuscript Export by Project Type
 
-All project types support manuscript export — the process of assembling your files into a single document. How files are combined differs by type:
+Prose, Poetry, Fiction, and Drama projects support manuscript export — the process of assembling files into a single document. Blank projects can export individual files or a project archive, but do not have manuscript assembly. Journals have their own export options. How manuscript files are combined differs by type:
 
 | Project Type | Assembly Model | Details |
 |-------------|----------------|---------|

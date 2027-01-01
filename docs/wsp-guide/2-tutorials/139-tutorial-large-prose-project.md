@@ -5,6 +5,7 @@ This tutorial walks you through managing a large Prose project in Writing Shed P
 **Time**: 30–40 minutes<br>
 **Project type**: Prose<br>
 **Difficulty**: Intermediate<br>
+**Access**: Prose Studio or a qualifying previous purchase is needed to create a Prose project; existing projects remain accessible.<br>
 **Best for**: User guides, essay collections, multi-part articles, research projects, memoirs
 
 ## What You'll Learn

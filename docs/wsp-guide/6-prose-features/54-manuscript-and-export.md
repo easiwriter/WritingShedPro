@@ -102,7 +102,7 @@ Use the **Include in Manuscript** toggle to keep draft files visible in your pro
 Always check the manuscript preview before exporting. It's easier to fix ordering issues in the project than to rearrange an exported document.
 
 ## See Also
-- [Prose Mode Overview](51-prose-mode-overview.md)
+- [Prose Studio Overview](51-prose-mode-overview.md)
 - [Working with Sections](52-working-with-sections.md)
 - [Manuscript Structure](../4-projects/36-manuscript-structure.md)
 - [Export Options](../10-publishing/91-export-options.md)

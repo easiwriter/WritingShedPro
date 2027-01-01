@@ -1,24 +1,24 @@
 # Folders and Files
 
-Writing Shed Pro organizes your work in a hierarchy of folders and files within each project. This guide explains how to work with both.
+Blank projects open directly to a flat list of files. Specialised projects organise work using folders and files. This guide explains how to work with them.
 
 For organization strategy (status lifecycle, ordering strategy, and manuscript assembly planning), see [Organizing Your Work](35-organizing-your-work.md).
 
 ## Understanding the Hierarchy
 
 ```
-Project
-└── Folders
-    └── Files
+Blank project → Files
+Specialised project → Folders → Files
 ```
 
-- **Writing** contains folders
-- **Folders** contain your files
+- **Specialised projects** contain folders
+- **Folders** or a Blank project's file list contain your files
 - **Files** contain your actual writing
 
 ## Workflow Status (Not Folders)
 
 `Draft`, `Ready`, `Set Aside`, and `Published` are **file workflow statuses**, not folders.
+These controls apply to specialised content folders, not the simple Blank project file list.
 
 In content views, status tabs appear at the top with counts:
 - **All**
@@ -67,16 +67,17 @@ Additional project folders:
 
 Create a new file:
 
-1. Open the destination folder
+1. Open the Blank project's **Files** list or the destination folder in a specialised project
 2. Tap the **+** button
-3. Select **New File** (or specific type for Poetry/Fiction)
-4. Enter a title
+3. If prompted, choose to add a file
+4. Enter a file name
 5. For Poetry: Optionally select a form template, or tap **Create Custom Form** to define your own
-6. Tap **Create**
+6. Tap **Add**
 
-The file opens automatically in the editor.
+Select the new file in the list to open it in the editor.
 
 ### File Types by Project
+- **Blank**: Rich text or Markdown files
 - **Prose**: Text files
 - **Poetry**: Poem files (with optional form)
 - **Fiction**: Scene files

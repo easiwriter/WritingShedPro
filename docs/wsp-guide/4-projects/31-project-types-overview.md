@@ -1,13 +1,13 @@
 
 # Project Types Overview
 
-Writing Shed Pro offers six project types. Choose Blank for a simple word processor, Journal for date-based entries, or a specialized type for manuscript, planning, submission, and publication tools.
+Choose Blank for a free, simple word processor; a specialised project for manuscript, planning, submission, and publication tools; or a Journal for date-based entries rather than files.
 
-## The Six Project Types
+## Writing Types
 
 | Project Type | Best For | Key Features |
 | --- | --- | --- |
-| **Blank** | Everyday writing and notes | A flat list of files and the rich text editor |
+| **Blank** | Everyday writing and notes | A flat file list with rich text or Markdown |
 | **Journal** | Diaries and daily writing | Timeline, Calendar, Journal statistics, Day One import |
 | **Prose** | Essays, articles, general writing | Simple organization, flexible structure |
 | **Poetry** | Poems and verse | Syllable counting, rhyme tools, form templates |
@@ -28,17 +28,19 @@ A Blank project is the quickest way to start writing. It opens directly to a fla
 
 A Blank project does not include manuscript assembly, planning, submissions, publications, collections, or other genre-specific tools. Choose Prose, Poetry, Fiction, or Drama when you need those features.
 
-## Journal
-
-Journal is a year-bound, date-based writing space with Timeline and Calendar views. Entries are named by date and support rich text and images without versions, submissions, workflow status, or footnotes. You can import Day One JSON exports, automatically split them by year, and export a whole Journal as DOCX or through the PDF/print workflow.
-
-See [Journal Mode Overview](../10-journal-features/86-journal-mode-overview.md) for details.
+See [Blank Project Features](../5-blank-features/50-blank-project-features.md) for details and a tutorial.
 
 ### Converting a Blank Project
 
 Open the options menu for a Blank project and choose **Convert Project Type…**. Select Prose, Poetry, Fiction, or Drama and any options required by that type. Writing Shed Pro preserves the existing files, versions, comments, footnotes, and images, then adds the selected type's normal folders and tools.
 
 Conversion is one way: specialized projects cannot be converted back to Blank. It requires the matching Studio or an existing all-in-one purchase.
+
+## Journal
+
+Journal is a year-bound, date-based writing space with Timeline and Calendar views. Entries are named by date and support rich text and images without versions, submissions, workflow status, or footnotes. You can import Day One JSON exports, automatically split them by year, and export a whole Journal as DOCX or through the PDF/print workflow. Creating or importing a Journal requires Journal Studio or a qualifying previous purchase.
+
+See [Journal Studio Overview](../10-journal-features/86-journal-mode-overview.md) for details.
 
 ## Prose Writing
 
@@ -102,7 +104,7 @@ Poetry projects include specialized tools for writing verse in both free and for
 - **Collections**: Group related poems together
 - **Submissions**: Track where you've sent your work
 
-See [Poetry Mode Overview](../7-poetry-features/61-poetry-mode-overview.md) for details.
+See [Poetry Studio Overview](../7-poetry-features/61-poetry-mode-overview.md) for details.
 
 ## Fiction Projects
 
@@ -187,7 +189,7 @@ Choose a story structure to help organize your plot:
 - **Scene-Plot Linking**: Connect scenes to plot elements
 - **Manuscript Assembly**: Combine chapters (Novel), books (Verse Novel), or scenes (Short Fiction) into a complete manuscript
 
-See [Fiction Mode Overview](../8-fiction-features/71-fiction-mode-overview.md) for details.
+See [Fiction Studio Overview](../8-fiction-features/71-fiction-mode-overview.md) for details.
 
 ## Drama Projects
 
@@ -232,7 +234,7 @@ Choose how your script is formatted:
 - **Scene Headings**: INT./EXT. or Act/Scene formats
 - **Transitions**: CUT TO, FADE OUT, BLACKOUT
 
-See [Drama Mode Overview](../9-drama-features/81-drama-mode-overview.md) for details.
+See [Drama Studio Overview](../9-drama-features/81-drama-mode-overview.md) for details.
 
 ## Choosing a Project Type
 
@@ -241,7 +243,7 @@ See [Drama Mode Overview](../9-drama-features/81-drama-mode-overview.md) for det
 - Start with **Blank** if you just want files and a word processor
 - Start with **Prose** if you want a structured manuscript for essays, articles, or other general writing
 - You can always create a new project of the right type later
-- Projects can't change type after creation
+- Convert a Blank project one way when you need specialised tools and have access to the matching Studio
 
 ### Multiple Types of Writing
 
@@ -253,19 +255,14 @@ Create separate projects for different kinds of work:
 
 ### Can I Change a Project's Type?
 
-No. The project type is set at creation and cannot be changed. This is because each type has a different data structure optimized for that kind of writing.
-
-If you realize you need a different type:
-
-1. Create a new project of the correct type
-2. Copy your text content to the new project
-3. Delete the old project if no longer needed
+You can convert a Blank project one way to Prose, Poetry, Fiction, or Drama. Your writing is preserved, and conversion requires the matching Studio or a qualifying previous purchase. Specialised projects cannot be converted back to Blank or into another type, and Blank cannot be converted into a Journal.
 
 ## See Also
 
 - [Creating Projects](32-creating-projects.md)
-- [Poetry Mode Overview](../7-poetry-features/61-poetry-mode-overview.md)
-- [Fiction Mode Overview](../8-fiction-features/71-fiction-mode-overview.md)
-- [Drama Mode Overview](../9-drama-features/81-drama-mode-overview.md)
+- [Blank Project Features](../5-blank-features/50-blank-project-features.md)
+- [Poetry Studio Overview](../7-poetry-features/61-poetry-mode-overview.md)
+- [Fiction Studio Overview](../8-fiction-features/71-fiction-mode-overview.md)
+- [Drama Studio Overview](../9-drama-features/81-drama-mode-overview.md)
 
 ---

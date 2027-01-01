@@ -1,4 +1,6 @@
-# Journal Mode Overview
+# Journal Studio Overview
+
+Creating or importing a Journal requires Journal Studio or a qualifying previous purchase. Existing Journals remain accessible.
 
 Journal is a year-bound, date-based writing type for diaries, daily notes, and personal records. It combines rich-text editing with Timeline and Calendar navigation while remaining simpler than Prose, Poetry, Fiction, or Drama.
 
@@ -16,11 +18,11 @@ Choose another Writing type when you need folders, filenames, versions, submissi
 
 ## Creating a Journal
 
-1. Choose **Add Project**.
+1. Tap **+** in the project list.
 2. Select **Journal**.
 3. Enter a name.
 4. Confirm or change the year, which defaults to the current year.
-5. Choose a stylesheet.
+5. Choose a stylesheet and tap **Add**.
 
 You can create multiple Journals for the same year if each has a different name. A Journal stays within its selected year: Calendar navigation, entries, Timeline, statistics, preview, print, and export all use that year.
 

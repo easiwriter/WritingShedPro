@@ -181,7 +181,7 @@ See [Export Options](../10-publishing/91-export-options.md) for full details.
 
 ## See Also
 
-- [Fiction Mode Overview](71-fiction-mode-overview.md)
+- [Fiction Studio Overview](71-fiction-mode-overview.md)
 - [Organizing Your Fiction](72-organizing-your-fiction.md)
 - [Scene Organization](73-scene-organization.md)
 - [Manuscript Structure](../4-projects/36-manuscript-structure.md)

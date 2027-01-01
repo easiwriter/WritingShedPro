@@ -5,6 +5,7 @@ A verse novel tells a story through poetry — combining the narrative arc of fi
 **Time**: 30–40 minutes<br>
 **Project type**: Fiction (Verse Novel)<br>
 **Difficulty**: Intermediate<br>
+**Access**: Fiction Studio or a qualifying previous purchase is needed to create a Fiction project; existing projects remain accessible.<br>
 **Prerequisites**: Familiarity with Poetry editing tools (see [Tutorial: Your First Poem](131-tutorial-first-poem.md))
 
 ## What You'll Learn
@@ -217,8 +218,8 @@ The poetry formatting is preserved in the export — line breaks, stanza spacing
 
 ## What's Next
 
-- **[Fiction Mode Overview](../8-fiction-features/71-fiction-mode-overview.md)** — Full fiction reference including verse novels
-- **[Poetry Mode Overview](../7-poetry-features/61-poetry-mode-overview.md)** — Deep dive into poetry tools
+- **[Fiction Studio Overview](../8-fiction-features/71-fiction-mode-overview.md)** — Full fiction reference including verse novels
+- **[Poetry Studio Overview](../7-poetry-features/61-poetry-mode-overview.md)** — Deep dive into poetry tools
 - **[Manuscript Structure](../4-projects/36-manuscript-structure.md)** — Body matter assembly for all types
 - **[Tutorial: Formatting a Professional Manuscript](138-tutorial-professional-manuscript.md)** — Advanced export settings
 

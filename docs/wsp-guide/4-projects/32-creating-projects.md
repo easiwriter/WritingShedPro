@@ -9,7 +9,7 @@ This guide covers everything you need to know about creating new projects in Wri
 1. Open Writing Shed Pro to the project list
 2. Tap the **+** button in the toolbar
 3. Fill in the project details (see below)
-4. Tap **Create**
+4. Tap **Add**
 
 ### Project Details
 
@@ -27,12 +27,15 @@ You can rename the project later if needed.
 
 Choose from:
 
+- **Blank**: Free, everyday writing in a simple file list
 - **Prose**: General writing
 - **Poetry**: Poems and verse
 - **Fiction**: Novels, verse novels, and short stories
 - **Drama**: Scripts and plays
 
 See [Project Types Overview](31-project-types-overview.md) for details on each type.
+
+Creating or importing Prose, Poetry, Fiction, or Drama writing requires the corresponding Studio or a qualifying previous purchase. Select **Journal** in the Type picker to create a Journal; this requires Journal Studio or a qualifying previous purchase. Existing writing remains accessible.
 
 #### Fiction Class (Fiction Only)
 
@@ -56,13 +59,15 @@ You can change the structure later in Project Settings.
 
 ## After Creating a Project
 
-Your new project opens automatically, showing its folder structure. Depending on the project type, you'll see different folders ready for your content.
+Select your new project in the list to open it. Blank opens directly to its file list; specialised projects show their folders and tools.
 
 ### What to Do First
 
-1. **Explore the folders**: Understand the organization structure
-2. **Create your first file**: Tap a folder, then tap **+**
-3. **Start writing**: Open the file and begin
+1. **Open the file list**: In a Blank project it appears immediately; in a specialised project open the appropriate folder.
+2. **Create your first file**: Tap **+**, enter its name, and tap **Add**.
+3. **Start writing**: Select the file in the list to open it.
+
+For a step-by-step introduction, see [Your First Blank Project](../2-tutorials/130-tutorial-first-blank-project.md).
 
 ## Project Naming Best Practices
 
@@ -108,9 +113,11 @@ Writing Shed Pro has no hard limit on how much writing you can create. However:
 
 You can import `.wsp` Writing Shed Pro archives and Scrivener `.scriv` project packages.
 
+Importing a Blank WSP project is free. Importing a specialised WSP project or choosing a specialised type for a Scrivener import requires its matching Studio or a qualifying previous purchase.
+
 ### How to Import
 
-1. Choose **Import** from the project list or Settings
+1. Choose **Import Writing** from Settings
 2. Select a `.wsp` file or Scrivener `.scriv` package from your device or iCloud Drive
 3. The project is imported and appears in your project list
 

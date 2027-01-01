@@ -5,6 +5,7 @@ This tutorial guides you through creating a Short Fiction project in Writing She
 **Time**: 20–30 minutes<br>
 **Project type**: Fiction (Short Fiction)<br>
 **Difficulty**: Beginner–Intermediate<br>
+**Access**: Fiction Studio or a qualifying previous purchase is needed to create a Fiction project; existing projects remain accessible.<br>
 **Best for**: Short story writers, flash fiction, anthologies, story collections
 
 ## What You'll Learn
@@ -216,7 +217,7 @@ This is particularly useful when submitting individual stories to different publ
 
 ## What's Next
 
-- **[Fiction Mode Overview](../8-fiction-features/71-fiction-mode-overview.md)** — Full reference for fiction features
+- **[Fiction Studio Overview](../8-fiction-features/71-fiction-mode-overview.md)** — Full reference for fiction features
 - **[Organizing Your Fiction](../8-fiction-features/72-organizing-your-fiction.md)** — Detailed guide to stories and scenes
 - **[Scene Organization](../8-fiction-features/73-scene-organization.md)** — Advanced scene management
 - **[Tutorial: Planning and Writing a Novel](133-tutorial-planning-novel.md)** — Scale up to a longer fiction project

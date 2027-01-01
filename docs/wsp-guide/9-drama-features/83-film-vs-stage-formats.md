@@ -203,7 +203,7 @@ Some stories work both ways:
 - Often more flexible than film
 
 ## See Also
-- [Drama Mode Overview](81-drama-mode-overview.md)
+- [Drama Studio Overview](81-drama-mode-overview.md)
 - [Script Formatting](82-script-formatting.md)
 - [DML Reference](84-dml-reference.md)
 

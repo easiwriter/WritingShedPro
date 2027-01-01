@@ -183,7 +183,7 @@ If you're upgrading from version 1.0, your existing collections are automaticall
 - [Organizing Your Work](../4-projects/35-organizing-your-work.md)
 - [Submission Tracking](../10-publishing/95-submission-tracking.md)
 - [Folders and Files](../4-projects/34-folders-and-files.md)
-- [Poetry Mode Overview](../7-poetry-features/61-poetry-mode-overview.md)
+- [Poetry Studio Overview](../7-poetry-features/61-poetry-mode-overview.md)
 - [Manuscript Structure](../4-projects/36-manuscript-structure.md)
 
 ---

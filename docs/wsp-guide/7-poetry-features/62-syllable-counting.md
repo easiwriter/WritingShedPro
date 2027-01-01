@@ -140,7 +140,7 @@ If you find the counts distracting:
 The feature is there to help—use it when helpful, hide it when not.
 
 ## See Also
-- [Poetry Mode Overview](61-poetry-mode-overview.md)
+- [Poetry Studio Overview](61-poetry-mode-overview.md)
 - [Verse Highlighting](64-verse-highlighting.md)
 - [Forms and Templates](65-forms-and-templates.md)
 

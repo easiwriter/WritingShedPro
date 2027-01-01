@@ -1,89 +1,49 @@
 # Creating Your First Project
 
-Writing Shed Pro keeps related work together in named projects. Poems, stories, scripts, and documents live inside a project. This guide walks you through creating and setting up your first project.
+Writing Shed Pro keeps related documents together in named projects. Start with a free Blank project: it gives you a simple list of files and the editor, without needing a Studio purchase or trial.
 
 ## What Is a Project?
 
 A project is a home for related work. Think of it as a binder or portfolio. For example:
 
-- A poetry project might hold all your poems for a year
-- A fiction project might contain a novel with all its chapters
-- A drama project might hold a screenplay and its notes
+- A Blank project might hold letters, notes, or essays
+- A Poetry project might hold all your poems for a year
+- A Fiction project might contain a novel with all its chapters
+- A Drama project might hold a screenplay and its notes
 
-## Project Types
+## Create Your Blank Project
 
-When creating a project, you choose a type that determines its features and folder structure:
+If first-run setup is displayed, choose **Blank**, name the project and its starter file, and finish setup. Otherwise:
 
-| Type | Best For | Special Features |
+1. From the project list, tap **+** to open **New Project**.
+2. Enter a **Project Name**.
+3. Leave **Type** set to **Blank** and choose a stylesheet if you wish.
+4. Tap **Add**.
+5. Select your new project in the list to open its **Files** list.
+
+You can create multiple Blank projects for free.
+
+## Create Your First File
+
+First-run setup creates a starter file. If you created the project from the list, tap **+** in **Files**, enter a **File Name**, choose **Rich Text** or **Markdown**, and tap **Add**. Select the file in the list to open it and begin writing.
+
+In **Files**, tap **Edit** and select a file to print or export it. See [Your First Blank Project](../2-tutorials/130-tutorial-first-blank-project.md) for a complete walkthrough.
+
+## More Project Types
+
+Blank projects open directly to their files and do not have manuscript or genre-specific workflow folders. [Blank Project Features](../5-blank-features/50-blank-project-features.md) describes what is included.
+
+When you need more structure, the individual Studios provide specialised options:
+
+| Studio | Writing | Features |
 | --- | --- | --- |
-| **Prose** | Essays, articles, general writing | Simple folders, flexible organization |
-| **Poetry** | Poems and verse | Syllable counting, rhyme tools, form templates |
-| **Fiction** | Novels and short stories | Scenes, chapters, plot elements, characters |
-| **Drama** | Scripts and plays | DML formatting, film/stage output |
+| **Prose Studio** | Essays, articles, general writing | Sections and manuscript assembly |
+| **Poetry Studio** | Poems and verse | Syllable counting, rhyme tools, collections |
+| **Fiction Studio** | Novels and short stories | Scenes, chapters, plot elements, characters |
+| **Drama Studio** | Scripts and plays | Script formatting and film/stage output |
+| **Journal Studio** | Date-based entries | Timeline, calendar, and Journal statistics |
 
-You can't change a project's type after creation, so choose the one that best fits your work.
-
-## Creating a Project
-
-1. From the project list, tap the **+** button in the toolbar
-2. Enter a **project name** (you can change this later)
-3. Select a **project type** from the dropdown
-4. For Fiction projects, choose **Novel**, **Short Fiction**, or **Verse Novel**
-5. For Fiction and Drama, optionally select a **story structure**:
-   - Freeform (no predefined structure)
-   - Three-Act
-   - Monomyth (Vogler's 12 stages)
-6. Tap **Create**
-
-Your new project opens automatically.
-
-## Understanding the Folder Structure
-
-Every project starts with standard folders:
-
-### Workflow Status (All Project Types)
-
-Every file has a workflow status that determines where it appears:
-
-- **Draft**: Works in progress
-- **Ready**: Completed and polished
-- **Set Aside**: Parked for later
-- **Published**: Accepted or published work
-- **Trash**: Deleted items (restorable until emptied)
-
-### Poetry & Short Fiction Additions
-
-- **Collections**: Group related files together
-- **Publications**: Track magazines, competitions, publishers, agents, and other destinations
-- **Submissions**: Track what you've sent where
-
-### Novel Additions
-
-- **Chapters**: Organize scenes into chapters
-- **Plot Elements**: Track story beats and plot points
-- **Characters**: Define character profiles
-- **Locations**: Define story settings
-
-### Short Fiction Additions
-
-- **Collections**: Group related stories together
-- **Publications**: Track magazines, competitions, publishers, agents, and other destinations
-- **Submissions**: Track what you've sent where
-
-### Verse Novel Additions
-
-- **Books and Episodes**: Organise your verse novel by books and episodes
-- Each episode uses the poetry editor for verse writing
-- **Plot Elements**: Track story beats and plot points
-- **Characters**: Define character profiles
-- **Locations**: Define story settings
-
-### Drama Additions
-
-- **Acts**: Organise scenes into acts
-- **Plot Elements**: Track story beats and plot points
-- **Characters**: Define character profiles
-- **Locations**: Define story settings
+Creating or importing specialised writing requires the matching Studio or a qualifying previous purchase. Existing projects and Journals remain accessible. You can also convert a Blank project one way to Prose, Poetry, Fiction, or Drama, preserving its writing; conversion requires the matching Studio or a qualifying previous purchase. See [Purchases and Access](../12-reference/117-purchases-and-access.md).
 
 ## Project Settings
 
@@ -165,6 +125,8 @@ Alternatively, swipe left on a project in the list and tap **Delete**.
 
 ## See Also
 
+- [Your First Blank Project](../2-tutorials/130-tutorial-first-blank-project.md)
+- [Blank Project Features](../5-blank-features/50-blank-project-features.md)
 - [Project Types Overview](../4-projects/31-project-types-overview.md)
 - [Folders and Files](../4-projects/34-folders-and-files.md)
 - [The Interface Tour](23-the-interface-tour.md)

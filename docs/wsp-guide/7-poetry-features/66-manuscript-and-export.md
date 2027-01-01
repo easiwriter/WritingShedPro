@@ -115,7 +115,7 @@ Use the **Include in Manuscript** toggle to keep exploratory drafts in your proj
 Always preview the PDF to ensure long lines wrap as intended. Adjust page margins if lines are breaking awkwardly.
 
 ## See Also
-- [Poetry Mode Overview](61-poetry-mode-overview.md)
+- [Poetry Studio Overview](61-poetry-mode-overview.md)
 - [Manuscript Structure](../4-projects/36-manuscript-structure.md)
 - [Export Options](../10-publishing/91-export-options.md)
 - [PDF Export](../10-publishing/92-pdf-export.md)

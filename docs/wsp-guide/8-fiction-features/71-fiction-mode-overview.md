@@ -1,10 +1,12 @@
-# Fiction Mode Overview
+# Fiction Studio Overview
+
+Creating or importing a Fiction project requires Fiction Studio or a qualifying previous purchase. Existing projects remain accessible.
 
 Fiction projects in Writing Shed Pro provide specialized tools for writing novels and short stories. This overview explains the features available and how to use them effectively.
 
-## What Makes Fiction Mode Special
+## What Makes Fiction Studio Special
 
-Fiction mode understands the unique needs of fiction writers:
+Fiction Studio addresses the needs of fiction writers:
 
 - **Scene-based writing**: Build your story scene by scene
 - **Chapter organization**: Group scenes into chapters (novels)
@@ -22,7 +24,7 @@ Fiction mode understands the unique needs of fiction writers:
    - **Verse Novel**: A novel written in verse (poetry)
    - **Short Fiction**: Stories without chapter structure
 5. Optionally select a story structure
-6. Tap **Create**
+6. Tap **Add**, then select the project in the list to open it.
 
 ## Fiction Classes
 
